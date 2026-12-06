@@ -142,6 +142,9 @@ case the patches in folio-rebuild need updating for the new release.
 Caveats:
   - A plain "sudo pacman -Syu" does not run Omarchy hooks. Run folio-rebuild
     yourself afterward if it upgraded folio.
+  - The build uses one compiler job at a time on purpose. On machines with
+    little RAM, parallel C++ jobs can trigger the OOM killer and take open
+    apps down with them.
   - "omarchy reinstall configs" or "omarchy refresh config folio/folio.conf"
     will overwrite folio.conf. Back it up first; the patched binary is not
     affected.

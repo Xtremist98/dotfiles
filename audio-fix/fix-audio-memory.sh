@@ -1,6 +1,6 @@
 #!/bin/bash
 # Audio-stability under memory pressure on the 3.3GB zram box. Idempotent. v3.
-# Run: sudo bash /tmp/fix-audio-memory.sh
+# Run: sudo bash mnt/media//Dots/audio-fix/fix-audio-memory.sh
 set -e
 
 echo "[1/5] Raise the running user-manager memlock so pipewire can mlock its buffers..."
