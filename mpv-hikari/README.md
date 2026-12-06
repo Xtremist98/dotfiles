@@ -6,6 +6,10 @@ and top bar (30), menu_item_height=30, Noto Sans OSD font, volume settings,
 default directory `/mnt/media/Music-Video`, skip-button margin (59), and
 `extra_openings=opening%s+credits` for GoT's "Opening Credits" chapter.
 
+`hikari-resume.conf` uses `ask=no`: hikari seeks to its saved position on file
+load without showing a prompt (mpv's own save-position-on-quit only works on a
+clean quit, not a power-off).
+
 Local patch: `scripts/uosc/lib/cursor.lua` re-arms cursor autohide and clears
 uosc's held visibility shortly after each `file-loaded`, so the bar fades
 again after hikari's next-episode button. A hikari update will overwrite this
