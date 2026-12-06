@@ -161,11 +161,9 @@ Panel {
   readonly property var appMap: ({
     // Development & Version Control
     "vscode": ["󰨞", "VS Code"],
-    "code": ["󰨞", "VS Code"],
     "neovim": ["", "Neovim"],
     "nvim": ["", "Neovim"],
-    "github": ["󰊤", "GitHub"],
-    "git": ["󰊢", "Git"],
+    "github.com": ["󰊤", "GitHub"],
     "docker": ["", "Docker"],
     "postman": ["󱓎", "Postman"],
     "bitbucket": ["󰊭", "Bitbucket"],
@@ -173,10 +171,9 @@ Panel {
     // Terminal Emulators
     "alacritty": ["", "Alacritty"],
     "kitty": ["󰄛", "Kitty"],
-    "foot": ["󰞷", "Foot"],
+    "foot": ["", "Terminal"],
     "wezterm": ["󰞷", "WezTerm"],
     "konsole": ["󰞷", "Konsole"],
-    "st": ["", "Simple Terminal"],
 
     // Linux Distributions
     "tux": ["", "Kernel"],
@@ -369,6 +366,7 @@ Panel {
     // System & Utilities
     "pavucontrol": ["󰓃", "Volume Control"],
     "org.kde.dolphin": ["", "Dolphin"],
+    "folio": ["", "Files"],
     "dolphin": ["", "Dolphin"],
     "thunar": ["󰉋", "Thunar"],
     "pcmanfm": ["󰉋", "PCManFM"],
@@ -384,7 +382,9 @@ Panel {
     "org.kde.ark": ["", "Ark"],
     "iloader": ["", "sidestore"],
     "cliamp": ["󰝚", "Music"],
-    "DiskUtility": ["󰋊", "Disks"]
+    "DiskUtility": ["󰋊", "Disks"],
+    "org.omarchy.opencode": ["󰆡", "OpenCode"]
+    
   })
 
   readonly property var siteMap: ({

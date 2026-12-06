@@ -18,9 +18,12 @@ source "$OMARCHY_PATH/default/bash/rc"
 # Add your own exports, aliases, and functions here.
 #
 # Make an alias for invoking commands you use constantly
+#
+# starship
 alias p='python'
 eval "$(starship init bash)"
 
+# YT-dlp config
 yt () {
   local mode="$1"
   shift
@@ -55,9 +58,11 @@ yt () {
 # Map mise global node/npm binaries to system path for toolchains & mpv hooks
 export PATH="$HOME/.local/share/mise/shims:$PATH"
 export PATH="$HOME/.local/share/mise/installs/node/22.23.0/bin:$PATH"
+
 # Optimize Node V8 engine thread management and garbage collection for streaming hooks
 export NODE_OPTIONS="--max-semi-space-size=64 --v8-pool-size=4"
 
+# Dot Files
 alias backup-dots='cd "/mnt/media/Dots" && git add . && git commit -m "Automated backup" && git pull backup-dots main --rebase && git push backup-dots main && cd - > /dev/null'
 
 # Native Go TorrServer stream function (With 100+ Video Grid UI)

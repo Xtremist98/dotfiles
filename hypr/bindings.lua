@@ -29,18 +29,16 @@
 -- o.bind("SUPER + PERIOD", nil, "omarchy-shell shell toggle omarchy.emojis")
 
 -- Application bindings
-hl.bind("SUPER + ALT + RETURN", hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec --dir=\"$(omarchy-cmd-terminal-cwd)\" tmux new"), { description = "Tmux" })
-hl.bind("SUPER + N", hl.dsp.exec_cmd("uwsm app -- folio"), { description = "Files" })
-hl.bind("SUPER + B", hl.dsp.exec_cmd("omarchy-launch-browser"), { description = "Browser" })
-hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("$browser --private"), { description = "Browser (private)" })
-hl.bind("SUPER + M", hl.dsp.exec_cmd("uwsm app -- /usr/bin/mpv --player-operation-mode=pseudo-gui --"), { description = "Mpv" })
-hl.bind("SUPER + D", hl.dsp.exec_cmd("uwsm app -- /usr/lib/vesktop/vesktop"), { description = "Discord" })
-hl.bind("SUPER + Y", hl.dsp.exec_cmd("omarchy-launch-tui nvtop"), { description = "Nvtop" })
+o.bind("SUPER + B", "Browser", { omarchy = "browser" })
+hl.bind("SUPER + M", hl.dsp.exec_cmd("mpv --player-operation-mode=pseudo-gui -- "), { description = "Mpv" })
+hl.bind("SUPER + D", hl.dsp.exec_cmd("vesktop"), { description = "Discord" })
+hl.bind("SUPER + Y", hl.dsp.exec_cmd("omarchy launch or focus tui nvtop"), { description = "Nvtop" })
 hl.unbind("SUPER + Q")
-hl.bind("SUPER + Q", hl.dsp.exec_cmd("uwsm app -- /usr/bin/qbittorrent"), { description = "Torrent" })
+hl.bind("SUPER + Q", hl.dsp.exec_cmd("qbittorrent"), { description = "Torrent" })
 hl.bind("SUPER + Z", hl.dsp.exec_cmd("dolphin"), { description = "Dolphin" })
-o.bind("SHIFT + TAB","Workspace overview","omarchy-shell shell summon mirador '{}'")
-hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("uwsm app -- /usr/bin/Telegram"), { description = "Telegram" })
+hl.bind("SUPER + E", hl.dsp.exec_cmd("Telegram"), { description = "Telegram" })
+hl.unbind("SUPER + A")
+hl.bind("SUPER + A", hl.dsp.exec_cmd("omarchy-agent --pick"), { description = "AI-Agent" })
 
 -- Brightness control with arrow keys
 hl.bind("SUPER + Up", hl.dsp.exec_cmd("brightnessctl set +1%"))
@@ -48,15 +46,8 @@ hl.bind("SUPER + Down", hl.dsp.exec_cmd("brightnessctl set 1%-"))
 
 -- cliamp music player (overrides default SUPER+SHIFT+M "Music")
 hl.unbind("SUPER + SHIFT + M")
-hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("omarchy launch or focus tui cliamp /mnt/media/Music-Audio"), { description = "cliamp" })
-
--- Use Strata instead of Nautilus for Omarchy's file-manager shortcuts.
--- Source: https://github.com/lgse/strata (README, "Make Strata the Omarchy file manager")
--- Markers kept so Strata's Desktop Integration wizard can still manage this block.
--- strata-installer: file-manager start
-hl.unbind("SUPER + SHIFT + F")
-hl.unbind("SUPER + ALT + SHIFT + F")
-o.bind("SUPER + SHIFT + F", "File manager", { launch = "strata" })
-o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)",
-  "uwsm-app -- strata \"$(omarchy-cmd-terminal-cwd)\"")
--- strata-installer: file-manager end
+hl.bind(
+	"SUPER + SHIFT + M",
+	hl.dsp.exec_cmd("omarchy launch or focus tui cliamp /mnt/media/Music-Audio"),
+	{ description = "cliamp" }
+)
