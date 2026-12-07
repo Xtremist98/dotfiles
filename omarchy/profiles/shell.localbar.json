@@ -1,9 +1,9 @@
 {
   "bar": {
-    "edgeLine": false,
-    "transparent": false,
     "barMode": 2,
     "box": {
+      "borderColor": "#19A7C080",
+      "color": "#cc2e2a24",
       "groups": [
         [
           "omarchy.menu",
@@ -39,14 +39,13 @@
       "moduleSpacing": 6,
       "outerMargin": 4,
       "radius": 11,
-      "color": "#cc2e2a24",
-      "borderColor": "#19A7C080",
       "unboxed": [
         "omarchy.spacer",
         "omarchy.tray"
       ]
     },
     "centerAnchor": "local.clock",
+    "edgeLine": false,
     "id": "local.bar",
     "layout": {
       "center": [
@@ -57,11 +56,11 @@
           "type": "qml"
         },
         {
-          "id": "local.clock",
           "birthYear": 1991,
           "color": "color02",
           "format": "dddd h:mm AP",
           "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "local.clock",
           "lifeExpectancy": 90,
           "source": "~/.config/omarchy/plugins/local.clock/BarWidget.qml",
           "type": "qml",
@@ -81,6 +80,8 @@
           "unit": "metric"
         }
       ],
+      "centerBegin": [],
+      "centerEnd": [],
       "left": [
         {
           "color": "color02",
@@ -124,8 +125,7 @@
             "qbittorrent",
             "discord",
             "vesktop",
-            "dropbox",
-            "fluxdown-agent"
+            "dropbox"
           ],
           "id": "omarchy.tray",
           "source": "~/.config/omarchy/plugins/local.bar/widgets/Tray.qml",
@@ -147,9 +147,9 @@
           "id": "wian47.removable-drives"
         },
         {
+          "batteryDisplayMode": 1,
           "color": "color02",
-          "id": "io.github.birajdotdev.omacore",
-          "batteryDisplayMode": 1
+          "id": "io.github.birajdotdev.omacore"
         },
         {
           "color": "color02",
@@ -205,20 +205,32 @@
           "type": "qml"
         }
       ],
-      "tray": [],
-      "centerBegin": [],
-      "centerEnd": []
+      "tray": []
     },
-    "position": "top"
+    "position": "top",
+    "transparent": false
+  },
+  "disabledPlugins": [
+    "omarchy.elsewhen"
+  ],
+  "dock": {
+    "pinned": [
+      "folio",
+      "omarchy-browser",
+      "omarchy-terminal",
+      "mpv-player",
+      "cliamp",
+      "omacalc",
+      "omawrite",
+      "hype",
+      "monologue"
+    ]
   },
   "idle": {
     "lock": 300,
     "screensaver": 150
   },
   "plugins": [
-    {
-      "id": "io.github.oldjobobo.thpm"
-    },
     {
       "id": "farangkao.emojis-nerd"
     },
@@ -229,8 +241,5 @@
       "id": "io.github.smoothpixels.cursor-accent"
     }
   ],
-  "version": 1,
-  "disabledPlugins": [
-    "omarchy.elsewhen"
-  ]
+  "version": 1
 }
