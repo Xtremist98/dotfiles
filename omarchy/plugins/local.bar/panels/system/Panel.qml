@@ -1,14 +1,13 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
 // Bar power button that opens the omarchy system menu as a panel: a hero,
-// a rotating Linux quote, and the seven session actions (screensaver, lock,
-// suspend, hibernate, logout, reboot, shutdown) — the same commands the
-// SUPER+ESCAPE system menu runs.
+// a rotating Linux quote, and the session actions (about, screensaver, lock,
+// suspend, hibernate, logout, reboot, reboot to boot menu, shutdown) — the
+// same commands the SUPER+ESCAPE system menu runs.
 Panel {
   id: root
   moduleName: "omarchy.system"
@@ -40,6 +39,7 @@ Panel {
     { icon: "󰍃", label: "Logout", command: ["omarchy-system", "logout"] },
     { icon: "󰜉", label: "Reboot", command: ["omarchy-system", "reboot"] },
     { icon: "󰜉", label: "Reboot to Boot Menu", command: ["omarchy-system", "reboot-boot-menu"] },
+    { icon: "\uea74", label: "About", command: ["omarchy-launch-about"] },
     { icon: "󰐥", label: "Shutdown", command: ["omarchy-system", "shutdown"], urgent: true }
   ]
 
@@ -88,8 +88,11 @@ Panel {
 
   function runAction(action) {
     if (!action) return
-    actionProc.command = action.command
-    actionProc.running = true
+    // Same path the Omarchy menu takes: launch detached from the shell with a
+    // scrubbed environment, rather than as a child of the long-lived shell
+    // process. A child of the shell breaks TUIs such as About, which closes
+    // the moment its terminal sees any input or hangup.
+    Util.execArgv(action.command)
     root.close()
   }
 
@@ -117,10 +120,6 @@ Panel {
 
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
-
-  Process {
-    id: actionProc
-  }
 
   // Rotate the quote while the panel is open. The text swap is wrapped in a
   // fade so the changeover reads as one organism rather than a hard cut.
