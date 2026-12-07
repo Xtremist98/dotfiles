@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Keep mpv visible in the Omarchy app launcher.
+#
+# Omarchy ships mpv in its packaged launcher.hides list. There is no user
+# override for that list, so strip just the mpv line after each update.
+# Everything else in the packaged file, including future additions, is kept.
+
+set -euo pipefail
+
+hides=/usr/share/omarchy/default/omarchy/launcher.hides
+[[ -f $hides ]] || exit 0
+grep -qx 'mpv' "$hides" || exit 0
+
+sudo sed -i '/^mpv$/d' "$hides"
+
+# The shell starts with its file watcher disabled, so reload it to pick up
+# the edited list immediately. A failed restart must not fail the update.
+if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
+  omarchy restart shell >/dev/null 2>&1 || true
+fi
