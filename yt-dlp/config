@@ -1,9 +1,9 @@
---downloader aria2c
---downloader-args "aria2c:-x16 -s16 -k1M"
 --concurrent-fragments 12
--P "/mnt/media/"
---embed-metadata
---embed-thumbnail
--o "%(title)s.%(ext)s"
+-P "home:/mnt/media"
+-P "temp:/mnt/media/.incomplete"
+-o "%(uploader)s/%(title)s [%(id)s].%(ext)s"
 -f "bv*[height<=720][vcodec^=avc1]+ba[ext=webm]/bv*[height<=720][vcodec^=avc1]+ba/b[height<=720]"
 --merge-output-format mkv
+--embed-metadata
+--embed-thumbnail
+--js-runtimes node
