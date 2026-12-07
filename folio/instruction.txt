@@ -9,13 +9,14 @@ Omarchy machine:
   * Noto Sans font instead of Omarchy's monospace default
   * a narrower, more compact sidebar
   * an optional startup folder
-  * a split-window button in the top-right bar, between ? and the view icon
+  * a split-window button in the sidebar's button row
   * faster, tunable scrolling (scrollSpeed in folio.conf)
   * a "Phones" sidebar section for GVfs-mounted Android (MTP), iPhone (AFC)
     and camera (gphoto2) devices
 
 All of it lives in ~/.config/folio/folio.conf. The app itself is patched so it
-actually reads those keys, and an Omarchy hook keeps the patch after updates.
+actually reads those keys; folio-rebuild reapplies the patch after a Folio
+update.
 
 --------------------------------------------------------------------------------
 1. WHAT IS IN THIS FOLDER
@@ -23,7 +24,6 @@ actually reads those keys, and an Omarchy hook keeps the patch after updates.
 
   .config/folio/folio.conf                         settings (edit this)
   .config/folio/folio.conf.bak.1795849176          original stock config
-  .config/omarchy/hooks/post-update.d/50-folio-rebuild   auto-rebuild hook
   .local/bin/folio-rebuild                         rebuild script
   .local/bin/folio                                 prebuilt patched binary
   .local/share/dbus-1/services/                    makes D-Bus-launched windows
@@ -32,10 +32,9 @@ actually reads those keys, and an Omarchy hook keeps the patch after updates.
   .local/share/folio/plugins/phones/               phone sidebar plugin
     manifest.json / phones / phone.svg
 
-The binary is a build artifact (about 6.4 MB). You do NOT have to copy it -
-step 3 rebuilds it from source anyway. The version marker and hook log under
-~/.local/state are generated automatically and are intentionally not stored
-here.
+The binary is a build artifact. You do NOT have to copy it - step 3 rebuilds
+it from source anyway. The version marker under ~/.local/state is generated
+automatically and is intentionally not stored here.
 
 Note: the real D-Bus filename is org.freedesktop.FileManager1.service
 (capital M in "Manager").
@@ -56,8 +55,7 @@ From a terminal, with DOTS set to the path of this folder:
     cp -a "$DOTS"/. "$HOME"/
 
     # Scripts should be executable (cp -a normally preserves this).
-    chmod +x "$HOME/.local/bin/folio-rebuild" \
-             "$HOME/.config/omarchy/hooks/post-update.d/50-folio-rebuild"
+    chmod +x "$HOME/.local/bin/folio-rebuild"
 
     # Build the patched binary for the Folio version installed on this machine.
     ~/.local/bin/folio-rebuild
@@ -117,18 +115,23 @@ About the Phones plugin:
     cd ~/.local/share/folio/plugins/phones && ./phones | jq .
 
 --------------------------------------------------------------------------------
-5. HOW IT STAYS PATCHED AFTER UPDATES
+5. REBUILDING AFTER FOLIO UPDATES
 --------------------------------------------------------------------------------
 
-The hook ~/.config/omarchy/hooks/post-update.d/50-folio-rebuild runs during
-"omarchy update", after packages are upgraded. It calls folio-rebuild, which:
+There is no automatic hook: an update that upgrades Folio does not rebuild the
+patch. The patched binary in ~/.local/bin keeps running its older release,
+with your settings, until you rebuild it. Do that yourself after any "omarchy
+update" or "sudo pacman -Syu" that upgraded folio:
+
+    ~/.local/bin/folio-rebuild
+
+folio-rebuild:
 
   - compares the installed Folio version with
     ~/.local/state/folio-patched-version
   - does nothing if the version has not changed
   - otherwise clones that exact Folio release, reapplies every patch, builds,
     and installs to ~/.local/bin/folio
-  - logs to ~/.local/state/folio-rebuild.log and shows a notification on failure
 
 Manual use:
 
@@ -140,8 +143,8 @@ the script stops with "patch pattern not found exactly once in <file>". In that
 case the patches in folio-rebuild need updating for the new release.
 
 Caveats:
-  - A plain "sudo pacman -Syu" does not run Omarchy hooks. Run folio-rebuild
-    yourself afterward if it upgraded folio.
+  - Check "pacman -Q folio" against ~/.local/state/folio-patched-version; if
+    they differ, run folio-rebuild.
   - The build uses one compiler job at a time on purpose. On machines with
     little RAM, parallel C++ jobs can trigger the OOM killer and take open
     apps down with them.
@@ -154,10 +157,9 @@ Caveats:
 --------------------------------------------------------------------------------
 
     rm -f ~/.local/bin/folio ~/.local/bin/folio-rebuild \
-          ~/.config/omarchy/hooks/post-update.d/50-folio-rebuild \
           ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service \
           ~/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.folio.service \
-          ~/.local/state/folio-patched-version ~/.local/state/folio-rebuild.log
+          ~/.local/state/folio-patched-version
     cp ~/.config/folio/folio.conf.bak.1795849176 ~/.config/folio/folio.conf
 
 Then launch Folio once so the system binary at /usr/bin/folio is used again.
