@@ -203,9 +203,6 @@
   },
   "plugins": [
     {
-      "id": "io.github.oldjobobo.thpm"
-    },
-    {
       "id": "farangkao.emojis-nerd"
     },
     {

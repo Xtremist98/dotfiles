@@ -165,69 +165,19 @@ Panel {
     "nvim": ["", "Neovim"],
     "github.com": ["󰊤", "GitHub"],
     "docker": ["", "Docker"],
-    "postman": ["󱓎", "Postman"],
-    "bitbucket": ["󰊭", "Bitbucket"],
 
     // Terminal Emulators
     "alacritty": ["", "Alacritty"],
     "kitty": ["󰄛", "Kitty"],
     "foot": ["", "Terminal"],
-    "wezterm": ["󰞷", "WezTerm"],
+    "ghostty": ["󰊠", "Ghostty Terminal"],
     "konsole": ["󰞷", "Konsole"],
 
-    // Linux Distributions
-    "tux": ["", "Kernel"],
-    "nixos": ["", "NixOS"],
-    "ubuntu": ["", "Ubuntu"],
-    "fedora": ["", "Fedora"],
-    "debian": ["", "Debian"],
-    "gentoo": ["", "Gentoo"],
-
-    // GNOME (full appId)
-    "org.gnome.nautilus": ["󰉋", "Files"],
-    "org.gnome.console": ["󰞷", "Console"],
-    "org.gnome.terminal": ["", "Terminal"],
-    "org.gnome.settings": ["󰒓", "Settings"],
-    "org.gnome.calculator": ["󰪚", "Calculator"],
-    "org.gnome.software": ["󰀻", "Software"],
-    "org.gnome.systemmonitor": ["󰓅", "System Monitor"],
-    "org.gnome.baobab": ["󰓅", "Disk Usage"],
-    "org.gnome.characters": ["󰬈", "Characters"],
-    "org.gnome.font-viewer": ["󰬈", "Fonts"],
-    "org.gnome.logs": ["󰘙", "Logs"],
-    "org.gnome.gedit": ["󰷈", "Text Editor"],
-
-    // GNOME apps
-    "nautilus": ["󰉋", "Files"],
-    "gnome-console": ["󰞷", "Console"],
-    "gnome-settings": ["󰒓", "Settings"],
-    "gnome-tweaks": ["󰒓", "Tweaks"],
-    "gnome-software": ["󰀻", "Software"],
-    "gnome-system-monitor": ["󰓅", "System Monitor"],
-    "gnome-disks": ["󰋊", "Disks"],
-    "gnome-calculator": ["󰪚", "Calculator"],
-    "gnome-calendar": ["󰸗", "Calendar"],
-    "gnome-clocks": ["󰥔", "Clocks"],
-    "gnome-weather": ["󰖕", "Weather"],
-    "gnome-maps": ["󰉙", "Maps"],
-    "gnome-text-editor": ["󰷈", "Text Editor"],
-    "gnome-music": ["󰝚", "Music"],
-    "gnome-photos": ["󰄄", "Photos"],
-    "gnome-videos": ["󰿎", "Videos"],
-    "gnome-contacts": ["󰻙", "Contacts"],
-    "gnome-builder": ["󰨞", "Builder"],
-    "gnome-boxes": ["󰢹", "Boxes"],
-    "gnome-logs": ["󰘙", "Logs"],
-    "epiphany": ["󰖟", "Web (Epiphany)"],
-    "geary": ["󰇮", "Geary Mail"],
-    "polari": ["󰒱", "Polari IRC"],
-    "fragments": ["󰇚", "Fragments"],
 
     // Omarchy & Modern Linux
     "org.omarchy.about": ["󰣇", "System-info"],
     "org.omarchy.btop": ["󰓅", "Btop-Monitor"],
     "hyprland": ["", "Hyprland"],
-    "ghostty": ["󰊠", "Ghostty Terminal"],
     "lazygit": ["󰊢", "LazyGit"],
     "lazydocker": ["", "LazyDocker"],
     "btop": ["󰓅", "Btop-Monitor"],
@@ -352,7 +302,6 @@ Panel {
     "signal-desktop": ["󰭹", "Signal"],
 
     // Graphics & Media
-    "flameshot": ["󰄀", "Flameshot"],
     "gimp": ["", "GIMP"],
     "canva": ["", "Canva"],
     "mpv": ["", "Media-Player"],
@@ -368,11 +317,6 @@ Panel {
     "org.kde.dolphin": ["", "Dolphin"],
     "folio": ["", "Files"],
     "dolphin": ["", "Dolphin"],
-    "thunar": ["󰉋", "Thunar"],
-    "pcmanfm": ["󰉋", "PCManFM"],
-    "calculator": ["", "Calculator"],
-    "nwg-look": ["󰏘", "Nwg-look"],
-    "imv": ["", "Imv"],
     "localsend": ["", "LocalSend"],
     "xed": ["󰷈", "Text-Editor"],
     "fdm": ["", "FDM"],
@@ -382,8 +326,9 @@ Panel {
     "org.kde.ark": ["", "Ark"],
     "iloader": ["", "sidestore"],
     "cliamp": ["󰝚", "Music"],
-    "DiskUtility": ["󰋊", "Disks"],
-    "org.omarchy.opencode": ["󰆡", "OpenCode"]
+    "org.gnome.DiskUtility": ["󰋊", "Disks"],
+    "org.omarchy.opencode": ["󰆡", "OpenCode"],
+    "org.omarchy.agent": ["󰚩", "AI-Agent"]
     
   })
 
