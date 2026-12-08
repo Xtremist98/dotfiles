@@ -14,18 +14,12 @@ ToolTip {
     ? panel.bar.background
     : panel && panel.controlFillColor !== undefined
       ? panel.controlFillColor : Commons.Color.tooltip.background
-  readonly property color resolvedBorderColor: tokens
-    && tokens.panelBorder !== undefined
-    ? tokens.panelBorder
-    : panel && panel.controlBorderColor !== undefined
-      ? panel.controlBorderColor : Commons.Color.tooltip.border
+  readonly property color resolvedBorderColor: Commons.Color.tooltip.border
   readonly property real resolvedBorderWidth: tokens
     && tokens.panelBorderWidth !== undefined
     ? tokens.panelBorderWidth
     : (tokens && tokens.pillBorderWidth !== undefined ? tokens.pillBorderWidth : 1)
-  readonly property color resolvedTextColor: panel
-    && panel.controlForeground !== undefined
-    ? panel.controlForeground : Commons.Color.tooltip.text
+  readonly property color resolvedTextColor: Commons.Color.tooltip.text
   readonly property string resolvedFontFamily: panel && panel.bar
     && panel.bar.fontFamily !== undefined
     ? panel.bar.fontFamily : Commons.Style.font.family

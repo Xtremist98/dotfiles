@@ -1,7 +1,7 @@
-# Omarchy shell surfaces matching Everpuccin palette
+# Omarchy shell surfaces matching Espressuccin palette
 
 [bar]
-background       = "#181B1B"
+background       = "#1a1713"
 background-alpha = 0.92
 text             = "#d1c4a9"
 active           = "#A7C080"
@@ -10,29 +10,29 @@ size-horizontal  = 26
 size-vertical    = 28
 
 [hyprland]
-active-border            = "#A7C080 #D699B6 90deg"
-active-border-foreground = "#E7DECD"
+active-border            = "#A7C080"
+active-border-foreground = "#d1c4a9"
 
 [controls]
-normal-color        = "#E7DECD"
+normal-color        = "#d1c4a9"
 normal-fill-alpha   = 0.05
-normal-border       = "#2D353B"
+normal-border       = "#2e2a24"
 normal-border-width = 1
 normal-border-alpha = 0.6
 
-hover-cursor-color        = "#FAF4ED"
+hover-cursor-color        = "#d1c4a9"
 hover-cursor-fill-alpha   = 0.14
 hover-cursor-border       = "#A7C080"
 hover-cursor-border-width = 1
 hover-cursor-border-alpha = 0.7
 
-focus-color        = "#FAF4ED"
+focus-color        = "#d1c4a9"
 focus-fill-alpha   = 0.14
 focus-border       = "#A7C080"
 focus-border-width = 1
 focus-border-alpha = 0.9
 
-selected-color        = "#FAF4ED"
+selected-color        = "#d1c4a9"
 selected-fill-alpha   = 0.25
 selected-border       = "#A7C080"
 selected-border-width = 0
@@ -49,21 +49,21 @@ scale-with-font = true
 base-size = 12
 
 [popups]
-background       = "#181B1B"
+background       = "#1a1713"
 background-alpha = 0.94
 text             = "#d1c4a9"
 border           = "hyprland.active-border"
 border-alpha     = 1.0
 
 [tooltip]
-background       = "#181B1B"
+background       = "#1a1713"
 background-alpha = 0.97
-text             = "#d1c4a9"
-border           = "hyprland.active-border-foreground"
+text             = "#A7C080"
+border           = "#A7C080"
 border-alpha     = 1.0
 
 [notifications]
-background       = "#181B1B"
+background       = "#1a1713"
 background-alpha = 0.95
 text             = "#d1c4a9"
 border           = "hyprland.active-border"
@@ -71,54 +71,54 @@ border-alpha     = 1.0
 countdown        = "#A7C080"
 
 [launcher]
-background                = "#181B1B"
+background                = "#1a1713"
 background-alpha          = 0.90
 text                      = "#d1c4a9"
 border                    = "hyprland.active-border"
 border-alpha              = 1.0
 border-width              = 2
-scrim                     = "#101212"
+scrim                     = "#100d08"
 scrim-alpha               = 0.55
-selected-background       = "#2D353B"
+selected-background       = "#2e2a24"
 selected-background-alpha = 0.8
-selected-text             = "#FAF4ED"
+selected-text             = "#d1c4a9"
 selected-border           = "hyprland.active-border-foreground"
 selected-border-alpha     = 0.6
 selected-border-width     = 1
 
 [menu]
-background                = "#181B1B"
+background                = "#1a1713"
 background-alpha          = 0.92
 text                      = "#d1c4a9"
 border                    = "hyprland.active-border"
 border-alpha              = 1.0
 border-width              = 2
-scrim                     = "#101212"
+scrim                     = "#100d08"
 scrim-alpha               = 0.55
-selected-background       = "#2D353B"
+selected-background       = "#2e2a24"
 selected-background-alpha = 0.8
-selected-text             = "#FAF4ED"
+selected-text             = "#d1c4a9"
 selected-border           = "hyprland.active-border-foreground"
 selected-border-alpha     = 0.6
 selected-border-width     = 1
 
 [polkit]
-background       = "#181B1B"
+background       = "#1a1713"
 background-alpha = 1.0
 text             = "#d1c4a9"
 text-error       = "#E67E80"
 border           = "hyprland.active-border"
 border-error     = "#E67E80"
 border-alpha     = 1.0
-scrim            = "#101212"
+scrim            = "#100d08"
 scrim-alpha      = 0.55
 accent           = "#A7C080"
 
 [lock]
-background       = "#181B1B"
+background       = "#1a1713"
 background-alpha = 0.88
 text             = "#d1c4a9"
-placeholder      = "#859289"
+placeholder      = "#8a8274"
 text-error       = "#E67E80"
 border           = "hyprland.active-border"
 border-active    = "hyprland.active-border"
@@ -128,10 +128,10 @@ selection        = "#A7C080"
 selection-alpha  = 0.45
 
 [image-picker]
-scrim                   = "#101212"
+scrim                   = "#100d08"
 scrim-alpha             = 0.55
 text                    = "#d1c4a9"
 selected-border         = "#A7C080"
 selected-border-alpha   = 1.0
-unselected-border       = "#2D353B"
+unselected-border       = "#2e2a24"
 unselected-border-alpha = 0.5
