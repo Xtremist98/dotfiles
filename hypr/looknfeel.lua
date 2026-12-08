@@ -1,22 +1,25 @@
 -- Change the default Omarchy look'n'feel.
 
 hl.config({
-  general = {
-    gaps_in = 4,
-    gaps_out = 10,
-    border_size = 1,
-  },
-    --decoration = {
-    --rounding = 10,
-    --rounding_power = 5,
-  --},
+	general = {
+		gaps_in = 4,
+		gaps_out = 10,
+		border_size = 1,
+	},
+	--decoration = {
+	--rounding = 10,
+	--rounding_power = 5,
+	--},
 })
 
--- Make mpv always tile (overrides default floating-window tag). 
+-- Make mpv always tile (overrides default floating-window tag).
 o.window("mpv", { tag = "-floating-window", tile = true })
 
 -- Make Windscribe always floating and centered.
-o.window("^Windscribe$", { float = true, center = true, {size =  350, 741} })
+o.window("^Windscribe$", { float = true, center = true, { size = 350, 741 } })
+
+-- Make Cliamp always floating and centered
+o.window("org.omarchy.cliamp", { tag = "+floating-window" })
 
 -- FluxDown: keep auxiliary windows wide and short (IDM-style), main window tiled.
 -- The complete-window title is the file name, so float every com.fluxdown.app window,
@@ -28,7 +31,9 @@ o.window("^Windscribe$", { float = true, center = true, {size =  350, 741} })
 --o.window({ class = "com.fluxdown.app", title = "FluxDown" }, { tile = true, float = false })
 
 -- GTK (follows the active Omarchy theme; falls back to Adwaita-dark)
-hl.exec_cmd("theme=$(cat ~/.local/state/omarchy/current/theme.name 2>/dev/null | tr -cd 'A-Za-z0-9-_'); if [ -z \"$theme\" ] || { [ ! -d /usr/share/themes/$theme ] && [ ! -d ~/.local/share/themes/$theme ]; }; then theme=Adwaita-dark; fi; gsettings set org.gnome.desktop.interface gtk-theme \"$theme\"")
+hl.exec_cmd(
+	'theme=$(cat ~/.local/state/omarchy/current/theme.name 2>/dev/null | tr -cd \'A-Za-z0-9-_\'); if [ -z "$theme" ] || { [ ! -d /usr/share/themes/$theme ] && [ ! -d ~/.local/share/themes/$theme ]; }; then theme=Adwaita-dark; fi; gsettings set org.gnome.desktop.interface gtk-theme "$theme"'
+)
 hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'")
 
 --GtK ( Font System )
