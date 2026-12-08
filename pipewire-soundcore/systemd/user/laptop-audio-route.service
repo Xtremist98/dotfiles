@@ -1,0 +1,13 @@
+[Unit]
+Description=Auto-route between the HeSuVi headphone chain, KEF USB, and the HP speaker tuning
+After=pipewire.service pipewire-pulse.service wireplumber.service
+Wants=pipewire-pulse.service wireplumber.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/laptop-audio-route
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

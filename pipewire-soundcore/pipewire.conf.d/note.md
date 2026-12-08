@@ -215,3 +215,17 @@ which welds the chain to the built-in analog sink and breaks routing to the
 Bluetooth buds. Use the copy in this tree.
 
 Restore from here first, then decide per-device routing on the new machine.
+
+## Stale backups found
+
+- `wireplumber/wireplumber.conf.d/bluetooth-a2dp-autoconnect.conf`: **genuinely stale** — missing `bluz5.enable-hw-volume = false` and the SBC‑XQ block that pins `~bluez_output.*` to 2048/48000 s32le @48kHz with `media-source-role=audio`. This one needs updating.
+- `wireplumber/wireplumber.conf.d/50-bluez-sbcxq.conf`: content is **byte-identical** to the home backup except it lacks a trailing newline on the final line. Restoring just adds the newline; nothing functionally changed.
+
+All other wireplumber files are verified byte-identical between home and `/mnt/media/Dots`:
+- `50-bluez-sbcxq.conf` → IDENTICAL (trailing newline added)
+- `bluetooth-a2dp-autoconnect.conf` → now contains the additions above
+- `60-eq-output-device-target.conf`, `kef-lsx-no-suspend.conf`, `99-lock-quantum.conf`, `99-realtime-mlock.conf`, `limits.conf` → SAME
+- `cheapbuds*.txt`, `atmos.wav`, `setup-hesuvi-default.sh` → SAME
+
+## Caveats on what is stored here
+...

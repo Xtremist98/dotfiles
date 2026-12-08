@@ -5,9 +5,9 @@ import qs.Commons as Commons
 import qs.Ui
 
 // Bar power button that opens the omarchy system menu as a panel: a hero,
-// a rotating Linux quote, and the session actions (about, screensaver, lock,
-// suspend, hibernate, logout, reboot, reboot to boot menu, shutdown) — the
-// same commands the SUPER+ESCAPE system menu runs.
+// a rotating Linux quote, and the session actions (screensaver, lock, suspend,
+// hibernate, logout, reboot, shutdown) plus About — the same commands the
+// SUPER+ESCAPE system menu runs.
 Panel {
   id: root
   moduleName: "omarchy.system"
@@ -24,6 +24,9 @@ Panel {
     : (bar ? panelColor : Commons.Color.foreground)
 
   readonly property int actionColumns: 2
+  // The session actions fill the grid; About and Shutdown are the two
+  // full-width rows beneath it.
+  readonly property int gridActionCount: Math.max(0, actions.length - 2)
   // Destructive actions use the theme's bright_red: the Solitude palette maps
   // its grey `red` onto the `urgent` role, so bar.urgent renders grey here.
   readonly property color destructiveColor: "#de6145"
@@ -38,9 +41,8 @@ Panel {
     { icon: "󰤁", label: "Hibernate", command: ["systemctl", "hibernate"] },
     { icon: "󰍃", label: "Logout", command: ["omarchy-system", "logout"] },
     { icon: "󰜉", label: "Reboot", command: ["omarchy-system", "reboot"] },
-    { icon: "󰜉", label: "Reboot to Boot Menu", command: ["omarchy-system", "reboot-boot-menu"] },
-    { icon: "\uea74", label: "About", command: ["omarchy-launch-about"] },
-    { icon: "󰐥", label: "Shutdown", command: ["omarchy-system", "shutdown"], urgent: true }
+    { icon: "󰐥", label: "Shutdown", command: ["omarchy-system", "shutdown"], urgent: true },
+    { icon: "\uea74", label: "About", command: ["omarchy-launch-about"] }
   ]
 
   property var quotes: [
@@ -101,11 +103,29 @@ Panel {
   }
 
   function moveCursor(dx, dy) {
-    if (dy !== 0) {
-      root.cursorIndex = Math.max(0, Math.min(root.actions.length - 1, root.cursorIndex + dy * root.actionColumns))
+    var count = root.actions.length
+    var gridCount = root.gridActionCount
+    if (dy > 0) {
+      if (root.cursorIndex >= gridCount) {
+        // About → Shutdown; Shutdown stays put.
+        root.cursorIndex = Math.min(count - 1, root.cursorIndex + 1)
+      } else {
+        // The last grid row steps onto About rather than skipping it.
+        var next = root.cursorIndex + root.actionColumns
+        root.cursorIndex = next >= gridCount ? gridCount : next
+      }
+    } else if (dy < 0) {
+      if (root.cursorIndex === count - 1) {
+        root.cursorIndex = count - 2
+      } else if (root.cursorIndex === count - 2) {
+        root.cursorIndex = gridCount - 1
+      } else {
+        root.cursorIndex = Math.max(0, root.cursorIndex - root.actionColumns)
+      }
     } else if (dx !== 0) {
+      if (root.cursorIndex >= gridCount) return
       var rowStart = Math.floor(root.cursorIndex / root.actionColumns) * root.actionColumns
-      var rowEnd = Math.min(rowStart + root.actionColumns - 1, root.actions.length - 1)
+      var rowEnd = Math.min(rowStart + root.actionColumns - 1, gridCount - 1)
       root.cursorIndex = Math.max(rowStart, Math.min(rowEnd, root.cursorIndex + dx))
     }
   }
@@ -165,7 +185,7 @@ Panel {
     bar: root.bar
     open: root.opened
     focusTarget: keyCatcher
-    contentWidth: panel.fittedContentWidth(Style.space(380))
+    contentWidth: panel.fittedContentWidth(Style.space(360))
     contentHeight: panel.fittedContentHeight(column.implicitHeight)
 
     PanelKeyCatcher {
@@ -184,7 +204,7 @@ Panel {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        spacing: Style.space(14)
+        spacing: Style.space(12)
 
         // ---------- Hero: power icon · title ----------
         Item {
@@ -236,12 +256,26 @@ Panel {
         Item {
           id: quoteBlock
           width: parent.width
-          implicitHeight: quoteText.implicitHeight
+          // Reserve two lines so a shorter quote does not shrink the panel
+          // mid-rotation; the fade then swaps text without a resize jump.
+          implicitHeight: Math.max(quoteText.implicitHeight, quoteProbe.implicitHeight)
+
+          Text {
+            id: quoteProbe
+            visible: false
+            text: "X\nX"
+            wrapMode: Text.NoWrap
+            font.family: root.bar.fontFamily
+            font.pixelSize: Style.font.body
+            font.italic: true
+          }
 
           Text {
             id: quoteText
             width: parent.width
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+            maximumLineCount: 2
+            elide: Text.ElideRight
             text: root.currentQuote
             color: Qt.darker(root.panelColor, 1.35)
             font.family: root.bar.fontFamily
@@ -260,75 +294,140 @@ Panel {
 
         Column {
           width: parent.width
-          spacing: Style.space(10)
+          spacing: Style.space(6)
 
-          PanelSectionHeader {
-            text: "ACTIONS"
-            foreground: root.panelColor
-            fontFamily: root.bar.fontFamily
-          }
-
-          Column {
+          // The action rows and their box rules. The vertical rules are
+          // overlaid on the full block so they meet the horizontal ones and
+          // each pair of actions reads as a table cell.
+          Item {
+            id: actionGridBlock
             width: parent.width
-            spacing: Style.space(8)
+            implicitHeight: actionRowsColumn.implicitHeight
 
-            Grid {
-              id: actionGrid
+            Column {
+              id: actionRowsColumn
               width: parent.width
-              columns: root.actionColumns
-              spacing: Style.space(8)
-
-              readonly property real cellWidth: (width - spacing * (columns - 1)) / columns
+              spacing: Style.space(6)
 
               Repeater {
-                model: root.actions.slice(0, root.actions.length - 1)
+                id: actionRows
+                model: Math.ceil(root.gridActionCount / root.actionColumns)
 
-                Button {
-                  required property var modelData
+                Column {
+                  id: actionRow
                   required property int index
+                  width: parent.width
+                  spacing: Style.space(6)
 
-                  width: actionGrid.cellWidth
-                  iconText: modelData.icon
-                  iconSize: Style.font.title
-                  text: modelData.label
-                  fontSize: Style.font.body
-                  foreground: modelData.urgent ? root.destructiveColor : root.panelColor
-                  fontFamily: root.bar.fontFamily
-                  horizontalPadding: Style.spacing.controlPaddingX
-                  verticalPadding: Style.spacing.controlPaddingY + Style.space(2)
-                  bordered: true
-                  leftAlign: true
-                  hasCursor: root.cursorActive && root.cursorIndex === index
-                  onClicked: root.runAction(modelData)
-                  onHovered: function(h) {
-                    if (h) {
-                      root.cursorActive = true
-                      root.cursorIndex = index
+                  Row {
+                    id: actionRowRow
+                    width: parent.width
+                    spacing: Style.space(6)
+
+                    readonly property real cellWidth: (width - spacing * (root.actionColumns - 1)) / root.actionColumns
+
+                    Repeater {
+                      model: root.actionColumns
+
+                      Button {
+                        required property int index
+                        readonly property int actionIndex: actionRow.index * root.actionColumns + index
+
+                        visible: actionIndex < root.gridActionCount
+                        width: actionRowRow.cellWidth
+                        iconText: root.actions[actionIndex].icon
+                        iconSize: Style.font.title
+                        text: root.actions[actionIndex].label
+                        fontSize: Style.font.body
+                        foreground: root.actions[actionIndex].urgent ? root.destructiveColor : root.panelColor
+                        fontFamily: root.bar.fontFamily
+                        horizontalPadding: Style.space(8)
+                        verticalPadding: Style.space(7)
+                        bordered: false
+                        // Both columns center inside their cells so the
+                        // table reads evenly on either side of the rule.
+                        leftAlign: false
+                        hasCursor: root.cursorActive && root.cursorIndex === actionIndex
+                        onClicked: root.runAction(root.actions[actionIndex])
+                        onHovered: function(h) {
+                          if (h) {
+                            root.cursorActive = true
+                            root.cursorIndex = actionIndex
+                          }
+                        }
+                      }
                     }
+                  }
+
+                  PanelSeparator {
+                    foreground: root.panelColor
                   }
                 }
               }
             }
 
-            Button {
-              width: parent.width
-              iconText: root.actions[root.actions.length - 1].icon
-              iconSize: Style.font.title
-              text: root.actions[root.actions.length - 1].label
-              fontSize: Style.font.body
-              foreground: root.actions[root.actions.length - 1].urgent ? root.destructiveColor : root.panelColor
-              fontFamily: root.bar.fontFamily
-              horizontalPadding: Style.spacing.controlPaddingX
-              verticalPadding: Style.spacing.controlPaddingY + Style.space(2)
-              bordered: true
-              leftAlign: false
-              hasCursor: root.cursorActive && root.cursorIndex === root.actions.length - 1
-              onClicked: root.runAction(root.actions[root.actions.length - 1])
-              onHovered: function(h) {
-                if (h) {
-                  root.cursorActive = true
-                  root.cursorIndex = root.actions.length - 1
-                }
+            Repeater {
+              model: root.actionColumns - 1
+
+              Rectangle {
+                required property int index
+                readonly property real cellWidth: (actionGridBlock.width - Style.space(6) * (root.actionColumns - 1)) / root.actionColumns
+
+                // Reach up through the gap so the rule meets the separator
+                // above and closes each row into a box.
+                x: Math.round(cellWidth * (index + 1) + Style.space(6) * index + Style.space(6) / 2 - width / 2)
+                y: -Style.space(6)
+                width: 1
+                height: parent.height + Style.space(6)
+                color: Qt.rgba(root.panelColor.r, root.panelColor.g, root.panelColor.b, 0.12)
+              }
+            }
+          }
+
+          Button {
+            width: parent.width
+            iconText: root.actions[root.actions.length - 2].icon
+            iconSize: Style.font.title
+            text: root.actions[root.actions.length - 2].label
+            fontSize: Style.font.body
+            foreground: root.actions[root.actions.length - 2].urgent ? root.destructiveColor : root.panelColor
+            fontFamily: root.bar.fontFamily
+            horizontalPadding: Style.space(8)
+            verticalPadding: Style.space(7)
+            bordered: false
+            leftAlign: false
+            hasCursor: root.cursorActive && root.cursorIndex === root.actions.length - 2
+            onClicked: root.runAction(root.actions[root.actions.length - 2])
+            onHovered: function(h) {
+              if (h) {
+                root.cursorActive = true
+                root.cursorIndex = root.actions.length - 2
+              }
+            }
+          }
+
+          PanelSeparator {
+            foreground: root.panelColor
+          }
+
+          Button {
+            width: parent.width
+            iconText: root.actions[root.actions.length - 1].icon
+            iconSize: Style.font.title
+            text: root.actions[root.actions.length - 1].label
+            fontSize: Style.font.body
+            foreground: root.actions[root.actions.length - 1].urgent ? root.destructiveColor : root.panelColor
+            fontFamily: root.bar.fontFamily
+            horizontalPadding: Style.space(8)
+            verticalPadding: Style.space(7)
+            bordered: false
+            leftAlign: false
+            hasCursor: root.cursorActive && root.cursorIndex === root.actions.length - 1
+            onClicked: root.runAction(root.actions[root.actions.length - 1])
+            onHovered: function(h) {
+              if (h) {
+                root.cursorActive = true
+                root.cursorIndex = root.actions.length - 1
               }
             }
           }
