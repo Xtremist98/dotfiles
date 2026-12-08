@@ -1,0 +1,102 @@
+Throne setup for Omarchy / Arch
+===============================
+
+What this is
+------------
+throne-setup.sh reapplies every setting we had to add for Throne TUN mode to
+work cleanly. It is safe to run more than once (idempotent).
+
+It does:
+
+1. Gives /opt/Throne/ThroneCore all five required Linux capabilities:
+   cap_net_admin, cap_net_raw, cap_net_bind_service, cap_sys_ptrace,
+   cap_dac_read_search.
+2. Installs a pacman hook so those capabilities are restored automatically
+   whenever throne-bin is installed or upgraded.
+3. Loads ip_tables and iptable_nat now and at every boot. Auto Redirect needs
+   the iptables nat table; without these, TUN fails with
+   "iptables nat table is required: exit status 4".
+4. Installs a polkit rule for org.freedesktop.network1.* and
+   org.freedesktop.resolve1.* so TUN start/stop can change the default route
+   and DNS servers without four password dialogs.
+5. Updates Throne's settings database (a timestamped .bak is saved first):
+   - Auto Redirect: on
+   - Enable Tun routing: off
+   - System Proxy: off
+   - Private Range Bypass: keeps 1.1.1.1/32
+   - Privilege requests disabled, kill switch off
+   - TUN mode remembered on
+
+When to run
+-----------
+- After a fresh install of throne-bin, before launching Throne.
+- After a Throne update, if TUN stops connecting, asks for passwords again,
+  or reports "iptables nat table is required".
+- Any time you want to return to the known-good state.
+- Do NOT run it while Throne is open. The script checks and refuses.
+
+How to run
+----------
+Pick ONE of these. Both do the same thing.
+
+1. ONE BASH COMMAND
+       bash /mnt/media/Dots/Throne/install.sh
+   It asks for your password once via sudo and then runs everything.
+
+2. DIRECT (recommended)
+       sudo /mnt/media/Dots/Throne/throne-setup.sh
+   This is the simplest form and works exactly the same way.
+
+Never start Throne itself with sudo. Launch it normally from the app launcher
+or with `throne`.
+
+After running
+-------------
+Start Throne, connect your profile, then verify:
+
+    ip route get 1.1.1.1
+
+It must show your physical interface (e.g. wlo1), not throne-tun. That proves
+the 1.1.1.1/32 bypass is active.
+
+Check for auto-redirect errors:
+
+    grep -iE 'auto.?redirect|iptables' ~/.config/Throne/config/logs/throne.log | tail
+
+There should be no "iptables nat table is required" line.
+
+Disconnect, wait a few seconds, and open a site you have not visited in Chrome
+before. DNS should keep working without a Wi-Fi restart.
+
+Files this script writes
+------------------------
+    /opt/Throne/ThroneCore                        (file capabilities)
+    /etc/pacman.d/hooks/throne-setcap.hook
+    /etc/modules-load.d/iptables.conf
+    /etc/polkit-1/rules.d/50-throne-default-route.rules
+    ~/.config/Throne/config/throne.db             (plus .bak.<timestamp>)
+
+Undo / remove
+-------------
+    sudo rm /etc/pacman.d/hooks/throne-setcap.hook
+    sudo rm /etc/modules-load.d/iptables.conf
+    sudo rm /etc/polkit-1/rules.d/50-throne-default-route.rules
+    sudo setcap -r /opt/Throne/ThroneCore
+
+While Throne is closed, copy the newest
+~/.config/Throne/config/throne.db.bak.* back over throne.db if you want the
+old settings.
+
+Important notes
+---------------
+- If you click "Restore default ranges" in Tun Settings, 1.1.1.1/32 is removed
+  and the dnscrypt DNS problem can come back. Re-run the script, or just add
+  the line again.
+- If DNS ever hangs after a disconnect, run:
+      sudo systemctl restart dnscrypt-proxy
+  No Wi-Fi restart is needed.
+- Disabling privilege requests means the kill switch is off. That is intentional
+  here; the core uses capabilities instead of a setuid-root binary.
+- Upstream references:
+      https://github.com/throneproj/Throne/issues/2069
+      https://github.com/throneproj/throneproj.github.io/pull/7  (merged)
