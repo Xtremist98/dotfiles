@@ -6,16 +6,17 @@
 -- The audio chain on this machine is:
 --
 --   app streams -> effect_input.virtual-surround-7.1-hesuvi (HeSuVi)
---               -> (HeSuVi playback) effect_output... node.target = "eq_input"
---               -> eq_input (parametric EQ)
---               -> eq_output
+--               -> (HeSuVi playback, retargeted by laptop-audio-route)
+--               -> eq_input / eq_bt_input (two parametric EQ chains)
+--               -> eq_output / eq_bt_output
 --               -> physical device (bluez / alsa / usb)
 --
--- "eq_output" declares no node.target, so linking/find-default-target resolves
--- it to the *default sink*. When that default is a virtual filter-chain sink
--- (HeSuVi itself, or the HP speaker-tuning chain), eq_output would feed a DSP
--- chain instead of a device. With HeSuVi that is a feedback loop; with the
--- speaker chain it double-processes the audio.
+-- The two EQ playback nodes declare no node.target, so
+-- linking/find-default-target resolves them to the *default sink*. When that
+-- default is a virtual filter-chain sink (HeSuVi itself, or the HP
+-- speaker-tuning chain), they would feed a DSP chain instead of a device.
+-- With HeSuVi that is a feedback loop; with the speaker chain it
+-- double-processes the audio.
 --
 -- Fix
 -- ---
@@ -40,9 +41,14 @@ lutils = require ("linking-utils")
 cutils = require ("common-utils")
 log = Log.open_topic ("s-linking")
 
--- node.name of the parametric EQ's playback node (see
--- ~/.config/pipewire/pipewire.conf.d/01-paramatric-eq.conf)
-local EQ_PLAYBACK_NODE_NAME = "eq_output"
+-- node.names of the two parametric EQ playback nodes. eq_output is the
+-- wired/headphone chain (headphone.txt); eq_bt_output is the Bluetooth chain
+-- (soundcore.txt). See ~/.config/pipewire/pipewire.conf.d/01-paramatric-eq.conf
+-- and 01-parametric-eq-soundcore.conf.
+local EQ_PLAYBACK_NODE_NAMES = {
+  ["eq_output"] = true,
+  ["eq_bt_output"] = true,
+}
 
 -- node.name of the built-in analog output.
 local ANALOG_SINK_NAME = "alsa_output.pci-0000_00_1b.0.analog-stereo"
@@ -70,7 +76,7 @@ SimpleEventHook {
       return
     end
 
-    if si_props ["node.name"] ~= EQ_PLAYBACK_NODE_NAME then
+    if not EQ_PLAYBACK_NODE_NAMES [si_props ["node.name"]] then
       return
     end
 
