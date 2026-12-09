@@ -31,7 +31,8 @@
 -- Application bindings
 o.bind("SUPER + B", "Browser", { omarchy = "browser" })
 hl.bind("SUPER + M", hl.dsp.exec_cmd("mpv --player-operation-mode=pseudo-gui -- "), { description = "Mpv" })
-hl.bind("SUPER + D", hl.dsp.exec_cmd("vesktop"), { description = "Discord" })
+hl.unbind("SUPER + D")
+hl.bind("SUPER + D", hl.dsp.exec_cmd("vesktop"), { description = "Vesktop" })
 hl.bind("SUPER + Y", hl.dsp.exec_cmd("omarchy launch or focus tui nvtop"), { description = "Nvtop" })
 hl.unbind("SUPER + Q")
 hl.bind("SUPER + Q", hl.dsp.exec_cmd("qbittorrent"), { description = "Torrent" })
