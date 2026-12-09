@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Recolor Free Download Manager's compiled QML theme to the current Omarchy
+# palette. Runs after a theme change and after package updates. FDM only reads
+# the cache at startup, so an already-running instance is left alone and the
+# user is asked to restart it.
+set -uo pipefail
+
+[[ -x "$HOME/.local/bin/fdm-theme" ]] || exit 0
+"$HOME/.local/bin/fdm-theme" >/dev/null 2>&1 || exit 0
+
+if pgrep -x fdm >/dev/null 2>&1; then
+  notify-send -a FDM "FDM theme updated" \
+    "Restart Free Download Manager to see the new colors." >/dev/null 2>&1 || true
+fi
