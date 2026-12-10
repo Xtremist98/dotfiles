@@ -1,0 +1,16 @@
+post_install() {
+  cat <<'EOF'
+freedownloadmanager-omarchy-theme installed.
+
+One-time migration from the home-directory setup (run as your user):
+  ln -sfn /usr/local/bin/fdm ~/.local/bin/fdm
+  ln -sfn /usr/local/bin/fdm-theme ~/.local/bin/fdm-theme
+
+Existing Omarchy hooks, desktop entries and autostart keep working through
+those symlinks. See /usr/share/doc/freedownloadmanager-omarchy-theme/README.md.
+EOF
+}
+
+post_upgrade() {
+  post_install
+}

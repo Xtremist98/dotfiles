@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+"""Recolor Free Download Manager's bundled UI to the current Omarchy theme.
+
+FDM ships its own Qt and hardcodes its palette in Theme_V2.qml, which Qt
+compiles into a disk cache (.qmlc). This rewrites the dark palette literals in
+that cache. FDM reads the patched cache on its next start; the running instance
+is left alone.
+
+Usage:
+    fdm-theme            apply the current theme
+    fdm-theme --print    show the colors that would be applied
+    fdm-theme --restore  put the stock FDM theme back
+
+The original cache is kept at ~/.local/share/fdm-theme/Theme_V2.qmlc.orig so
+the patch can be regenerated when the Omarchy theme changes, and reverted.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import struct
+import sys
+import tempfile
+import tomllib
+from pathlib import Path
+
+HOME = Path.home()
+XDG_CACHE_HOME = Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache"))
+XDG_DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share"))
+XDG_STATE_HOME = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state"))
+
+CACHE_DIRS = (
+    XDG_CACHE_HOME / "Softdeluxe" / "Free Download Manager" / "qmlcache",
+    XDG_CACHE_HOME / "Free Download Manager" / "qmlcache",
+)
+BACKUP_DIR = XDG_DATA_HOME / "fdm-theme"
+BACKUP = BACKUP_DIR / "Theme_V2.qmlc.orig"
+THEME_FILES = (
+    XDG_STATE_HOME / "omarchy" / "current" / "theme" / "colors.toml",
+    HOME / ".config" / "omarchy" / "current" / "theme" / "colors.toml",
+)
+
+# The theme object's source URL lives in the compiled unit's string table.
+THEME_MARKER = "Theme_V2.qml".encode("utf-16-le")
+# Present only in the unpatched Theme_V2 cache.
+PRISTINE_MARKERS = ("#141415", "#73CEFC")
+
+# QV4::CompiledData::Unit::sourceSize. It lets us tell a backup from another
+# FDM/QML version apart from the cache currently in use.
+SOURCE_SIZE_OFFSET = 0x18
+
+# Literals from Theme_V2.qml's dark palette and the semantic slot they fill.
+# Every replacement must be the same length, because QML units store offsets
+# into the string table.
+ORIGINAL_COLORS = {
+    "#141415",  # dark100  window background
+    "#1C1D1F",  # dark200
+    "#27282A",  # dark300  raised surface
+    "#383A3D",  # dark400  borders / selection
+    "#54575C",  # dark500  disabled text
+    "#7A7E85",  # dark600  muted text
+    "#9D9FA3",  # dark700  secondary text
+    "#B0B3B8",  # dark800
+    "#E1E4EB",  # dark900  primary text
+    "#F4F5F5",  # dark1000 bright text
+    "#73CEFC",  # darkPrimary
+    "#51849E",  # darkPrimaryOpacity
+    "#4EC284",  # darkSecondary
+    "#C29B4E",  # darkAmber
+    "#C24E5D",  # darkDanger
+    "#275972",  # dark highlighted download gradient start
+    "#4BA9D8",  # dark highlighted download gradient end
+    "#B1D2FF",  # light highlighted download gradient start
+    "#2E73D9",  # light highlighted download gradient end
+    "#7C5300",  # dark snail-mode gradient start
+}
+
+
+def parse_hex(value: str) -> tuple[int, int, int]:
+    text = str(value).strip().lstrip("#")
+    if len(text) == 3:
+        text = "".join(ch * 2 for ch in text)
+    elif len(text) == 8:
+        # color strings from some themes carry an alpha prefix
+        text = text[-6:]
+    if len(text) != 6:
+        raise ValueError(f"not a color: {value!r}")
+    return tuple(int(text[i : i + 2], 16) for i in (0, 2, 4))
+
+
+def to_hex(rgb: tuple[float, float, float]) -> str:
+    return "#%02X%02X%02X" % tuple(max(0, min(255, round(v))) for v in rgb)
+
+
+def mix(a: tuple[float, float, float], b: tuple[float, float, float], t: float):
+    """Blend a toward b by t (0 = a, 1 = b)."""
+    return tuple(a[i] * (1.0 - t) + b[i] * t for i in range(3))
+
+
+def theme_color(theme: dict, *keys: str):
+    for key in keys:
+        value = theme.get(key)
+        if not value:
+            continue
+        try:
+            return parse_hex(value)
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
+def read_source_size(data: bytes) -> int | None:
+    if len(data) < SOURCE_SIZE_OFFSET + 4:
+        return None
+    return struct.unpack_from("<I", data, SOURCE_SIZE_OFFSET)[0]
+
+
+def is_pristine(data: bytes) -> bool:
+    return all(marker.encode("utf-16-le") in data for marker in PRISTINE_MARKERS)
+
+
+def find_theme_cache() -> Path | None:
+    for directory in CACHE_DIRS:
+        if not directory.is_dir():
+            continue
+        preferred = directory / "8401e50264835fa3e5e2d7a4abb98bb39ee0cb72.qmlc"
+        candidates = [preferred] if preferred.is_file() else sorted(directory.glob("*.qmlc"))
+        for candidate in candidates:
+            try:
+                if THEME_MARKER in candidate.read_bytes():
+                    return candidate
+            except OSError:
+                continue
+    return None
+
+
+def atomic_write(path: Path, data: bytes, mode: int = 0o644) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def build_palette(theme: dict) -> dict[str, str]:
+    background = theme_color(theme, "background")
+    foreground = theme_color(theme, "foreground")
+    accent = theme_color(theme, "accent", "green", "blue")
+
+    if background is None or foreground is None or accent is None:
+        raise ValueError("theme is missing background, foreground, or accent")
+
+    color0 = theme_color(theme, "color0")
+    color8 = theme_color(theme, "color8")
+    selection = theme_color(theme, "selection") or mix(background, foreground, 0.08)
+    muted = theme_color(theme, "muted", "color8") or mix(background, foreground, 0.45)
+    brown = theme_color(theme, "brown") or mix(foreground, background, 0.35)
+    secondary = theme_color(theme, "cyan", "green") or accent
+    yellow = theme_color(theme, "yellow", "color3") or accent
+    red = theme_color(theme, "red", "focus_red", "color1") or accent
+
+    surface = color0 or mix(background, foreground, 0.04)
+    dim = color8 or mix(background, foreground, 0.30)
+
+    return {
+        "#141415": to_hex(background),
+        "#1C1D1F": to_hex(mix(background, surface, 0.50)),
+        "#27282A": to_hex(surface),
+        "#383A3D": to_hex(selection),
+        "#54575C": to_hex(dim),
+        "#7A7E85": to_hex(muted),
+        "#9D9FA3": to_hex(brown),
+        "#B0B3B8": to_hex(mix(foreground, background, 0.08)),
+        "#E1E4EB": to_hex(foreground),
+        "#F4F5F5": to_hex(foreground),
+        "#73CEFC": to_hex(accent),
+        "#51849E": to_hex(mix(accent, background, 0.60)),
+        "#4EC284": to_hex(secondary),
+        "#C29B4E": to_hex(yellow),
+        "#C24E5D": to_hex(red),
+        "#275972": to_hex(mix(accent, background, 0.75)),
+        "#4BA9D8": to_hex(mix(accent, background, 0.42)),
+        "#B1D2FF": to_hex(mix(accent, foreground, 0.55)),
+        "#2E73D9": to_hex(mix(accent, background, 0.30)),
+        "#7C5300": to_hex(mix(yellow, background, 0.50)),
+    }
+
+
+def patch_bytes(base: bytes, palette: dict[str, str]) -> bytes:
+    patched = bytearray(base)
+    for original, replacement in palette.items():
+        old = original.encode("utf-16-le")
+        new = replacement.encode("utf-16-le")
+        if len(old) != len(new):
+            raise ValueError(f"length changed for {original}")
+        count = patched.count(old)
+        if count != 1:
+            raise ValueError(f"expected one {original} in theme cache, found {count}")
+        patched = patched.replace(old, new)
+    return bytes(patched)
+
+
+def load_pristine(cache_data: bytes, verbose: bool) -> bytes | None:
+    """Return an unpatched cache for this QML version, or None."""
+    backup = None
+    if BACKUP.is_file():
+        try:
+            candidate = BACKUP.read_bytes()
+        except OSError:
+            candidate = b""
+        if is_pristine(candidate) and read_source_size(candidate) == read_source_size(cache_data):
+            backup = candidate
+        elif verbose:
+            print("fdm-theme: backup is stale or unreadable", file=sys.stderr)
+
+    if is_pristine(cache_data):
+        # The cache is unpatched: refresh the backup if it is missing or from
+        # another FDM/QML version, then use this cache.
+        if backup is None:
+            atomic_write(BACKUP, cache_data)
+            if verbose:
+                print(f"fdm-theme: saved pristine cache to {BACKUP}", file=sys.stderr)
+        return cache_data
+
+    return backup
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Theme FDM with the current Omarchy palette")
+    parser.add_argument("--print", action="store_true", dest="show", help="only print the palette")
+    parser.add_argument("--restore", action="store_true", help="restore the stock FDM theme")
+    parser.add_argument("--verbose", action="store_true", help="explain what is happening")
+    args = parser.parse_args()
+
+    if args.restore:
+        cache = find_theme_cache()
+        if cache is None or not BACKUP.is_file():
+            print("fdm-theme: nothing to restore", file=sys.stderr)
+            return 1
+        backup = BACKUP.read_bytes()
+        if read_source_size(backup) != read_source_size(cache.read_bytes()):
+            print("fdm-theme: backup belongs to another FDM version", file=sys.stderr)
+            return 1
+        atomic_write(cache, backup)
+        print(f"Restored stock FDM theme in {cache}")
+        return 0
+
+    theme_file = next((path for path in THEME_FILES if path.is_file()), None)
+    if theme_file is None:
+        print("fdm-theme: no Omarchy colors.toml found", file=sys.stderr)
+        return 1
+
+    with theme_file.open("rb") as handle:
+        theme = tomllib.load(handle)
+
+    try:
+        palette = build_palette(theme)
+    except ValueError as error:
+        print(f"fdm-theme: {error}", file=sys.stderr)
+        return 1
+
+    if args.show:
+        for original, replacement in palette.items():
+            print(f"{original} -> {replacement}")
+        return 0
+
+    cache = find_theme_cache()
+    if cache is None:
+        if args.verbose:
+            print("fdm-theme: no Theme_V2 cache yet; start FDM once to create it", file=sys.stderr)
+        return 0
+
+    if theme.get("mode", "dark") != "dark":
+        # This patch only understands FDM's dark palette. Put the stock cache
+        # back rather than leaving colors from an old dark theme behind.
+        if BACKUP.is_file():
+            backup = BACKUP.read_bytes()
+            if read_source_size(backup) == read_source_size(cache.read_bytes()):
+                atomic_write(cache, backup)
+                if args.verbose:
+                    print("fdm-theme: light Omarchy theme, restored stock FDM theme", file=sys.stderr)
+        return 0
+
+    cache_data = cache.read_bytes()
+    base = load_pristine(cache_data, args.verbose)
+    if base is None:
+        # The cache is patched but there is no matching pristine copy. Move it
+        # aside so FDM rebuilds it; the next launch will patch the new cache.
+        stale = cache.with_name(cache.name + ".stale")
+        os.replace(cache, stale)
+        print(
+            f"fdm-theme: could not recover a pristine cache; moved {cache.name} aside. "
+            "FDM will rebuild its theme on the next start.",
+            file=sys.stderr,
+        )
+        return 1
+
+    try:
+        patched = patch_bytes(base, palette)
+    except ValueError as error:
+        print(f"fdm-theme: {error}", file=sys.stderr)
+        return 1
+
+    if patched == cache_data:
+        if args.verbose:
+            print("fdm-theme: cache already matches the current theme", file=sys.stderr)
+        return 0
+
+    atomic_write(cache, patched)
+    if args.verbose:
+        print(f"fdm-theme: patched {cache}", file=sys.stderr)
+        print("fdm-theme: restart FDM to apply the new theme", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except BrokenPipeError:
+        raise SystemExit(0)

@@ -1,0 +1,41 @@
+# Maintainer: local package
+pkgname=freedownloadmanager-omarchy-theme
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Omarchy palette integration for Free Download Manager"
+arch=('any')
+url="https://www.freedownloadmanager.org/"
+license=('MIT')
+depends=('freedownloadmanager' 'python' 'fontconfig')
+optdepends=('libnotify: notifications from the Omarchy hooks')
+options=('!debug')
+install="$pkgname.install"
+source=(
+  'fdm'
+  'fdm-theme'
+  'freedownloadmanager.desktop'
+  'freedownloadmanager_fdm_up.desktop'
+  '60-fdm-font.conf'
+  'README.md'
+)
+sha256sums=(
+  'c65098c4adec54a6555b0594d0710cf2378c224ba314a9387337923baca59990'
+  '05195af4046de1bcfb6ebb4d625eee68e56c2e7cf9eb22d9aff2e9726b7bb0dd'
+  '77a1a460e189f5c3747b43e9585810985b5c12d58fcd4a92e949132ed92e2a0d'
+  'ae6a198a18bcba2882ec8efc568595242e5b79909faf79e3d2b156552fd3ea39'
+  'c6ff6738e143425bf331a935cd1d85dc5b9a792bae75b330eae0f028cb7faf43'
+  '8770c6a8deb7700d8bf9666deef84d1e4bc1cc8090a60261960bf7ec89dfc0b3'
+)
+
+package() {
+  install -Dm755 "$srcdir/fdm" "$pkgdir/usr/local/bin/fdm"
+  install -Dm755 "$srcdir/fdm-theme" "$pkgdir/usr/local/bin/fdm-theme"
+  install -Dm644 "$srcdir/freedownloadmanager.desktop" \
+    "$pkgdir/usr/local/share/applications/freedownloadmanager.desktop"
+  install -Dm644 "$srcdir/freedownloadmanager_fdm_up.desktop" \
+    "$pkgdir/usr/local/share/applications/freedownloadmanager_fdm_up.desktop"
+  install -Dm644 "$srcdir/60-fdm-font.conf" \
+    "$pkgdir/etc/fonts/conf.d/60-fdm-font.conf"
+  install -Dm644 "$srcdir/README.md" \
+    "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

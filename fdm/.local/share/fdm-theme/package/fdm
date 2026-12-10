@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Launch Free Download Manager with the current Omarchy palette applied.
+# fdm-theme only rewrites FDM's compiled QML cache; it never touches the
+# running instance, so this is safe to run on every launch.
+set -uo pipefail
+
+if [[ -x /usr/local/bin/fdm-theme ]]; then
+  /usr/local/bin/fdm-theme >/dev/null 2>&1 || true
+fi
+
+if [[ ! -x /opt/freedownloadmanager/fdm ]]; then
+  echo "fdm: /opt/freedownloadmanager/fdm not found; install freedownloadmanager" >&2
+  exit 1
+fi
+
+exec /opt/freedownloadmanager/fdm "$@"
