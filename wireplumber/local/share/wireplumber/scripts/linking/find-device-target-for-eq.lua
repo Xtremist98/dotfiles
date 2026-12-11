@@ -41,13 +41,18 @@ lutils = require ("linking-utils")
 cutils = require ("common-utils")
 log = Log.open_topic ("s-linking")
 
--- node.names of the two parametric EQ playback nodes. eq_output is the
--- wired/headphone chain (headphone.txt); eq_bt_output is the Bluetooth chain
--- (soundcore.txt). See ~/.config/pipewire/pipewire.conf.d/01-paramatric-eq.conf
--- and 01-parametric-eq-soundcore.conf.
+-- node.names of the parametric EQ playback nodes. eq_output is the
+-- wired/headphone chain (headphone.txt). The eq_bt_* nodes are the four
+-- selectable Bluetooth curves (hand-tuned plus three AutoEQ candidates);
+-- the router picks one by moving the HeSuVi feed. See
+-- ~/.config/pipewire/pipewire.conf.d/01-paramatric-eq.conf and the
+-- 01-parametric-eq-buds-*.conf / 01-parametric-eq-soundcore.conf files.
 local EQ_PLAYBACK_NODE_NAMES = {
   ["eq_output"] = true,
   ["eq_bt_output"] = true,
+  ["eq_bt_ief_tamed_output"] = true,
+  ["eq_bt_ief_site_output"] = true,
+  ["eq_bt_ushape_output"] = true,
 }
 
 -- node.name of the built-in analog output.

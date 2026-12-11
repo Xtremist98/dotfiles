@@ -1,0 +1,15 @@
+# Tamed Gunsan U Shape (12k limit, +6/-10 dB)
+# target: ushape | preamp -5.5 dB | max boost 5.5 | max cut -5.2 | mean error 0.31 dB
+Preamp: -5.5 dB
+Filter 1: ON PK  Fc 22 Hz  Gain +3.5 dB Q 2.3
+Filter 2: ON PK  Fc 40 Hz  Gain -0.6 dB Q 3.3
+Filter 3: ON PK  Fc 74 Hz  Gain +1.2 dB Q 4.3
+Filter 4: ON PK  Fc 78 Hz  Gain -6.0 dB Q 0.7
+Filter 5: ON PK  Fc 250 Hz  Gain +1.0 dB Q 4.2
+Filter 6: ON PK  Fc 300 Hz  Gain +2.2 dB Q 0.9
+Filter 7: ON PK  Fc 1400 Hz  Gain -4.4 dB Q 0.9
+Filter 8: ON PK  Fc 4300 Hz  Gain +1.9 dB Q 3.9
+Filter 9: ON PK  Fc 5300 Hz  Gain -2.0 dB Q 4.9
+Filter 10: ON PK  Fc 8000 Hz  Gain -5.5 dB Q 5.0
+Filter 11: ON PK  Fc 9400 Hz  Gain -4.1 dB Q 5.0
+Filter 12: ON PK  Fc 12000 Hz  Gain +6.0 dB Q 0.9

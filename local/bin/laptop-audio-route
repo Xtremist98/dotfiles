@@ -2,10 +2,14 @@
 # Automatic output routing for this laptop.
 #
 #   wired headphones  -> app -> HeSuVi -> headphone.txt EQ -> device
-#   Bluetooth buds    -> app -> HeSuVi -> soundcore.txt EQ -> device
-#   both connected    -> buds win (soundcore.txt EQ)
+#   Bluetooth buds    -> app -> HeSuVi -> selected buds EQ -> device
+#   both connected    -> buds win (selected buds EQ)
 #   KEF USB speakers  -> app -> KEF sink directly (no DSP)
 #   nothing connected -> app -> HP speaker tuning -> internal speakers
+#
+# The buds EQ curve is chosen by ~/.config/pipewire/buds-curve (one of
+# handtuned, ief-tamed, ief-site, ushape). Change it with:
+#   set-buds-eq ief-tamed
 #
 # It follows PulseAudio/PipeWire events (jack insert/remove, Bluetooth
 # connect/disconnect, USB hotplug) and moves streams that are already playing.
@@ -20,11 +24,27 @@ SPEAKER_SINK="hp_speaker_tuning"
 ANALOG_SINK="alsa_output.pci-0000_00_1b.0.analog-stereo"
 KEF_PATTERN='^alsa_output[.]usb-KEF_LSX_II_LT'
 
-# The two parametric-EQ chains. headphone.txt is the wired chain; soundcore.txt
-# is the Bluetooth chain. The HeSuVi feed is moved between their input sinks.
+# Parametric-EQ chains. headphone.txt is the wired chain. Four Bluetooth
+# chains are always loaded; the HeSuVi feed is moved to the selected one.
 EQ_WIRED_SINK="eq_input"
 EQ_BT_SINK="eq_bt_input"
+EQ_BT_IEF_TAMED_SINK="eq_bt_ief_tamed_input"
+EQ_BT_IEF_SITE_SINK="eq_bt_ief_site_input"
+EQ_BT_USHAPE_SINK="eq_bt_ushape_input"
+BUDS_CURVE_FILE="$HOME/.config/pipewire/buds-curve"
 HESUVI_OUTPUT_NODE="effect_output.virtual-surround-7.1-hesuvi"
+
+# Input sink for the currently selected buds EQ curve.
+buds_eq_sink() {
+  local choice=""
+  [[ -r $BUDS_CURVE_FILE ]] && choice="$(tr -d '[:space:]' < "$BUDS_CURVE_FILE")"
+  case "$choice" in
+    ief-tamed) printf '%s\n' "$EQ_BT_IEF_TAMED_SINK" ;;
+    ief-site)  printf '%s\n' "$EQ_BT_IEF_SITE_SINK" ;;
+    ushape)    printf '%s\n' "$EQ_BT_USHAPE_SINK" ;;
+    *)         printf '%s\n' "$EQ_BT_SINK" ;;  # hand-tuned default
+  esac
+}
 
 log() { printf '%s\n' "$*"; }
 
@@ -113,9 +133,9 @@ sink_mute_state() {
 }
 
 # Keep the HeSuVi feed on the EQ curve that matches the active output. The
-# buds are checked first by the caller, so when both are connected soundcore.txt
-# wins. This moves only the HeSuVi playback stream; app streams stay on the
-# HeSuVi sink and keep their volume/mute.
+# buds are checked first by the caller, so when both are connected the selected
+# buds curve wins. This moves only the HeSuVi playback stream; app streams stay
+# on the HeSuVi sink and keep their volume/mute.
 select_eq() {
   local want="$1" id current want_idx
   sink_exists "$want" || { log "eq: $want not present"; return 0; }
@@ -144,7 +164,7 @@ route() {
   # plugged in, apps may already be on HeSuVi, so the right curve has to be in
   # place before they start playing through it.
   if [[ -n $bt ]]; then
-    eq_target="$EQ_BT_SINK"       # buds take precedence over wired headphones
+    eq_target="$(buds_eq_sink)"   # buds take precedence over wired headphones
   elif [[ $port == "analog-output-headphones" ]]; then
     eq_target="$EQ_WIRED_SINK"
   fi
@@ -203,7 +223,7 @@ while ! pactl_ok; do sleep 1; done
 sleep 0.5
 for _ in {1..20}; do
   if sink_exists "$HEADSET_SINK" && sink_exists "$SPEAKER_SINK" &&
-      sink_exists "$EQ_BT_SINK"; then
+      sink_exists "$(buds_eq_sink)"; then
     break
   fi
   sleep 0.5
