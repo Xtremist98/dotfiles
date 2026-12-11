@@ -20,6 +20,12 @@
 --   timeout=15              network timeout in seconds
 --   min_duration=900        do not auto-download for shorter videos
 --   debug=no                verbose logging
+--
+-- Downloaded subtitles are saved next to the video as
+-- "<video name>.<ext>" (for example "E08 - Too Far Gone.srt").  With several
+-- configured languages the language code is inserted: "E08 - Too Far Gone.en.srt".
+-- mpv then loads them automatically.  Streams and read-only folders fall back
+-- to the cache.
 
 local mp = require('mp')
 local msg = require('mp.msg')
@@ -157,6 +163,37 @@ local JUNK_TOKEN = {
 
 local function strip_ext(name)
   return (tostring(name):gsub('%.[A-Za-z0-9]+$', ''))
+end
+
+-- OpenSubtitles three-letter codes -> ISO 639-1 codes used in sidecar names.
+local SHORT_LANGUAGE = {
+  alb = 'sq', ara = 'ar', arm = 'hy', aze = 'az', baq = 'eu', bel = 'be',
+  ben = 'bn', bos = 'bs', bul = 'bg', bur = 'my', cat = 'ca', chi = 'zh',
+  cze = 'cs', dan = 'da', dut = 'nl', eng = 'en', est = 'et', eus = 'eu',
+  fas = 'fa', fin = 'fi', fil = 'tl', fre = 'fr', fra = 'fr', geo = 'ka',
+  ger = 'de', deu = 'de', glg = 'gl', gre = 'el', ell = 'el', heb = 'he',
+  hin = 'hi', hrv = 'hr', hun = 'hu', ice = 'is', ind = 'id', ita = 'it',
+  jpn = 'ja', kan = 'kn', kat = 'ka', kaz = 'kk', khm = 'km', kor = 'ko',
+  lao = 'lo', lat = 'la', lav = 'lv', lit = 'lt', mac = 'mk', mal = 'ml',
+  may = 'ms', mkd = 'mk', mne = 'me', msa = 'ms', mya = 'my', nep = 'ne',
+  nld = 'nl', nob = 'no', nor = 'no', per = 'fa', pol = 'pl', por = 'pt',
+  pob = 'pt', rum = 'ro', ron = 'ro', rus = 'ru', sin = 'si', slk = 'sk',
+  slo = 'sk', slv = 'sl', som = 'so', spa = 'es', sqi = 'sq', srp = 'sr',
+  swa = 'sw', swe = 'sv', tam = 'ta', tel = 'te', tgk = 'tg', tgl = 'tl',
+  tha = 'th', tur = 'tr', ukr = 'uk', urd = 'ur', uzb = 'uz', vie = 'vi',
+  wel = 'cy', cym = 'cy', yor = 'yo', zho = 'zh', zul = 'zu',
+}
+
+local function short_language(code)
+  code = tostring(code or ''):lower()
+  if code == '' then return 'und' end
+  return SHORT_LANGUAGE[code] or code
+end
+
+local function sanitize_filename(name)
+  name = tostring(name or ''):gsub('[\\/:*?"<>|]', ' ')
+  name = name:gsub('[%c]+', ' '):gsub('%s+', ' ')
+  return trim(name)
 end
 
 local function tokenize(name)
@@ -441,8 +478,11 @@ end
 
 local function cache_dir()
   local dir = mp.command_native({ 'expand-path', opts.cache_dir })
-  if not dir or dir == '' then
+  if not dir or dir == '' or dir:sub(1, 1) ~= '/' then
     dir = mp.command_native({ 'expand-path', '~~/cache/opensubs' })
+  end
+  if not dir or dir == '' or dir:sub(1, 1) ~= '/' then
+    dir = (os.getenv('HOME') or '') .. '/.config/mpv/cache/opensubs'
   end
   return dir
 end
@@ -456,8 +496,10 @@ local function ensure_cache_dir()
 end
 
 local function download_async(url, destination, callback)
-  local dir = ensure_cache_dir()
-  if not dir then return callback(false, 'cannot create cache directory') end
+  local dir = destination:match('^(.*)/[^/]+$')
+  if dir then
+    utils.subprocess({ args = { 'mkdir', '-p', dir }, playback_only = false })
+  end
   local part = destination .. '.part'
   os.remove(part)
   local args = {
@@ -586,6 +628,68 @@ end
 
 local function is_hi(item)
   return item.SubHearingImpaired == '1' or tonumber(item.SubHearingImpaired) == 1
+end
+
+-- ---------------------------------------------------------------------------
+-- where downloaded subtitles are written
+-- ---------------------------------------------------------------------------
+
+local writable_dirs = {}
+
+-- Check once per directory whether subtitles can be written next to the video.
+local function writable_dir(dir)
+  if not dir or dir == '' then return false end
+  if writable_dirs[dir] ~= nil then return writable_dirs[dir] end
+  local probe = dir .. '/.opensubs-write-test'
+  local file = io.open(probe, 'wb')
+  local ok = file ~= nil
+  if file then
+    file:close()
+    os.remove(probe)
+  end
+  writable_dirs[dir] = ok
+  return ok
+end
+
+local function video_dir(path)
+  return tostring(path or ''):match('^(.*)/[^/]+$')
+end
+
+-- Readable cache name.  Episodes must not share one name, otherwise the
+-- fallback (read-only folders, streams) would overwrite the previous episode.
+local function cache_base(info)
+  local base = sanitize_filename(info.name or '')
+  if base == '' and info.type == 'series' then
+    local title = sanitize_filename(info.title or '')
+    if title ~= '' then
+      base = string.format('%s.S%02dE%02d', title,
+        tonumber(info.season) or 0, tonumber(info.episode) or 0)
+    end
+  end
+  if base == '' then base = sanitize_filename(info.title or 'subtitle') end
+  if base == '' then base = 'subtitle' end
+  return base:sub(1, 120)
+end
+
+-- Prefer <video folder>/<video name>.<ext> so mpv loads the subtitle
+-- automatically and it stays with its episode or movie.  When more than one
+-- language is configured, add the language code to keep tracks apart:
+-- <video name>.<lang>.<ext>.  Fall back to the cache (streams, read-only
+-- libraries) with a human-readable, per-episode name.
+local function destination_path(info, item, auto)
+  local ext = subtitle_ext(item)
+  local lang = short_language(item.SubLanguageID)
+  if info.is_local and info.path and info.name and info.name ~= '' then
+    local dir = video_dir(info.path)
+    if dir and writable_dir(dir) then
+      local suffix = #LANGUAGES > 1 and ('.' .. lang) or ''
+      return string.format('%s/%s%s.%s', dir, info.name, suffix, ext), true
+    end
+  end
+  local dir = ensure_cache_dir()
+  if not dir then return nil end
+  local base = cache_base(info)
+  return string.format('%s/%s.%s%s.%s', dir, base, lang, auto and '.auto' or '', ext), false
 end
 
 -- Check that a result's embedded metadata really belongs to the playing title.
@@ -995,12 +1099,47 @@ local function cache_key(info)
   return tostring(info.name or 'stream'):gsub('[^%w%-%._]', '_'):sub(1, 80)
 end
 
+local exts = { 'srt', 'ass', 'ssa', 'sub', 'vtt' }
+
 local function find_auto_cache(info, language)
-  local key = cache_key(info)
+  local lang = short_language(language)
+  local candidates, seen = {}, {}
+
+  local function add(path)
+    if path and not seen[path] then
+      seen[path] = true
+      candidates[#candidates + 1] = path
+    end
+  end
+
+  -- Subtitles already sitting next to the video.  Normally mpv loads these
+  -- through sub-auto, but auto must reuse them if it did not.
+  if info.is_local and info.path and info.name and info.name ~= '' then
+    local dir = video_dir(info.path)
+    if dir then
+      for _, ext in ipairs(exts) do
+        add(string.format('%s/%s.%s.%s', dir, info.name, lang, ext))
+        add(string.format('%s/%s.%s', dir, info.name, ext))
+      end
+    end
+  end
+
+  -- Readable cache name used by this version.
   local dir = cache_dir()
-  if not dir then return nil end
-  for _, ext in ipairs({ 'srt', 'ass', 'ssa', 'sub', 'vtt' }) do
-    local path = string.format('%s/%s.%s.auto.%s', dir, key, language, ext)
+  if dir then
+    local base = cache_base(info)
+    for _, ext in ipairs(exts) do
+      add(string.format('%s/%s.%s.auto.%s', dir, base, lang, ext))
+    end
+
+    -- Numeric hash names left by older versions.
+    local key = cache_key(info)
+    for _, ext in ipairs(exts) do
+      add(string.format('%s/%s.%s.auto.%s', dir, key, language, ext))
+    end
+  end
+
+  for _, path in ipairs(candidates) do
     if is_valid_subtitle(path) then return path end
   end
   return nil
@@ -1038,7 +1177,7 @@ end
 
 local function load_subtitle(path, item, info)
   local title = display_name(item)
-  local language = tostring(item.SubLanguageID or '')
+  local language = short_language(item.SubLanguageID)
   if title == '' or title == 'nil' then title = info.title end
   title = title:gsub('[\r\n]+', ' ')
   local loaded = mp.commandv('sub-add', path, 'select', title, language)
@@ -1064,10 +1203,9 @@ end
 local function download_entry(entry)
   local item, info = entry.item, entry.info
   local id = tostring(item.IDSubtitleFile)
-  local ext = subtitle_ext(item)
-  local dir = ensure_cache_dir()
-  if not dir then return notify('Cannot create subtitle cache directory', 5) end
-  local destination = string.format('%s/%s.%s.%s.%s', dir, cache_key(info), id, tostring(item.SubLanguageID or 'und'), ext)
+  local destination, is_sidecar = destination_path(info, item, false)
+  if not destination then return notify('Cannot create subtitle cache directory', 5) end
+  debug('saving subtitle to:', destination)
 
   open_status('Downloading…', display_name(item), 'spinner')
 
@@ -1084,7 +1222,9 @@ local function download_entry(entry)
     notify('Subtitles loaded: ' .. display_name(item), 3)
   end
 
-  if is_valid_subtitle(destination) then
+  -- A cache entry is reused; a sidecar selected from the menu is always
+  -- downloaded so picking a different result replaces it.
+  if not is_sidecar and is_valid_subtitle(destination) then
     debug('using cached subtitle:', destination)
     return done(true)
   end
@@ -1110,10 +1250,11 @@ end
 -- automatic hash-matched downloads
 -- ---------------------------------------------------------------------------
 
-local function has_external_subtitle()
+local function has_subtitle()
   local tracks = mp.get_property_native('track-list') or {}
   for _, track in ipairs(tracks) do
-    if track.type == 'sub' and track.external then return true end
+    -- Forced tracks only cover foreign dialogue, not the whole film.
+    if track.type == 'sub' and not track.forced then return true end
   end
   return false
 end
@@ -1128,10 +1269,8 @@ local function auto_pick(list, info)
 end
 
 local function auto_download(info, item, language)
-  local ext = subtitle_ext(item)
-  local dir = ensure_cache_dir()
-  if not dir then return end
-  local destination = string.format('%s/%s.%s.auto.%s', dir, cache_key(info), language, ext)
+  local destination = destination_path(info, item, true)
+  if not destination then return end
   debug('auto: downloading', display_name(item), 'to', destination)
 
   local function done(ok, error)
@@ -1182,8 +1321,8 @@ local function auto_run()
     debug('auto: video too short')
     return
   end
-  if has_external_subtitle() then
-    debug('auto: skipped, an external subtitle is already present')
+  if has_subtitle() then
+    debug('auto: skipped, the video already has subtitles')
     return
   end
 
@@ -1258,8 +1397,13 @@ mp.add_timeout(5.0, override_uosc)
 
 mp.register_event('file-loaded', function()
   local path = mp.get_property('path')
+  debug('auto: file loaded', tostring(path))
   mp.add_timeout(0.5, function()
-    if mp.get_property('path') == path then auto_run() end
+    if mp.get_property('path') == path then
+      auto_run()
+    else
+      debug('auto: path changed before the check, skipping')
+    end
   end)
 end)
 
