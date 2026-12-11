@@ -1,6 +1,6 @@
 # mpv — hikari mode
 
-Backup of `~/.config/mpv` with hikari 0.13.0 and the personal customisations
+Backup of `~/.config/mpv` with hikari 0.14.0 and the personal customisations
 merged back in: Espressuccin palette, slim timeline (13), smaller controls (22)
 and top bar (30), menu_item_height=30, Noto Sans OSD font, volume settings,
 default directory `/mnt/media/Music-Video`, skip-button margin (59), and
@@ -14,6 +14,8 @@ Local patch: `scripts/uosc/lib/cursor.lua` re-arms cursor autohide and clears
 uosc's held visibility shortly after each `file-loaded`, so the bar fades
 again after hikari's next-episode button. A hikari update will overwrite this
 patch — reapply from this backup.
+
+`input.conf` also has user bindings: Ctrl+RIGHT / Ctrl+LEFT seek 85 s.
 
 ## Restore
 
