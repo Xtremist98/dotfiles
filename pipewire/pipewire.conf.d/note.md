@@ -125,28 +125,35 @@ Paths are relative to the `pipewire/` backup tree (the parent of this
 | In this tree | Goes to |
 | --- | --- |
 | `pipewire.conf.d/01-paramatric-eq.conf` (wired chain, `headphone.txt`) | `~/.config/pipewire/pipewire.conf.d/` |
-| `pipewire.conf.d/01-parametric-eq-soundcore.conf` (buds chain, `soundcore.txt`) | `~/.config/pipewire/pipewire.conf.d/` |
+| `pipewire.conf.d/01-parametric-eq-soundcore.conf` (hand-tuned buds chain, `soundcore.txt`) | `~/.config/pipewire/pipewire.conf.d/` |
+| `pipewire.conf.d/01-parametric-eq-buds-ief-tamed.conf` | `~/.config/pipewire/pipewire.conf.d/` |
+| `pipewire.conf.d/01-parametric-eq-buds-ief-site.conf` | `~/.config/pipewire/pipewire.conf.d/` |
+| `pipewire.conf.d/01-parametric-eq-buds-ushape.conf` | `~/.config/pipewire/pipewire.conf.d/` |
 | `pipewire.conf.d/02-hesuvi-surround.conf` | `~/.config/pipewire/pipewire.conf.d/` |
 | `pipewire.conf.d/03-hp-speaker-tuning.conf` | `~/.config/pipewire/pipewire.conf.d/` |
 | `pipewire.conf.d/99-lock-quantum.conf` | `~/.config/pipewire/pipewire.conf.d/` |
 | `pipewire.conf.d/99-realtime-mlock.conf` | `~/.config/pipewire/pipewire.conf.d/` |
 | `headphone.txt` (wired-headphone EQ curve) | `~/.config/pipewire/` |
-| `soundcore.txt` (Bluetooth-buds EQ curve) | `~/.config/pipewire/` |
+| `soundcore.txt` (hand-tuned Bluetooth-buds EQ curve) | `~/.config/pipewire/` |
+| `buds-curve` (selected buds curve name) | `~/.config/pipewire/` |
+| `eq-candidates/*.txt` (three AutoEQ curves + hand-tuned copy) | `~/.config/pipewire/candidates/` |
 | `atmos.wav` (HeSuVi IR) | `~/.config/pipewire/` |
 | `systemd/user/pipewire.service.d/limits.conf` | `~/.config/systemd/user/pipewire.service.d/` |
 | `systemd/user/pipewire-pulse.service.d/limits.conf` | `~/.config/systemd/user/pipewire-pulse.service.d/` |
 | `systemd/user/laptop-audio-route.service` | `~/.config/systemd/user/` |
 | `etc/security/limits.d/99-audio-memlock.conf` | `/etc/security/limits.d/` (**ROOT**, edit username) |
 
-The router script is one level up: `../local/bin/laptop-audio-route` →
-`~/.local/bin/laptop-audio-route` (mode 755).
+The scripts are one level up: `../local/bin/laptop-audio-route` →
+`~/.local/bin/laptop-audio-route` and `../local/bin/set-buds-eq` →
+`~/.local/bin/set-buds-eq` (both mode 755).
 
 `/etc/security/limits.d/` needs `sudo mkdir -p` first if it does not exist yet.
 
 After copying:
 
 ```bash
-chmod 755 ~/.local/bin/laptop-audio-route
+chmod 755 ~/.local/bin/laptop-audio-route ~/.local/bin/set-buds-eq
+mkdir -p ~/.config/pipewire/candidates
 systemctl --user daemon-reload
 systemctl --user enable --now laptop-audio-route.service
 systemctl --user restart pipewire pipewire-pulse wireplumber
@@ -159,19 +166,42 @@ points at `/home/linuxer/...`. Let `systemctl --user enable` create it.
 
 ## Automatic EQ switching (current design)
 
-Two parametric-EQ chains are loaded at startup:
+Five parametric-EQ chains are loaded at startup: one for wired headphones and
+four selectable Bluetooth curves.
 
 | Chain | Input sink | Playback node | EQ file |
 | --- | --- | --- | --- |
 | wired headphones | `eq_input` | `eq_output` | `headphone.txt` |
-| Bluetooth buds | `eq_bt_input` | `eq_bt_output` | `soundcore.txt` |
+| buds, hand-tuned | `eq_bt_input` | `eq_bt_output` | `soundcore.txt` |
+| buds, IEF Neutral tamed | `eq_bt_ief_tamed_input` | `eq_bt_ief_tamed_output` | `candidates/soundcore-ief-neutral-tamed.txt` |
+| buds, IEF Neutral site | `eq_bt_ief_site_input` | `eq_bt_ief_site_output` | `candidates/soundcore-ief-neutral-site.txt` |
+| buds, U Shape tamed | `eq_bt_ushape_input` | `eq_bt_ushape_output` | `candidates/soundcore-u-shape-tamed.txt` |
 
-`laptop-audio-route` moves the HeSuVi playback stream between the two input
-sinks:
+The four buds chains all exist so A/B comparisons need no PipeWire restart.
+`~/.config/pipewire/buds-curve` holds the active choice; `set-buds-eq` writes
+it and restarts only the router service:
+
+```bash
+set-buds-eq                 # show current
+set-buds-eq ief-tamed       # closest to an HD800S-like stage (default)
+set-buds-eq ief-site        # exact squig.link AutoEQ, aggressive
+set-buds-eq ushape          # airier, more bass
+set-buds-eq handtuned       # the original hand-tuned curve
+```
+
+The curves come from the AutoEQ function at
+`squig.link/lab/fernandagunsan/` for `Soundcore R60i NC` (L+R averaged,
+normalized at 500 Hz). `ief-site` is the site's exact 10-band output; the two
+tamed versions cap gains and skip corrections above 12 kHz so no filter needs
+more than about +6 dB. IEF Neutral 2023 was picked because its shape is the
+closest of that site's targets to a measured HD800S response; U Shape is the
+brighter, bassier alternative.
+
+`laptop-audio-route` moves the HeSuVi playback stream between the input sinks:
 
 - wired headphones only → `eq_input`
-- Bluetooth buds → `eq_bt_input`
-- both connected → buds win (`eq_bt_input`)
+- Bluetooth buds → whichever sink `buds-curve` selects
+- both connected → buds win
 - KEF USB → direct, no EQ chain
 - internal speakers → `hp_speaker_tuning`
 
@@ -185,8 +215,8 @@ HeSuVi playback node. WirePlumber ignores PulseAudio metadata moves on
 `dont-move` nodes, which would leave the wrong EQ curve active. Loop
 protection remains `node.target = "eq_input"` plus
 `node.dont-fallback = true`; the router never moves that stream to a virtual
-sink. The custom hook `find-device-target-for-eq.lua` matches both
-`eq_output` and `eq_bt_output` and keeps each on a real device, never a
+sink. The custom hook `find-device-target-for-eq.lua` matches `eq_output` and
+all four `eq_bt_*_output` nodes, keeping each on a real device, never a
 virtual filter-chain sink.
 
 ### Live test (2026-12-09)
@@ -196,17 +226,28 @@ With the wired jack occupied: connecting the Soundcore buds moved the feed to
 therefore uses `soundcore.txt`. The Bluetooth node stayed `sbc_xq`, 48 kHz,
 S32LE, `node.latency = 2048/48000`, with zero xruns.
 
-## Backup verification (2026-12-09)
+### Curve-selector test (2026-12-11)
+
+With a mock `bluez_output.mock` sink, `set-buds-eq` moved the HeSuVi feed to
+each of the four buds EQ inputs in turn (ief-tamed → ief-site → ushape →
+handtuned → ief-tamed); removing the mock returned it to `eq_input`. The
+default sink and app streams stayed on HeSuVi throughout. All five EQ outputs
+linked to the real device via the hook, with no WirePlumber errors.
+
+## Backup verification (2026-12-11)
 
 These are byte-identical to the live files (`cmp -s`):
 
 - `pipewire.conf.d/01-paramatric-eq.conf`
 - `pipewire.conf.d/01-parametric-eq-soundcore.conf`
+- `pipewire.conf.d/01-parametric-eq-buds-ief-tamed.conf`
+- `pipewire.conf.d/01-parametric-eq-buds-ief-site.conf`
+- `pipewire.conf.d/01-parametric-eq-buds-ushape.conf`
 - `pipewire.conf.d/02-hesuvi-surround.conf`
 - `pipewire.conf.d/03-hp-speaker-tuning.conf`
-- `headphone.txt`
-- `soundcore.txt`
-- `../local/bin/laptop-audio-route`
+- `headphone.txt`, `soundcore.txt`, `buds-curve`
+- `eq-candidates/*.txt`
+- `../local/bin/laptop-audio-route`, `../local/bin/set-buds-eq`
 - `../wireplumber/local/share/wireplumber/scripts/linking/find-device-target-for-eq.lua`
 - `systemd/user/laptop-audio-route.service`
 

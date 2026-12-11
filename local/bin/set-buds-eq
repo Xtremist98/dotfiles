@@ -1,0 +1,50 @@
+#!/bin/bash
+# Select which parametric-EQ curve the Bluetooth buds use.
+#
+#   set-buds-eq              show the current selection
+#   set-buds-eq ief-tamed    choose a curve (switch is instant, no audio restart)
+#
+# Choices:
+#   handtuned  original hand-tuned curve (soundcore.txt)
+#   ief-tamed  IEF Neutral 2023, gentle AutoEQ  <- closest to an HD800S-like stage
+#   ief-site   IEF Neutral 2023, exact squig.link AutoEQ (aggressive)
+#   ushape     Gunsan U Shape, tamed (airier, more bass)
+set -uo pipefail
+
+FILE="$HOME/.config/pipewire/buds-curve"
+CHOICES=(handtuned ief-tamed ief-site ushape)
+
+current() {
+  local value=""
+  [[ -r $FILE ]] && value="$(tr -d '[:space:]' < "$FILE")"
+  printf '%s\n' "${value:-handtuned}"
+}
+
+case "${1:-}" in
+  "")
+    printf 'current buds EQ: %s\n' "$(current)"
+    printf 'choices: %s\n' "${CHOICES[*]}"
+    exit 0
+    ;;
+  -h|--help)
+    sed -n '2,12p' "$0"
+    exit 0
+    ;;
+esac
+
+choice="$1"
+valid=0
+for c in "${CHOICES[@]}"; do
+  [[ $choice == "$c" ]] && valid=1 && break
+done
+if (( ! valid )); then
+  printf 'invalid choice %q (choices: %s)\n' "$choice" "${CHOICES[*]}" >&2
+  exit 2
+fi
+
+printf '%s\n' "$choice" > "$FILE"
+# The router reads the selector at startup and moves the HeSuVi feed, so a
+# service restart is enough to switch curves without touching PipeWire.
+systemctl --user restart laptop-audio-route.service
+sleep 0.5
+printf 'buds EQ: %s -> %s\n' "$(current)" "$(journalctl --user -u laptop-audio-route.service --since '3 seconds ago' --no-pager -o cat | tail -n 1)"
