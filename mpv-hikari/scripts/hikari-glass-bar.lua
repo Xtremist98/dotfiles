@@ -195,10 +195,10 @@ local function render()
 
     -- File name on the left, truncated so it never runs under the pills.
     if state.title ~= '' then
-        local max_chars = math.max(8, math.floor((right - (px1 + 20) - 18) / 14))
+        local max_chars = math.max(8, math.floor((right - (px1 + 20) - 18) / 16))
         local title = state.title
         if #title > max_chars then title = title:sub(1, max_chars - 1) .. '…' end
-        lines[#lines + 1] = txt(px1 + 20, content_top + 2, 28, title, color.background_text, 7)
+        lines[#lines + 1] = txt(px1 + 20, py1 + 18, 32, title, color.background_text, 4)
     end
 
     -- Clean seek bar: a thin line and a knob, no wave.
@@ -217,11 +217,11 @@ local function render()
     -- Big play/pause circle on the left.
     local cy = py2 - 30
     local play_x = px1 + 64
-    lines[#lines + 1] = circle(play_x, cy, 17, state.pause and color.foreground or color.background_text, 1)
-    lines[#lines + 1] = icon(play_x, cy, 18,
+    lines[#lines + 1] = circle(play_x, cy, 19, state.pause and color.foreground or color.background_text, 1)
+    lines[#lines + 1] = icon(play_x, cy, 20,
         state.pause and 'play_arrow' or 'pause',
         state.pause and color.foreground_text or color.background, 5)
-    hit.play = {x1 = play_x - 19, x2 = play_x + 19, y1 = cy - 19, y2 = cy + 19}
+    hit.play = {x1 = play_x - 21, x2 = play_x + 21, y1 = cy - 21, y2 = cy + 21}
 
     -- Left controls.
     local left = {
