@@ -180,7 +180,8 @@ local function render()
     lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
         bgr(color.background), alpha(opts.panel_alpha), rounded_rect(px1, py1, px2, py2, 12))
 
-    -- Small dark blurred pills on the right, on the same row as the title.
+    -- Plain quality labels on the right, on the same row as the title.
+    -- No pill background and no blur: just text, like the title and icons.
     local title_row_y = (py1 + content_top + 36) / 2 -- centre of empty space above seek bar
     local pill_h = 26
     local pill_y = title_row_y - pill_h / 2
@@ -188,9 +189,6 @@ local function render()
     for i = #state.info, 1, -1 do
         local label = state.info[i]
         local pw = #label * 10 + 22
-        lines[#lines + 1] = string.format(
-            '{\\rDefault\\an7\\pos(0,0)\\blur8\\bord0\\shad0\\1c&H%s&\\1a&H4B&\\p1}%s{\\p0}',
-            bgr(color.background), rounded_rect(right - pw, pill_y, right, pill_y + pill_h, 13))
         lines[#lines + 1] = txt(right - pw / 2, pill_y + pill_h / 2, 14, label, color.background_text, 5)
         right = right - pw - 8
     end
