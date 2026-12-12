@@ -180,16 +180,18 @@ local function render()
     lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
         bgr(color.background), alpha(opts.panel_alpha), rounded_rect(px1, py1, px2, py2, 12))
 
-    -- Small dark blurred pills on the right, above the seek bar.
-    local pill_y, pill_h = content_top + 6, 19
+    -- Small dark blurred pills on the right, on the same row as the title.
+    local title_row_y = (py1 + content_top + 36) / 2 -- centre of empty space above seek bar
+    local pill_h = 26
+    local pill_y = title_row_y - pill_h / 2
     local right = px2 - 20
     for i = #state.info, 1, -1 do
         local label = state.info[i]
-        local pw = #label * 8 + 16
+        local pw = #label * 10 + 22
         lines[#lines + 1] = string.format(
             '{\\rDefault\\an7\\pos(0,0)\\blur8\\bord0\\shad0\\1c&H%s&\\1a&H4B&\\p1}%s{\\p0}',
-            bgr(color.background), rounded_rect(right - pw, pill_y, right, pill_y + pill_h, 9))
-        lines[#lines + 1] = txt(right - pw / 2, pill_y + pill_h / 2, 11, label, color.background_text, 5)
+            bgr(color.background), rounded_rect(right - pw, pill_y, right, pill_y + pill_h, 13))
+        lines[#lines + 1] = txt(right - pw / 2, pill_y + pill_h / 2, 14, label, color.background_text, 5)
         right = right - pw - 8
     end
 
@@ -199,9 +201,7 @@ local function render()
         local max_chars = math.max(8, math.floor((right - play_left - 18) / 16))
         local title = state.title
         if #title > max_chars then title = title:sub(1, max_chars - 1) .. '…' end
-        local sy_title = content_top + 36 -- seek-bar line
-        local mid_y = (py1 + sy_title) / 2 -- middle of the empty space above the seek bar
-        lines[#lines + 1] = txt(play_left, mid_y, 32, title, color.background_text, 4)
+        lines[#lines + 1] = txt(play_left, title_row_y, 32, title, color.background_text, 4)
     end
 
     -- Clean seek bar: a thin line and a knob, no wave.
