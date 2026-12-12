@@ -265,7 +265,7 @@ local function render()
         {'hikari_language', 'language', 'script-binding hikari_language/open-menu'},
         {'fullscreen', 'crop_free', 'cycle fullscreen'},
     }
-    local rx = px2 - 36
+    local rx = px2 - 49 -- keeps the fullscreen glyph flush with the seek bar end
     for i = #right, 1, -1 do
         local item = right[i]
         lines[#lines + 1] = icon(rx, cy, 21, item[2], color.foreground, 5)
