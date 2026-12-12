@@ -1,0 +1,25 @@
+Reddit r/soundcore — "Best EQ I've tried" (u/Interesting_Gain8119)
+Post: https://www.reddit.com/r/soundcore/comments/1xq4ysl/best_eq_ive_tried/
+Device in post: Soundcore R60i NC (same buds)
+
+Soundcore app — 8-band Custom EQ values (read from the post's graph):
+
+  100 Hz   +3 dB
+  200 Hz   +1 dB
+  400 Hz    0 dB
+  800 Hz    0 dB
+  1.6 kHz  +1 dB
+  3.2 kHz  +2 dB
+  6.4 kHz  +1 dB
+  12.8 kHz -1 dB
+
+Author's description:
+  - Boosts low frequencies (100 Hz) for warm and deep bass.
+  - Flattens the mid-range (400-800 Hz) to prevent boxiness and keep sounds natural.
+  - Elevates the upper-mids (3.2 kHz) for vocal clarity and instrument presence.
+  - Reduces very high frequencies (12.8 kHz) to avoid harshness and listening fatigue.
+
+Caveat from the related post (17y9vvp):
+  This graph only spans 100 Hz - 12.8 kHz. It does NOT control sub-bass
+  below 100 Hz or air above 12.8 kHz. For real sub-bass, lower all bands
+  and turn up the volume so the invisible ~20 Hz region rises relatively.

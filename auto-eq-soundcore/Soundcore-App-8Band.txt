@@ -1,0 +1,30 @@
+Soundcore app — 8-band Custom EQ for Soundcore R60i NC
+Derived from ~/.config/pipewire/soundcore.txt (the final tuned curve).
+
+App band frequencies and values (range -6 to +6 dB):
+
+  100 Hz   +0.6 dB
+  200 Hz   -0.2 dB
+  400 Hz   +1.7 dB
+  800 Hz   +1.7 dB
+  1.6 kHz  +3.4 dB
+  3.2 kHz  +3.1 dB
+  6.4 kHz  +1.2 dB
+  12.8 kHz +4.3 dB
+
+Rounded to 0.5 dB steps (if the app only allows half-dB):
+
+  100 Hz   +0.5
+  200 Hz    0.0
+  400 Hz   +1.5
+  800 Hz   +1.5
+  1.6 kHz  +3.5
+  3.2 kHz  +3.0
+  6.4 kHz  +1.0
+  12.8 kHz +4.5
+
+Notes:
+- These reproduce the correction of the PipeWire parametric EQ, not the
+  -4.8 dB preamp; set overall volume in the app/phone as desired.
+- Verified against the buds' squig.link measurement: the resulting response
+  tracks the parametric curve closely (within ~1 dB up to 8 kHz).
