@@ -7,6 +7,12 @@ menu_item_height=30, Noto Sans OSD font, volume settings, default directory
 `/mnt/media/Music-Video`, skip-button margin (55), and
 `extra_openings=opening%s+credits` for GoT's "Opening Credits" chapter.
 
+Custom style (no blur): `scripts/hikari-glass-bar.lua` + `script-opts/
+hikari_glass_bar.conf` draw a translucent rounded panel and an Android-style
+wavy seek bar with knob over uosc's timeline. uosc keeps all input and menus;
+the overlay only draws while the pointer is near the bottom and updates at
+most 10 times/second.
+
 `hikari-resume.conf` uses `ask=no`: hikari seeks to its saved position on file
 load without showing a prompt (mpv's own save-position-on-quit only works on a
 clean quit, not a power-off).

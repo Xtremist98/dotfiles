@@ -1,3 +1,3 @@
 # Written by hikari-update.lua: when hikari last looked for a new version. Safe to delete.
-last_check=1796962531
+last_check=1797057819
 latest=0.14.0
