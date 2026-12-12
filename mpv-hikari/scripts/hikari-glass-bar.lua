@@ -143,9 +143,9 @@ local function read_file_info()
     state.info = info
 end
 
-local function txt(x, y, size, text, hex, align)
-    return string.format('{\\rDefault\\an%d\\pos(%d,%d)\\fnNoto Sans\\fs%d\\bord0\\shad0\\1c&H%s&}%s',
-        align or 5, n(x), n(y), size, bgr(hex), text)
+local function txt(x, y, size, text, hex, align, bold)
+    return string.format('{\\rDefault\\an%d\\pos(%d,%d)\\fnNoto Sans\\fs%d\\b%d\\bord0\\shad0\\1c&H%s&}%s',
+        align or 5, n(x), n(y), size, bold and 1 or 0, bgr(hex), text)
 end
 
 local function icon(x, y, size, name, hex, align)
@@ -180,48 +180,61 @@ local function render()
     lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
         bgr(color.background), alpha(opts.panel_alpha), rounded_rect(px1, py1, px2, py2, 12))
 
-    -- Plain quality labels on the right, on the same row as the title.
-    -- No pill background and no blur: just text, like the title and icons.
-    local title_row_y = (py1 + content_top + 36) / 2 -- centre of empty space above seek bar
-    local pill_h = 26
+    -- One left edge for everything: title, seek bar and play button.
+    -- One right edge: seek bar end and pills end.
+    local left = px1 + 41       -- play_x (px1+64) - circle radius (23)
+    local right_edge = px2 - 41
+    local title_row_y = (py1 + content_top + 36) / 2 -- centre of the empty space
+
+    -- Capsule quality pills on the right, same row as the title.
+    local pill_h, pill_gap = 22, 8
     local pill_y = title_row_y - pill_h / 2
-    local right = px2 - 20
+    local pills_left = right_edge
     for i = #state.info, 1, -1 do
         local label = state.info[i]
-        local pw = #label * 10 + 22
-        lines[#lines + 1] = txt(right - pw / 2, pill_y + pill_h / 2, 14, label, color.background_text, 5)
-        right = right - pw - 8
+        local pw = #label * 9 + 24
+        lines[#lines + 1] = string.format(
+            '{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
+            bgr(color.background_text), alpha(0.3),
+            rounded_rect(pills_left - pw, pill_y, pills_left, pill_y + pill_h, pill_h / 2))
+        lines[#lines + 1] = txt(pills_left - pw / 2, title_row_y, 14, label, color.foreground, 5)
+        pills_left = pills_left - pw - pill_gap
     end
 
-    -- File name on the left, starting where the play button starts.
+    -- Bold file name on the left, with a playlist counter like the reference.
     if state.title ~= '' then
-        local play_left = px1 + 41 -- play_x (px1+64) - circle radius (23)
-        local max_chars = math.max(8, math.floor((right - play_left - 18) / 16))
         local title = state.title
+        local count = mp.get_property_number('playlist-count') or 1
+        local pos = mp.get_property_number('playlist-pos-1')
+        if count > 1 and type(pos) == 'number' then
+            title = string.format('[%02d/%02d] %s',
+                math.floor(pos + 0.5), math.floor(count + 0.5), title)
+        end
+        local max_chars = math.max(8, math.floor((pills_left - left - 18) / 14))
         if #title > max_chars then title = title:sub(1, max_chars - 1) .. '…' end
-        lines[#lines + 1] = txt(play_left, title_row_y, 32, title, color.background_text, 4)
+        lines[#lines + 1] = txt(left, title_row_y, 32, title, color.foreground, 4, true)
     end
 
-    -- Clean seek bar: a thin line and a knob, no wave.
-    local sx1, sx2 = px1 + 20, px2 - 20
+    -- Seek bar: spans from the title's left edge to the pills' right edge.
+    local sx1, sx2 = left, right_edge
     local sy = content_top + 36
-    lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H50&\\p1}m %d %d l %d %d l %d %d l %d %d{\\p0}',
-        bgr(color.background_text), sx1, sy - 1, sx2, sy - 1, sx2, sy + 1, sx1, sy + 1)
+    lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}m %d %d l %d %d l %d %d l %d %d{\\p0}',
+        bgr(color.foreground), alpha(0.35), sx1, sy - 1, sx2, sy - 1, sx2, sy + 2, sx1, sy + 2)
     local dur = state.duration
     local frac = (type(dur) == 'number' and dur > 0) and math.max(0, math.min(1, state.time / dur)) or 0
     local kx = n(sx1 + (sx2 - sx1) * frac)
-    lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H1E&\\p1}m %d %d l %d %d l %d %d l %d %d{\\p0}',
-        bgr(color.foreground), sx1, sy - 2, kx, sy - 2, kx, sy + 2, sx1, sy + 2)
-    lines[#lines + 1] = circle(kx, sy, 5, color.background_text, 1)
+    lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}m %d %d l %d %d l %d %d l %d %d{\\p0}',
+        bgr(color.foreground), alpha(0.95), sx1, sy - 1, kx, sy - 1, kx, sy + 2, sx1, sy + 2)
+    lines[#lines + 1] = circle(kx, sy, 7, color.foreground, 1)
+    lines[#lines + 1] = circle(kx, sy, 4, color.background_text, 1)
     hit.seek = {x1 = sx1, x2 = sx2, y1 = sy - 16, y2 = sy + 16}
 
     -- Big play/pause circle on the left.
     local cy = py2 - 37
     local play_x = px1 + 64
-    lines[#lines + 1] = circle(play_x, cy, 23, state.pause and color.foreground or color.background_text, 1)
+    lines[#lines + 1] = circle(play_x, cy, 23, color.background_text, 1)
     lines[#lines + 1] = icon(play_x, cy, 24,
-        state.pause and 'play_arrow' or 'pause',
-        state.pause and color.foreground_text or color.background, 5)
+        state.pause and 'play_arrow' or 'pause', color.foreground, 5)
     hit.play = {x1 = play_x - 25, x2 = play_x + 25, y1 = cy - 25, y2 = cy + 25}
 
     -- Left controls.
@@ -234,7 +247,7 @@ local function render()
     }
     local x = play_x + 58
     for _, item in ipairs(left) do
-        lines[#lines + 1] = icon(x, cy, 21, item[2], color.background_text, 5)
+        lines[#lines + 1] = icon(x, cy, 21, item[2], color.foreground, 5)
         hit[item[1]] = {x1 = x - 16, x2 = x + 16, y1 = cy - 18, y2 = cy + 18, cmd = item[3]}
         x = x + 42
     end
@@ -255,12 +268,12 @@ local function render()
     local rx = px2 - 36
     for i = #right, 1, -1 do
         local item = right[i]
-        lines[#lines + 1] = icon(rx, cy, 21, item[2], color.background_text, 5)
+        lines[#lines + 1] = icon(rx, cy, 21, item[2], color.foreground, 5)
         hit[item[1]] = {x1 = rx - 16, x2 = rx + 16, y1 = cy - 18, y2 = cy + 18, cmd = item[3]}
         rx = rx - 42
     end
     lines[#lines + 1] = txt(rx - 16, cy, 17,
-        string.format('%s / %s', clock(state.time), clock(state.duration)), color.background_text, 6)
+        string.format('%s / %s', clock(state.time), clock(state.duration)), color.foreground, 6)
 
     local data = table.concat(lines, '\n')
     if data == state.last_data then
