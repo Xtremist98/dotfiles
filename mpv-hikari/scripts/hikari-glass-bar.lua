@@ -195,10 +195,11 @@ local function render()
 
     -- File name on the left, truncated so it never runs under the pills.
     if state.title ~= '' then
-        local max_chars = math.max(8, math.floor((right - (px1 + 20) - 18) / 16))
+        local title_x = px1 + 64 -- aligned with the play button
+        local max_chars = math.max(8, math.floor((right - title_x - 18) / 16))
         local title = state.title
         if #title > max_chars then title = title:sub(1, max_chars - 1) .. '…' end
-        lines[#lines + 1] = txt(px1 + 20, py1 + 18, 32, title, color.background_text, 4)
+        lines[#lines + 1] = txt(title_x, py1 + 16, 32, title, color.background_text, 4)
     end
 
     -- Clean seek bar: a thin line and a knob, no wave.
