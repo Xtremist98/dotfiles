@@ -22,6 +22,7 @@ overlay.z = 0
 local state = {
     w = 0, h = 0, time = 0, duration = 0, pause = false,
     visible = false, drawn = false, dirty = true, pressed = false, forced = false, show_until = 0,
+    title = '', info = {},
     hit = {},
 }
 
@@ -87,6 +88,36 @@ local function clock(t)
     return string.format('%d:%02d', math.floor(s / 60), s % 60)
 end
 
+local function short_codec(value)
+    local v = tostring(value or ''):lower()
+    if v:find('h264') or v:find('avc') then return 'AVC1' end
+    if v:find('hevc') or v:find('h265') then return 'HEVC' end
+    if v:find('av01') or v:find('av1') then return 'AV1' end
+    if v:find('vp9') then return 'VP9' end
+    if v:find('aac') then return 'AAC' end
+    if v:find('opus') then return 'OPUS' end
+    if v:find('ac3') then return 'AC3' end
+    if v:find('dts') then return 'DTS' end
+    if v:find('flac') then return 'FLAC' end
+    return v:upper():sub(1, 6)
+end
+
+local function read_file_info()
+    state.title = mp.get_property('media-title') or mp.get_property('filename') or ''
+    local info = {}
+    local h = mp.get_property_number('video-params/h')
+    if type(h) == 'number' and h > 0 then info[#info + 1] = math.floor(h + 0.5) .. 'p' end
+    local fps = mp.get_property_number('container-fps') or mp.get_property_number('estimated-vf-fps')
+    if type(fps) == 'number' and fps > 0 then info[#info + 1] = string.format('%.0f fps', fps) end
+    local vc = short_codec(mp.get_property('video-codec'))
+    if vc ~= '' then info[#info + 1] = vc end
+    local ch = mp.get_property_number('audio-params/channel-count')
+    if type(ch) == 'number' and ch > 0 then info[#info + 1] = 'Audio ' .. string.format('%.1f', ch) end
+    local ac = short_codec(mp.get_property('audio-codec-name') or mp.get_property('audio-codec'))
+    if ac ~= '' then info[#info + 1] = ac end
+    state.info = info
+end
+
 local function txt(x, y, size, text, hex, align)
     return string.format('{\\rDefault\\an%d\\pos(%d,%d)\\fnNoto Sans\\fs%d\\bord0\\shad0\\1c&H%s&}%s',
         align or 5, n(x), n(y), size, bgr(hex), text)
@@ -116,14 +147,29 @@ local function render()
     state.hit = hit
 
     local px1, px2 = 20, w - 20
-    local py1, py2 = h - 96, h - 8
+    local py1, py2 = h - 112, h - 8
     state.panel = {x1 = px1, x2 = px2, y1 = py1, y2 = py2}
     lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
         bgr(color.background), alpha(opts.panel_alpha), rounded_rect(px1, py1, px2, py2, 10))
 
+    -- File name on the left, small info pills on the right, above the seek bar.
+    if state.title ~= '' then
+        lines[#lines + 1] = txt(px1 + 20, py1 + 9, 13, state.title, color.background_text, 7)
+    end
+    local pill_y, pill_h = py1 + 7, 17
+    local right = px2 - 20
+    for i = #state.info, 1, -1 do
+        local label = state.info[i]
+        local pw = #label * 8 + 14
+        lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H50&\\p1}%s{\\p0}',
+            bgr(color.foreground_text), rounded_rect(right - pw, pill_y, right, pill_y + pill_h, 8))
+        lines[#lines + 1] = txt(right - pw / 2, pill_y + pill_h / 2, 11, label, color.background_text, 5)
+        right = right - pw - 6
+    end
+
     -- Clean seek bar: a thin line and a knob, no wave.
     local sx1, sx2 = px1 + 20, px2 - 20
-    local sy = py1 + 22
+    local sy = py1 + 36
     lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H50&\\p1}m %d %d l %d %d l %d %d l %d %d{\\p0}',
         bgr(color.background_text), sx1, sy - 1, sx2, sy - 1, sx2, sy + 1, sx1, sy + 1)
     local dur = state.duration
@@ -248,6 +294,7 @@ end
 
 mp.register_event('file-loaded', function()
     read_palette()
+    read_file_info()
     state.time = mp.get_property_number('time-pos') or 0
     state.duration = mp.get_property_number('duration') or 0
     state.pause = mp.get_property_native('pause') == true
