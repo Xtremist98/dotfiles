@@ -143,14 +143,18 @@ local function read_file_info()
     state.info = info
 end
 
+local ui_scale = 1
+
 local function txt(x, y, size, text, hex, align, bold)
-    return string.format('{\\rDefault\\an%d\\pos(%d,%d)\\fnNoto Sans\\fs%d\\b%d\\bord0\\shad0\\1c&H%s&}%s',
-        align or 5, n(x), n(y), size, bold and 1 or 0, bgr(hex), text)
+    return string.format('{\\rDefault\\an%d\\pos(%d,%d)\\fnNoto Sans\\fs%d\\b%d\\bord%.1f\\shad0\\3c&H%s&\\3a&H%s&\\1c&H%s&}%s',
+        align or 5, n(x), n(y), n(size), bold and 1 or 0, 1.2 * ui_scale,
+        bgr(color.background), alpha(0.45), bgr(hex), text)
 end
 
 local function icon(x, y, size, name, hex, align)
-    return string.format('{\\rDefault\\an%d\\pos(%d,%d)\\fnMaterialIconsRound-Regular\\fs%d\\bord0\\shad0\\1c&H%s&}%s',
-        align or 5, n(x), n(y), size, bgr(hex), name)
+    return string.format('{\\rDefault\\an%d\\pos(%d,%d)\\fnMaterialIconsRound-Regular\\fs%d\\bord%.1f\\shad0\\3c&H%s&\\3a&H%s&\\1c&H%s&}%s',
+        align or 5, n(x), n(y), n(size), 1 * ui_scale,
+        bgr(color.background), alpha(0.45), bgr(hex), name)
 end
 
 local function circle(cx, cy, r, hex, a)
@@ -171,33 +175,38 @@ local function render()
     local lines, hit = {}, {}
     state.hit = hit
 
-    local px1, px2 = 20, w - 20
+    -- Scale the whole bar with the window so fullscreen keeps the same
+    -- proportions as the 720p layout.
+    local S = math.max(0.75, math.min(2.5, h / 720))
+    ui_scale = S
+
+    local px1, px2 = n(20 * S), n(w - 20 * S)
     -- Panel grows upward; the content row stays at its original height.
-    local py1, py2 = h - 192, h - 8
-    local content_top = h - 128
+    local py1, py2 = n(h - 192 * S), n(h - 8 * S)
+    local content_top = h - 128 * S
     state.panel = {x1 = px1, x2 = px2, y1 = py1, y2 = py2}
-    -- Uniform glassy panel from top to bottom, no blur and no bands.
+    -- One uniform, very clear glass panel: no blur and no bands.
     lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
-        bgr(color.background), alpha(opts.panel_alpha), rounded_rect(px1, py1, px2, py2, 12))
+        bgr(color.background), alpha(opts.panel_alpha), rounded_rect(px1, py1, px2, py2, 12 * S))
 
     -- One left edge for everything: title, seek bar and play button.
     -- One right edge: seek bar end and pills end.
-    local left = px1 + 41       -- play_x (px1+64) - circle radius (23)
-    local right_edge = px2 - 41
-    local title_row_y = (py1 + content_top + 36) / 2 -- centre of the empty space
+    local left = px1 + 41 * S       -- play_x (px1+64*S) - circle radius (23*S)
+    local right_edge = px2 - 41 * S
+    local title_row_y = (py1 + content_top + 36 * S) / 2 -- centre of the empty space
 
     -- Capsule quality pills on the right, same row as the title.
-    local pill_h, pill_gap = 22, 8
+    local pill_h, pill_gap = 22 * S, 8 * S
     local pill_y = title_row_y - pill_h / 2
     local pills_left = right_edge
     for i = #state.info, 1, -1 do
         local label = state.info[i]
-        local pw = #label * 9 + 24
+        local pw = (#label * 9 + 24) * S
         lines[#lines + 1] = string.format(
-            '{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
-            bgr(color.background_text), alpha(0.3),
+            '{\\rDefault\\an7\\pos(0,0)\\bord%.1f\\shad0\\1c&H%s&\\1a&H%s&\\3c&H%s&\\3a&H%s&\\p1}%s{\\p0}',
+            1.2 * S, bgr(color.background), alpha(0.55), bgr(color.foreground), alpha(0.4),
             rounded_rect(pills_left - pw, pill_y, pills_left, pill_y + pill_h, pill_h / 2))
-        lines[#lines + 1] = txt(pills_left - pw / 2, title_row_y, 14, label, color.foreground, 5)
+        lines[#lines + 1] = txt(pills_left - pw / 2, title_row_y, 14 * S, label, color.foreground, 5)
         pills_left = pills_left - pw - pill_gap
     end
 
@@ -210,32 +219,33 @@ local function render()
             title = string.format('[%02d/%02d] %s',
                 math.floor(pos + 0.5), math.floor(count + 0.5), title)
         end
-        local max_chars = math.max(8, math.floor((pills_left - left - 18) / 14))
+        local max_chars = math.max(8, math.floor((pills_left - left - 18 * S) / (14 * S)))
         if #title > max_chars then title = title:sub(1, max_chars - 1) .. '…' end
-        lines[#lines + 1] = txt(left, title_row_y, 32, title, color.foreground, 4, true)
+        lines[#lines + 1] = txt(left, title_row_y, 32 * S, title, color.foreground, 4, true)
     end
 
     -- Seek bar: spans from the title's left edge to the pills' right edge.
     local sx1, sx2 = left, right_edge
-    local sy = content_top + 36
+    local sy = content_top + 36 * S
+    local ty1, ty2 = sy - 1 * S, sy + 2 * S
     lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}m %d %d l %d %d l %d %d l %d %d{\\p0}',
-        bgr(color.foreground), alpha(0.35), sx1, sy - 1, sx2, sy - 1, sx2, sy + 2, sx1, sy + 2)
+        bgr(color.foreground), alpha(0.45), sx1, n(ty1), sx2, n(ty1), sx2, n(ty2), sx1, n(ty2))
     local dur = state.duration
     local frac = (type(dur) == 'number' and dur > 0) and math.max(0, math.min(1, state.time / dur)) or 0
     local kx = n(sx1 + (sx2 - sx1) * frac)
     lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}m %d %d l %d %d l %d %d l %d %d{\\p0}',
-        bgr(color.foreground), alpha(0.95), sx1, sy - 1, kx, sy - 1, kx, sy + 2, sx1, sy + 2)
-    lines[#lines + 1] = circle(kx, sy, 7, color.foreground, 1)
-    lines[#lines + 1] = circle(kx, sy, 4, color.background_text, 1)
-    hit.seek = {x1 = sx1, x2 = sx2, y1 = sy - 16, y2 = sy + 16}
+        bgr(color.foreground), alpha(0.95), sx1, n(ty1), kx, n(ty1), kx, n(ty2), sx1, n(ty2))
+    lines[#lines + 1] = circle(kx, sy, 7 * S, color.foreground, 1)
+    lines[#lines + 1] = circle(kx, sy, 4 * S, color.background_text, 1)
+    hit.seek = {x1 = sx1, x2 = sx2, y1 = sy - 16 * S, y2 = sy + 16 * S}
 
     -- Big play/pause circle on the left.
-    local cy = py2 - 37
-    local play_x = px1 + 64
-    lines[#lines + 1] = circle(play_x, cy, 23, color.foreground, 1)
-    lines[#lines + 1] = icon(play_x, cy, 24,
+    local cy = py2 - 37 * S
+    local play_x = px1 + 64 * S
+    lines[#lines + 1] = circle(play_x, cy, 23 * S, color.foreground, 1)
+    lines[#lines + 1] = icon(play_x, cy, 24 * S,
         state.pause and 'play_arrow' or 'pause', color.background, 5)
-    hit.play = {x1 = play_x - 25, x2 = play_x + 25, y1 = cy - 25, y2 = cy + 25}
+    hit.play = {x1 = play_x - 25 * S, x2 = play_x + 25 * S, y1 = cy - 25 * S, y2 = cy + 25 * S}
 
     -- Left controls.
     local left = {
@@ -245,11 +255,11 @@ local function render()
         {'next', 'arrow_forward_ios', 'script-binding uosc/next'},
         {'volume', 'volume_up', 'cycle mute'},
     }
-    local x = play_x + 58
+    local x = play_x + 58 * S
     for _, item in ipairs(left) do
-        lines[#lines + 1] = icon(x, cy, 21, item[2], color.foreground, 5)
-        hit[item[1]] = {x1 = x - 16, x2 = x + 16, y1 = cy - 18, y2 = cy + 18, cmd = item[3]}
-        x = x + 42
+        lines[#lines + 1] = icon(x, cy, 21 * S, item[2], color.foreground, 5)
+        hit[item[1]] = {x1 = x - 16 * S, x2 = x + 16 * S, y1 = cy - 18 * S, y2 = cy + 18 * S, cmd = item[3]}
+        x = x + 42 * S
     end
 
     -- Right controls and time.
@@ -265,14 +275,14 @@ local function render()
         {'hikari_language', 'language', 'script-binding hikari_language/open-menu'},
         {'fullscreen', 'crop_free', 'cycle fullscreen'},
     }
-    local rx = px2 - 49 -- keeps the fullscreen glyph flush with the seek bar end
+    local rx = px2 - 49 * S -- keeps the fullscreen glyph flush with the seek bar end
     for i = #right, 1, -1 do
         local item = right[i]
-        lines[#lines + 1] = icon(rx, cy, 21, item[2], color.foreground, 5)
-        hit[item[1]] = {x1 = rx - 16, x2 = rx + 16, y1 = cy - 18, y2 = cy + 18, cmd = item[3]}
-        rx = rx - 42
+        lines[#lines + 1] = icon(rx, cy, 21 * S, item[2], color.foreground, 5)
+        hit[item[1]] = {x1 = rx - 16 * S, x2 = rx + 16 * S, y1 = cy - 18 * S, y2 = cy + 18 * S, cmd = item[3]}
+        rx = rx - 42 * S
     end
-    lines[#lines + 1] = txt(rx - 16, cy, 17,
+    lines[#lines + 1] = txt(rx - 16 * S, cy, 17 * S,
         string.format('%s / %s', clock(state.time), clock(state.duration)), color.foreground, 6)
 
     local data = table.concat(lines, '\n')
@@ -332,9 +342,10 @@ local function tick()
     -- Recompute visibility here as well: mouse-pos observers only fire on
     -- movement, so a pointer already resting at the bottom would be missed.
     local m = mp.get_property_native('mouse-pos')
+    local scale = state.h > 0 and math.max(0.75, math.min(2.5, state.h / 720)) or 1
     local visible = state.forced or state.pause or mp.get_time() < state.show_until
         or (type(m) == 'table' and m.hover ~= false and state.h > 0
-        and tonumber(m.y) >= state.h - opts.show_distance)
+        and tonumber(m.y) >= state.h - opts.show_distance * scale)
     if visible ~= state.visible then
         state.visible = visible
         state.dirty = true
@@ -390,7 +401,8 @@ end)
 mp.observe_property('mouse-pos', 'native', function(_, v)
     local visible = false
     if type(v) == 'table' and v.hover ~= false and state.h > 0 then
-        visible = tonumber(v.y) >= state.h - opts.show_distance
+        local scale = math.max(0.75, math.min(2.5, state.h / 720))
+        visible = tonumber(v.y) >= state.h - opts.show_distance * scale
     end
     if visible ~= state.visible then
         state.visible = visible
