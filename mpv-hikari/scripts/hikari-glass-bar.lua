@@ -232,7 +232,7 @@ local function render()
     -- Big play/pause circle on the left.
     local cy = py2 - 37
     local play_x = px1 + 64
-    lines[#lines + 1] = circle(play_x, cy, 23, color.background_text, 1)
+    lines[#lines + 1] = circle(play_x, cy, 23, color.foreground, 1)
     lines[#lines + 1] = icon(play_x, cy, 24,
         state.pause and 'play_arrow' or 'pause', color.background, 5)
     hit.play = {x1 = play_x - 25, x2 = play_x + 25, y1 = cy - 25, y2 = cy + 25}
