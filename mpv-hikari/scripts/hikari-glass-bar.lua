@@ -152,13 +152,23 @@ local function render()
     state.hit = hit
 
     local px1, px2 = 20, w - 20
-    local py1, py2 = h - 128, h - 8
+    -- Panel grows upward; the content row stays at its original height.
+    local py1, py2 = h - 164, h - 8
+    local content_top = h - 128
     state.panel = {x1 = px1, x2 = px2, y1 = py1, y2 = py2}
     lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
-        bgr(color.background), alpha(opts.panel_alpha), rounded_rect(px1, py1, px2, py2, 10))
+        bgr(color.background), alpha(opts.panel_alpha * 0.8), rounded_rect(px1, py1, px2, py2, 12))
+    -- Soft fade on the upper empty part so the top edge isn't a hard cut.
+    for i = 0, 5 do
+        local y1 = py1 + i * (content_top - py1) / 6
+        local y2 = py1 + (i + 1) * (content_top - py1) / 6
+        lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}m %d %d l %d %d l %d %d l %d %d{\\p0}',
+            bgr(color.background), alpha(opts.panel_alpha * 0.8 * (i + 1) / 6),
+            px1 + 12, n(y1), px2 - 12, n(y1), px2 - 12, n(y2) + 1, px1 + 12, n(y2) + 1)
+    end
 
     -- Small dark blurred pills on the right, above the seek bar.
-    local pill_y, pill_h = py1 + 6, 19
+    local pill_y, pill_h = content_top + 6, 19
     local right = px2 - 20
     for i = #state.info, 1, -1 do
         local label = state.info[i]
@@ -175,12 +185,12 @@ local function render()
         local max_chars = math.max(8, math.floor((right - (px1 + 20) - 18) / 11))
         local title = state.title
         if #title > max_chars then title = title:sub(1, max_chars - 1) .. '…' end
-        lines[#lines + 1] = txt(px1 + 20, py1 + 4, 22, title, color.background_text, 7)
+        lines[#lines + 1] = txt(px1 + 20, content_top + 4, 22, title, color.background_text, 7)
     end
 
     -- Clean seek bar: a thin line and a knob, no wave.
     local sx1, sx2 = px1 + 20, px2 - 20
-    local sy = py1 + 36
+    local sy = content_top + 36
     lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H50&\\p1}m %d %d l %d %d l %d %d l %d %d{\\p0}',
         bgr(color.background_text), sx1, sy - 1, sx2, sy - 1, sx2, sy + 1, sx1, sy + 1)
     local dur = state.duration
@@ -238,8 +248,14 @@ local function render()
     lines[#lines + 1] = txt(rx - 16, cy, 17,
         string.format('%s / %s', clock(state.time), clock(state.duration)), color.background_text, 6)
 
+    local data = table.concat(lines, '\n')
+    if data == state.last_data then
+        state.drawn, state.dirty = true, false
+        return
+    end
+    state.last_data = data
     overlay.res_x, overlay.res_y = w, h
-    overlay.data = table.concat(lines, '\n')
+    overlay.data = data
     overlay:update()
     state.drawn, state.dirty = true, false
 end
@@ -282,7 +298,7 @@ local function mouse_section(enable)
 end
 
 local function hide()
-    if state.drawn then overlay:remove(); state.drawn = false end
+    if state.drawn then overlay:remove(); state.drawn = false; state.last_data = nil end
 end
 
 local function tick()
