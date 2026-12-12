@@ -1,5 +1,6 @@
 --concurrent-fragments 12
--P "home:/mnt/media"
+-P "home:/mnt/media/YouTube"
+-P "temp:/mnt/media/YouTube/.incomplete"
 -o "%(uploader)s/%(title)s [%(id)s].%(ext)s"
 -f "bv*[height<=720][vcodec^=avc1]+ba[ext=webm]/bv*[height<=720][vcodec^=avc1]+ba/b[height<=720]"
 --merge-output-format mkv
