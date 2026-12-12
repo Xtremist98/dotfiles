@@ -102,6 +102,9 @@ local function short_codec(value)
     return v:upper():sub(1, 6)
 end
 
+local CH_LABEL = {[1] = '1.0', [2] = '2.0', [3] = '3.0', [4] = '4.0',
+                  [6] = '5.1', [7] = '6.1', [8] = '7.1'}
+
 local function read_file_info()
     state.title = mp.get_property('media-title') or mp.get_property('filename') or ''
     local info = {}
@@ -112,7 +115,9 @@ local function read_file_info()
     local vc = short_codec(mp.get_property('video-codec'))
     if vc ~= '' then info[#info + 1] = vc end
     local ch = mp.get_property_number('audio-params/channel-count')
-    if type(ch) == 'number' and ch > 0 then info[#info + 1] = 'Audio ' .. string.format('%.1f', ch) end
+    if type(ch) == 'number' and ch > 0 then
+        info[#info + 1] = 'Audio ' .. (CH_LABEL[math.floor(ch + 0.5)] or (math.floor(ch + 0.5) .. '.0'))
+    end
     local ac = short_codec(mp.get_property('audio-codec-name') or mp.get_property('audio-codec'))
     if ac ~= '' then info[#info + 1] = ac end
     state.info = info
@@ -154,16 +159,19 @@ local function render()
 
     -- File name on the left, small info pills on the right, above the seek bar.
     if state.title ~= '' then
-        lines[#lines + 1] = txt(px1 + 20, py1 + 9, 13, state.title, color.background_text, 7)
+        lines[#lines + 1] = txt(px1 + 20, py1 + 8, 14, state.title, color.background_text, 7)
     end
-    local pill_y, pill_h = py1 + 7, 17
+    local pill_y, pill_h = py1 + 6, 19
     local right = px2 - 20
     for i = #state.info, 1, -1 do
         local label = state.info[i]
-        local pw = #label * 8 + 14
-        lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H50&\\p1}%s{\\p0}',
-            bgr(color.foreground_text), rounded_rect(right - pw, pill_y, right, pill_y + pill_h, 8))
-        lines[#lines + 1] = txt(right - pw / 2, pill_y + pill_h / 2, 11, label, color.background_text, 5)
+        local pw = #label * 8 + 18
+        -- Glassy pill: light translucent fill with a faint outline.
+        lines[#lines + 1] = string.format(
+            '{\\rDefault\\an7\\pos(0,0)\\bord1\\shad0\\1c&H%s&\\1a&H47&\\3c&H%s&\\3a&H66&\\3w1&\\p1}%s{\\p0}',
+            bgr(color.background_text), bgr(color.background_text),
+            rounded_rect(right - pw, pill_y, right, pill_y + pill_h, 9))
+        lines[#lines + 1] = txt(right - pw / 2, pill_y + pill_h / 2, 12, label, color.background_text, 5)
         right = right - pw - 6
     end
 
