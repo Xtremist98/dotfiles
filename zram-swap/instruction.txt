@@ -1,0 +1,70 @@
+ZRAM-SWAP — QUICK INSTRUCTIONS
+==============================
+
+WHAT THIS IS
+------------
+One folder with every memory/zram/swap/audio-mlock fix for this machine
+(HP EliteBook 840 G1, ~3.2 GiB RAM, btrfs, zram). Replaces the old scattered
+copies in audio-fix/, etc/, systemd/ and pipewire/.
+
+No hibernation, no resume= kernel parameter, no initramfs rebuild, no reboot.
+
+FILES
+-----
+install.sh    Reapply EVERYTHING. Use this on a fresh Omarchy install or
+              after an update resets the configs. Idempotent.
+swapfile.sh   Only create the 4 GiB disk swapfile at pri=0.
+verify.sh     Print current status (no sudo needed).
+uninstall.sh  Remove everything and restore Omarchy defaults.
+README.md     Full explanation of every file and why it exists.
+files/        The actual config payloads, mirrored to their /etc or ~/ paths.
+legacy/       The two original audio-fix scripts, kept for reference only.
+              They are outdated (assume zstd + swappiness 150) — do not run.
+
+HOW TO USE
+----------
+Fresh install / after an Omarchy update:
+
+    sudo bash /mnt/media/Dots/zram-swap/install.sh
+
+It installs all configs, creates the swapfile, applies live runtime settings,
+restarts audio, and verifies. Safe to run more than once.
+
+Check status at any time:
+
+    bash /mnt/media/Dots/zram-swap/verify.sh
+
+Only recreate the swapfile (e.g. after accidentally removing it):
+
+    sudo bash /mnt/media/Dots/zram-swap/swapfile.sh
+
+Undo everything:
+
+    sudo bash /mnt/media/Dots/zram-swap/uninstall.sh
+
+Optional: bigger swapfile, e.g. 6 GiB:
+
+    SWAP_SIZE=6G sudo bash /mnt/media/Dots/zram-swap/install.sh
+
+WHAT "SUCCESS" LOOKS LIKE
+-------------------------
+  swapon --show          -> /dev/zram0 1.6G pri 100  +  /swap/swapfile 4G pri 0
+  swap usage             -> far below 90% (was ~92% when apps were being killed)
+  vm.swappiness          -> 60
+  zram algorithm         -> [lzo-rle]
+  oomd                   -> SwapUsedLimit=95%, PSI 80%/20s
+  memory.low             -> 268435456 (256M)
+  oomd kills in journal  -> none since the last install
+
+WHY THE zz- PREFIX
+------------------
+systemd applies .d drop-ins in filename order and sysctl.d in lexicographic
+order. Omarchy ships 10-, 20- and 90- files; zz- sorts after all of them, so
+our values win without editing any package-owned file.
+
+NOTE
+----
+3.2 GiB with Chromium + Ladybird + FDM + agents is still overcommitted. These
+fixes stop the unnecessary kills and stalls; closing heavy tabs while
+listening to audio remains the real long-term cure. Stay on AC when doing
+memory-heavy work — TLP clamps this CPU to 0.8 GHz on battery.

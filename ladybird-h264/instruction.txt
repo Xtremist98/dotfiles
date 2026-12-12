@@ -1,0 +1,152 @@
+=========================================================================
+LADYBIRD -> YOUTUBE H.264  --  INSTRUCTIONS FOR A FRESH OMARCHY INSTALL
+=========================================================================
+
+WHAT THIS IS
+------------
+Ladybird has no extensions, so a tiny local mitmproxy filters YouTube's
+format list down to AVC/H.264 (avc1). Your VAAPI decoder can then handle
+all YouTube playback. Everything lives in this folder, with subfolders
+matching the original paths on the live system:
+
+    local/ = $HOME/.local
+    etc/   = /etc
+
+The quickest way to reapply is restore.sh (see step 3). The manual
+commands are also listed below in case the script is not available.
+
+
+STEP 1 - INSTALL WHAT IS NEEDED
+-------------------------------
+    omarchy pkg aur add ladybird-bin        # the browser
+    omarchy pkg add mitmproxy               # the local proxy
+
+If you install Ladybird some other way (e.g. from ladybird.org), just
+make sure `ladybird` runs from the terminal.
+
+
+STEP 2 - MAKE THE DOTS DRIVE AVAILABLE
+--------------------------------------
+Omarchy's fstab entry mounts it at /mnt/media. On a fresh install:
+
+    sudo mount -a                    # or: sudo mount /mnt/media
+    ls /mnt/media/Dots/ladybird-h264
+
+If the drive is new/empty, restore this folder from your backup first.
+
+
+STEP 3 - REAPPLY (automatic)
+----------------------------
+    /mnt/media/Dots/ladybird-h264/restore.sh
+
+Answer your sudo password when asked (it is only needed for the system
+certificate anchor). That is all - skip to step 5.
+
+
+STEP 3 - REAPPLY (manual, if restore.sh is missing)
+---------------------------------------------------
+Run these from /mnt/media/Dots/ladybird-h264:
+
+    mkdir -p ~/.local/bin ~/.local/share/applications ~/.local/share/ladybird-h264
+
+    install -m 0755 local/bin/ladybird-h264 ~/.local/bin/ladybird-h264
+    install -m 0644 local/share/applications/ladybird-h264.desktop \
+        ~/.local/share/applications/ladybird-h264.desktop
+    install -m 0644 local/share/applications/org.ladybird.Ladybird.desktop \
+        ~/.local/share/applications/org.ladybird.Ladybird.desktop
+    cp -a local/share/ladybird-h264/. ~/.local/share/ladybird-h264/
+
+    update-desktop-database ~/.local/share/applications 2>/dev/null || true
+
+    sudo install -m 0644 \
+        etc/ca-certificates/trust-source/anchors/ladybird-h264-mitmproxy.crt \
+        /etc/ca-certificates/trust-source/anchors/ladybird-h264-mitmproxy.crt
+    sudo update-ca-trust extract
+
+Note: on Arch/Omarchy the command is update-ca-trust, NOT
+update-ca-certificates.
+
+
+STEP 4 - OPTIONAL: MAKE IT THE DEFAULT BROWSER
+----------------------------------------------
+    xdg-mime default ladybird-h264.desktop x-scheme-handler/http x-scheme-handler/https
+
+Plain /usr/bin/ladybird still works normally, without the proxy.
+
+
+STEP 5 - LAUNCH AND VERIFY
+--------------------------
+    ~/.local/bin/ladybird-h264 https://www.youtube.com
+
+or open "Ladybird (H.264 / YouTube)" from the app launcher.
+
+Open a video, right-click it -> "Stats for nerds". The codec should read
+avc1 / AVC. To see the proxy rewriting YouTube's responses:
+
+    grep -a 'yt-h264' ~/.local/share/ladybird-h264/mitmdump.log
+
+The wrapper starts mitmdump on 127.0.0.1:8080 automatically if it is not
+already running, so you do not need to start anything yourself.
+
+
+WHAT GETS RESTORED
+------------------
+    ~/.local/bin/ladybird-h264                     launcher wrapper
+    ~/.local/share/applications/ladybird-h264.desktop   extra app entry
+    ~/.local/share/applications/org.ladybird.Ladybird.desktop  overrides the
+                                    stock entry so all launches use the wrapper
+    ~/.local/share/ladybird-h264/yt-h264.py         the filtering addon
+    ~/.local/share/ladybird-h264/ca-bundle.crt      system CAs + mitmproxy CA
+    ~/.local/share/ladybird-h264/mitmproxy/         CA cert + PRIVATE KEY
+    ~/.local/share/ladybird-h264/README.md          details
+    /etc/ca-certificates/trust-source/anchors/ladybird-h264-mitmproxy.crt
+
+Keep ~/.local/share/ladybird-h264/mitmproxy/ private: it contains the CA
+private key. Anyone with it can mint trusted certificates on this machine.
+
+
+TROUBLESHOOTING
+---------------
+"certificate comes from an issuer that isn't trusted"
+    sudo update-ca-trust extract
+    Then fully restart Ladybird.
+
+YouTube shows VP9/AV1 again
+    Make sure you launched Ladybird through the wrapper: the proxy log must
+    show traffic, e.g. grep -a youtube ~/.local/share/ladybird-h264/mitmdump.log
+    If the watch page was cached before the proxy was set up, move it aside:
+        mv ~/.cache/Ladybird/Profiles/default/RequestServer \
+           ~/.cache/Ladybird/Profiles/default/RequestServer.bak
+    Then relaunch through the wrapper.
+    Check the addon is loaded:
+        head -5 ~/.local/share/ladybird-h264/mitmdump.log
+    Restart the proxy:
+        pkill -f 'mitmdump --set confdir=.*ladybird-h264'
+        ~/.local/bin/ladybird-h264
+
+Port 8080 already in use
+    LADYBIRD_H264_PORT=8081 ~/.local/bin/ladybird-h264
+
+Stop the proxy when not needed
+    pkill -f 'mitmdump --set confdir=.*ladybird-h264'
+
+
+TO REMOVE COMPLETELY
+--------------------
+    sudo rm /etc/ca-certificates/trust-source/anchors/ladybird-h264-mitmproxy.crt
+    sudo update-ca-trust extract
+    rm -rf ~/.local/share/ladybird-h264 ~/.local/bin/ladybird-h264 \
+           ~/.local/share/applications/ladybird-h264.desktop
+    xdg-mime default org.ladybird.Ladybird.desktop x-scheme-handler/http x-scheme-handler/https
+
+Note: YouTube has no 1440p or 4K H.264 encodes, so 1080p is the maximum
+you will get with this setup.
+
+VAAPI NOTE (Haswell / Omarchy 2026-12)
+    vainfo confirms the iGPU decodes H.264 Main/High through VA-API, but
+    ladybird-bin 2026.50.1 only accepts system libavcodec 60-62, while
+    Omarchy ships ffmpeg 9.1 / libavcodec 63. Ladybird therefore falls back
+    to software H.264 decode and intel_gpu_top shows the Video engine at 0%.
+    Upstream Ladybird master already raises the limit to 63, so a newer
+    ladybird-bin release should enable VA-API H.264 without any change here.
+    Check with: omarchy update && yay -Si ladybird-bin

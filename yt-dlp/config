@@ -1,9 +1,9 @@
 --concurrent-fragments 12
 -P "home:/mnt/media"
--P "temp:/mnt/media/.incomplete"
 -o "%(uploader)s/%(title)s [%(id)s].%(ext)s"
 -f "bv*[height<=720][vcodec^=avc1]+ba[ext=webm]/bv*[height<=720][vcodec^=avc1]+ba/b[height<=720]"
 --merge-output-format mkv
 --embed-metadata
 --embed-thumbnail
 --js-runtimes node
+--cookies-from-browser chrome+gnomekeyring
