@@ -195,15 +195,7 @@ local function inside(box, m)
         and m.x >= box.x1 and m.x <= box.x2 and m.y >= box.y1 and m.y <= box.y2
 end
 
-local function mouse_section(enable)
-    if enable then mp.enable_key_bindings('hikari_glass_bar_mouse', 'force')
-    else mp.disable_key_bindings('hikari_glass_bar_mouse') end
-end
-
-local on_down
-local function on_up()
-    if not state.pressed then return end
-    state.pressed = false
+local function on_click()
     local m = mp.get_property_native('mouse-pos')
     if inside(state.hit.seek, m) then
         local box = state.hit.seek
@@ -220,13 +212,20 @@ local function on_up()
     if inside(state.hit.play, m) then mp.command('cycle pause') end
 end
 
-on_down = function()
-    local m = mp.get_property_native('mouse-pos')
-    state.pressed = m ~= nil
+-- Forced bindings beat uosc's own mbtn_left section. They exist only while
+-- the pointer is on our panel, so clicks elsewhere keep their normal meaning.
+local bound = false
+local function mouse_section(enable)
+    if enable == bound then return end
+    if enable then
+        mp.add_forced_key_binding('MBTN_LEFT', 'glass_click', on_click)
+        mp.add_forced_key_binding('MBTN_LEFT_DBL', 'glass_dbl', function() end)
+    else
+        mp.remove_key_binding('glass_click')
+        mp.remove_key_binding('glass_dbl')
+    end
+    bound = enable
 end
-
-mp.set_key_bindings({{'mbtn_left', on_up, on_down}, {'mbtn_left_dbl', 'ignore'}},
-    'hikari_glass_bar_mouse', 'force')
 
 local function hide()
     if state.drawn then overlay:remove(); state.drawn = false end
