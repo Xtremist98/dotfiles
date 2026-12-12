@@ -195,7 +195,7 @@ local function render()
 
     -- File name on the left, starting where the play button starts.
     if state.title ~= '' then
-        local play_left = px1 + 45 -- play_x (px1+64) - circle radius (19)
+        local play_left = px1 + 41 -- play_x (px1+64) - circle radius (23)
         local max_chars = math.max(8, math.floor((right - play_left - 18) / 16))
         local title = state.title
         if #title > max_chars then title = title:sub(1, max_chars - 1) .. '…' end
@@ -218,13 +218,13 @@ local function render()
     hit.seek = {x1 = sx1, x2 = sx2, y1 = sy - 16, y2 = sy + 16}
 
     -- Big play/pause circle on the left.
-    local cy = py2 - 30
+    local cy = py2 - 37
     local play_x = px1 + 64
-    lines[#lines + 1] = circle(play_x, cy, 19, state.pause and color.foreground or color.background_text, 1)
-    lines[#lines + 1] = icon(play_x, cy, 20,
+    lines[#lines + 1] = circle(play_x, cy, 23, state.pause and color.foreground or color.background_text, 1)
+    lines[#lines + 1] = icon(play_x, cy, 24,
         state.pause and 'play_arrow' or 'pause',
         state.pause and color.foreground_text or color.background, 5)
-    hit.play = {x1 = play_x - 21, x2 = play_x + 21, y1 = cy - 21, y2 = cy + 21}
+    hit.play = {x1 = play_x - 25, x2 = play_x + 25, y1 = cy - 25, y2 = cy + 25}
 
     -- Left controls.
     local left = {
