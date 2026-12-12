@@ -157,22 +157,27 @@ local function render()
     lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
         bgr(color.background), alpha(opts.panel_alpha), rounded_rect(px1, py1, px2, py2, 10))
 
-    -- File name on the left, small info pills on the right, above the seek bar.
-    if state.title ~= '' then
-        lines[#lines + 1] = txt(px1 + 20, py1 + 8, 14, state.title, color.background_text, 7)
-    end
-    local pill_y, pill_h = py1 + 6, 19
+    -- Info pills on the right, above the seek bar.
+    local pill_y, pill_h = py1 + 4, 26
     local right = px2 - 20
     for i = #state.info, 1, -1 do
         local label = state.info[i]
-        local pw = #label * 8 + 18
-        -- Glassy pill: light translucent fill with a faint outline.
+        local pw = #label * 10 + 26
+        -- Glassy pill: light translucent fill with dark text for contrast.
         lines[#lines + 1] = string.format(
-            '{\\rDefault\\an7\\pos(0,0)\\bord1\\shad0\\1c&H%s&\\1a&H47&\\3c&H%s&\\3a&H66&\\3w1&\\p1}%s{\\p0}',
+            '{\\rDefault\\an7\\pos(0,0)\\bord1\\shad0\\1c&H%s&\\1a&H3C&\\3c&H%s&\\3a&H66&\\3w1&\\p1}%s{\\p0}',
             bgr(color.background_text), bgr(color.background_text),
-            rounded_rect(right - pw, pill_y, right, pill_y + pill_h, 9))
-        lines[#lines + 1] = txt(right - pw / 2, pill_y + pill_h / 2, 12, label, color.background_text, 5)
-        right = right - pw - 6
+            rounded_rect(right - pw, pill_y, right, pill_y + pill_h, 11))
+        lines[#lines + 1] = txt(right - pw / 2, pill_y + pill_h / 2, 15, label, color.foreground_text, 5)
+        right = right - pw - 8
+    end
+
+    -- File name on the left, truncated so it never runs under the pills.
+    if state.title ~= '' then
+        local max_chars = math.max(8, math.floor((right - (px1 + 20) - 18) / 9))
+        local title = state.title
+        if #title > max_chars then title = title:sub(1, max_chars - 1) .. '…' end
+        lines[#lines + 1] = txt(px1 + 20, py1 + 7, 18, title, color.background_text, 7)
     end
 
     -- Clean seek bar: a thin line and a knob, no wave.
