@@ -1,29 +1,32 @@
--- hikari-glass-bar: a light, uosc-compatible "modern" bottom bar.
--- Draws a translucent panel and an Android-style wavy seek bar with a knob.
--- It is decoration only: uosc keeps all seeking, menus and controls.
--- No blur, no shader, no external dependency. Updates at most 10 times/second
--- and only while the bar is visible.
+-- hikari-glass-bar: a light, custom, snad-style bottom bar for hikari mpv.
+-- Draws its own seek bar (with Android-style wave) and icon row, handles
+-- clicks, and leaves uosc's menus and every hikari script intact.
+-- No blur, no shader, no external dependency. Redraws only while visible,
+-- at most 10 times/second.
 
 local msg = require('mp.msg')
+local utils = require('mp.utils')
 local options = require('mp.options')
 
 local opts = {
-    hover_distance = 140, -- px from the bottom of the window
-    panel_alpha = 0.42,   -- 0 = invisible, 1 = solid
+    panel_alpha = 0.46,
     wave_alpha = 0.55,
-    wave_height = 26,
-    knob_radius = 5,
+    show_distance = 150, -- px from the bottom where the bar appears
 }
 options.read_options(opts, 'hikari_glass_bar')
 
 local overlay = mp.create_osd_overlay('ass-events')
-overlay.z = -5 -- under uosc (z 0), above the video
+overlay.z = -5
 
-local state = {w = 0, h = 0, time = 0, duration = 0, visible = false, dirty = true}
+local state = {
+    w = 0, h = 0, time = 0, duration = 0, pause = false,
+    visible = false, drawn = false, dirty = true, pressed = false,
+    hit = {},
+}
 
--- Colours: follow the active hikari palette when it writes uosc-color.
-local color = {foreground = 'a7c080', heatmap = 'e69875', match = '7fbbb3',
-               curtain = '100d08', background = '1a1713', foreground_text = '1a1713'}
+local color = {foreground = 'a7c080', foreground_text = '1a1713',
+               background = '1a1713', background_text = 'd1c4a9',
+               curtain = '100d08', match = '7fbbb3', heatmap = 'e69875'}
 
 local function bgr(hex)
     if type(hex) ~= 'string' or #hex ~= 6 then return 'FFFFFF' end
@@ -38,11 +41,8 @@ end
 local function read_palette()
     local raw = mp.get_property_native('script-opts')
     local str
-    if type(raw) == 'table' then
-        str = raw['uosc-color']
-    elseif type(raw) == 'string' then
-        str = raw:match('uosc%-color=([^,]+)')
-    end
+    if type(raw) == 'table' then str = raw['uosc-color']
+    elseif type(raw) == 'string' then str = raw:match('uosc%-color=([^,]+)') end
     if type(str) ~= 'string' then return end
     for pair in str:gmatch('[^,]+') do
         local key, value = pair:match('^%s*([%w_]+)%s*=%s*(%x%x%x%x%x%x)%s*$')
@@ -50,102 +50,202 @@ local function read_palette()
     end
 end
 
+local function n(v) return math.floor(v + 0.5) end
+
 local function rounded_rect(x1, y1, x2, y2, r)
     r = math.max(0, math.min(r, (x2 - x1) / 2, (y2 - y1) / 2))
+    local k = r * 0.5523
     return string.format(
-        'm %d %d l %d %d b %d %d %d %d l %d %d b %d %d %d %d l %d %d b %d %d %d %d l %d %d b %d %d %d %d',
-        x1 + r, y1, x2 - r, y1, x2, y1, x2, y1 + r,
-        x2, y2 - r, x2, y2, x2 - r, y2,
-        x1 + r, y2, x1, y2, x1, y2 - r,
-        x1, y1 + r, x1, y1, x1 + r, y1)
+        'm %d %d l %d %d b %d %d %d %d %d %d l %d %d b %d %d %d %d %d %d '
+        .. 'l %d %d b %d %d %d %d %d %d l %d %d b %d %d %d %d %d %d',
+        n(x1 + r), n(y1), n(x2 - r), n(y1),
+        n(x2 - r + k), n(y1), n(x2), n(y1 + r - k), n(x2), n(y1 + r),
+        n(x2), n(y2 - r), n(x2), n(y2 - r + k), n(x2 - r + k), n(y2), n(x2 - r), n(y2),
+        n(x1 + r), n(y2), n(x1 + r - k), n(y2), n(x1), n(y2 - r + k), n(x1), n(y2 - r),
+        n(x1), n(y1 + r), n(x1), n(y1 + r - k), n(x1 + r - k), n(y1), n(x1 + r), n(y1))
 end
 
--- One soft hump, drawn as a polygon. Centred at cx, width w, height h.
 local function hump(cx, width, height, base)
     local steps, pts = 12, {}
+    pts[#pts + 1] = string.format('m %d %d', n(cx - width / 2), n(base))
     for i = 0, steps do
         local t = i / steps
-        local x = cx - width / 2 + width * t
-        local y = base - height * math.sin(math.pi * t) ^ 2
-        pts[#pts + 1] = string.format('l %d %d', math.floor(x + 0.5), math.floor(y + 0.5))
+        pts[#pts + 1] = string.format('l %d %d',
+            n(cx - width / 2 + width * t), n(base - height * math.sin(math.pi * t) ^ 2))
     end
     for i = steps, 0, -1 do
         local t = i / steps
-        local x = cx - width / 2 + width * t
-        pts[#pts + 1] = string.format('l %d %d', math.floor(x + 0.5), base)
+        pts[#pts + 1] = string.format('l %d %d', n(cx - width / 2 + width * t), n(base))
     end
-    return 'm ' .. table.concat(pts, ' ')
+    return table.concat(pts, ' ')
+end
+
+local function clock(t)
+    if type(t) ~= 'number' or t < 0 or t ~= t then return '0:00' end
+    local s = math.floor(t)
+    return string.format('%d:%02d', math.floor(s / 60), s % 60)
+end
+
+local function txt(x, y, size, text, hex, align)
+    return string.format('{\\rDefault\\an%d\\pos(%d,%d)\\fnNoto Sans\\fs%d\\bord0\\shad0\\1c&H%s&}%s',
+        align or 5, n(x), n(y), size, bgr(hex), text)
+end
+
+local function icon(x, y, size, name, hex, align)
+    return string.format('{\\rDefault\\an%d\\pos(%d,%d)\\fnMaterialIconsRound-Regular\\fs%d\\bord0\\shad0\\1c&H%s&}%s',
+        align or 5, n(x), n(y), size, bgr(hex), name)
+end
+
+local function circle(cx, cy, r, hex, a)
+    local k = r * 0.5523
+    return string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}'
+        .. 'm %d %d b %d %d %d %d %d %d b %d %d %d %d %d %d '
+        .. 'b %d %d %d %d %d %d b %d %d %d %d %d %d{\\p0}',
+        bgr(hex), alpha(a or 1),
+        n(cx - r), n(cy), n(cx - r), n(cy - k), n(cx - k), n(cy - r), n(cx), n(cy - r),
+        n(cx + k), n(cy - r), n(cx + r), n(cy - k), n(cx + r), n(cy),
+        n(cx + r), n(cy + k), n(cx + k), n(cy + r), n(cx), n(cy + r),
+        n(cx - k), n(cy + r), n(cx - r), n(cy + k), n(cx - r), n(cy))
 end
 
 local function render()
     local w, h = state.w, state.h
     if w <= 0 or h <= 0 then return end
+    local lines, hit = {}, {}
+    state.hit = hit
 
-    local lines = {}
-    local panel_top = h - 108
-    local panel_bottom = h - 3
-    local panel_left, panel_right = 26, w - 26
+    local px1, px2 = 20, w - 20
+    local py1, py2 = h - 136, h - 5
+    state.panel = {x1 = px1, x2 = px2, y1 = py1, y2 = py2}
+    lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
+        bgr(color.background), alpha(opts.panel_alpha), rounded_rect(px1, py1, px2, py2, 14))
 
-    -- Translucent panel, no blur.
-    lines[#lines + 1] = string.format('{\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
-        bgr(color.background), alpha(opts.panel_alpha),
-        rounded_rect(panel_left, panel_top, panel_right, panel_bottom, 12))
-
-    -- Android-style humps above the timeline.
-    local base = h - 17
-    local wave_top = base - opts.wave_height
+    -- Seek bar and Android-style wave.
+    local sx1, sx2 = px1 + 20, px2 - 20
+    local sy = py1 + 30
+    local base = sy - 3
     local palette = {color.foreground, color.match, color.heatmap}
     local count = 9
     for i = 0, count - 1 do
-        local cx = panel_left + (panel_right - panel_left) * (i + 0.5) / count
-        lines[#lines + 1] = string.format('{\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
+        local cx = sx1 + (sx2 - sx1) * (i + 0.5) / count
+        lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
             bgr(palette[(i % 3) + 1]), alpha(opts.wave_alpha),
-            hump(cx, (panel_right - panel_left) / count * 1.25, opts.wave_height * (0.45 + (i % 3) * 0.2), base))
+            hump(cx, (sx2 - sx1) / count * 1.25, 20 * (0.45 + (i % 3) * 0.2), base))
     end
-
-    -- Thin progress line, played part brighter.
+    lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H50&\\p1}m %d %d l %d %d l %d %d l %d %d{\\p0}',
+        bgr(color.background_text), sx1, sy - 1, sx2, sy - 1, sx2, sy + 1, sx1, sy + 1)
     local dur = state.duration
     local frac = (type(dur) == 'number' and dur > 0) and math.max(0, math.min(1, state.time / dur)) or 0
-    local x0, x1 = panel_left + 8, panel_right - 8
-    local line_y = h - 10
-    lines[#lines + 1] = string.format('{\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H64&\\p1}m %d %d l %d %d l %d %d l %d %d{\\p0}',
-        bgr(color.foreground_text), x0, line_y - 1, x1, line_y - 1, x1, line_y, x0, line_y)
-    local px = math.floor(x0 + (x1 - x0) * frac + 0.5)
-    lines[#lines + 1] = string.format('{\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H28&\\p1}m %d %d l %d %d l %d %d l %d %d{\\p0}',
-        bgr(color.foreground), x0, line_y - 2, px, line_y - 2, px, line_y + 1, x0, line_y + 1)
+    local kx = n(sx1 + (sx2 - sx1) * frac)
+    lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H1E&\\p1}m %d %d l %d %d l %d %d l %d %d{\\p0}',
+        bgr(color.foreground), sx1, sy - 2, kx, sy - 2, kx, sy + 2, sx1, sy + 2)
+    lines[#lines + 1] = circle(kx, sy, 5, color.background_text, 1)
+    hit.seek = {x1 = sx1, x2 = sx2, y1 = sy - 16, y2 = sy + 16}
 
-    -- Knob.
-    local r = opts.knob_radius
-    local cy = line_y - 1
-    lines[#lines + 1] = string.format('{\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H00&\\p1}' ..
-        'm %d %d b %d %d %d %d %d %d b %d %d %d %d %d %d{\\p0}',
-        bgr(color.foreground_text),
-        px - r, cy, px - r, cy - r, px + r, cy - r, px + r, cy,
-        px + r, cy + r, px - r, cy + r, px - r, cy)
+    -- Big play/pause circle on the left.
+    local cy = py2 - 33
+    local play_x = px1 + 48
+    lines[#lines + 1] = circle(play_x, cy, 24, state.pause and color.foreground or color.background_text, 1)
+    lines[#lines + 1] = icon(play_x, cy, 26,
+        state.pause and 'play_arrow' or 'pause',
+        state.pause and color.foreground_text or color.background, 5)
+    hit.play = {x1 = play_x - 26, x2 = play_x + 26, y1 = cy - 26, y2 = cy + 26}
+
+    -- Left controls.
+    local left = {
+        {'prev', 'arrow_back_ios', 'script-binding uosc/prev'},
+        {'replay10', 'replay_10', 'seek -10 exact'},
+        {'forward10', 'forward_10', 'seek 10 exact'},
+        {'next', 'arrow_forward_ios', 'script-binding uosc/next'},
+        {'volume', 'volume_up', 'cycle mute'},
+    }
+    local x = play_x + 58
+    for _, item in ipairs(left) do
+        lines[#lines + 1] = icon(x, cy, 21, item[2], color.background_text, 5)
+        hit[item[1]] = {x1 = x - 16, x2 = x + 16, y1 = cy - 18, y2 = cy + 18, cmd = item[3]}
+        x = x + 42
+    end
+
+    -- Right controls and time.
+    local right = {
+        {'settings', 'settings', 'script-binding uosc/menu'},
+        {'loop', 'repeat', 'cycle loop-file'},
+        {'playlist', 'list_alt', 'script-binding uosc/playlist'},
+        {'fullscreen', 'crop_free', 'cycle fullscreen'},
+    }
+    local rx = px2 - 20
+    for i = #right, 1, -1 do
+        local item = right[i]
+        lines[#lines + 1] = icon(rx, cy, 21, item[2], color.background_text, 5)
+        hit[item[1]] = {x1 = rx - 16, x2 = rx + 16, y1 = cy - 18, y2 = cy + 18, cmd = item[3]}
+        rx = rx - 42
+    end
+    lines[#lines + 1] = txt(rx - 16, cy, 17,
+        string.format('%s / %s', clock(state.time), clock(state.duration)), color.background_text, 6)
 
     overlay.data = table.concat(lines, '\n')
     overlay:update()
-    state.dirty = false
+    state.drawn, state.dirty = true, false
 end
 
+local function inside(box, m)
+    return box and type(m) == 'table' and m.hover ~= false
+        and m.x >= box.x1 and m.x <= box.x2 and m.y >= box.y1 and m.y <= box.y2
+end
+
+local function mouse_section(enable)
+    if enable then mp.enable_key_bindings('hikari_glass_bar_mouse', 'force')
+    else mp.disable_key_bindings('hikari_glass_bar_mouse') end
+end
+
+local on_down
+local function on_up()
+    if not state.pressed then return end
+    state.pressed = false
+    local m = mp.get_property_native('mouse-pos')
+    if inside(state.hit.seek, m) then
+        local box = state.hit.seek
+        local frac = (m.x - box.x1) / (box.x2 - box.x1)
+        frac = math.max(0, math.min(1, frac))
+        if type(state.duration) == 'number' and state.duration > 0 then
+            mp.commandv('seek', string.format('%.3f', frac * state.duration), 'absolute+exact')
+        end
+        return
+    end
+    for _, box in pairs(state.hit) do
+        if box.cmd and inside(box, m) then mp.command(box.cmd); return end
+    end
+    if inside(state.hit.play, m) then mp.command('cycle pause') end
+end
+
+on_down = function()
+    local m = mp.get_property_native('mouse-pos')
+    state.pressed = m ~= nil
+end
+
+mp.set_key_bindings({{'mbtn_left', on_up, on_down}, {'mbtn_left_dbl', 'ignore'}},
+    'hikari_glass_bar_mouse', 'force')
+
 local function hide()
-    if not state.drawn then return end
-    overlay:remove()
-    state.drawn = nil
+    if state.drawn then overlay:remove(); state.drawn = false end
 end
 
 local function tick()
-    if not state.visible then hide(); return end
-    if not state.dirty then return end
-    state.drawn = true
-    render()
+    if not state.visible then hide(); mouse_section(false); return end
+    if state.dirty then render() end
+    local m = mp.get_property_native('mouse-pos')
+    local menu_open = mp.get_property_native('user-data/uosc/menu/type') ~= nil
+    mouse_section(not menu_open and inside(state.panel, m))
 end
 
 mp.register_event('file-loaded', function()
     read_palette()
     state.time = mp.get_property_number('time-pos') or 0
     state.duration = mp.get_property_number('duration') or 0
+    state.pause = mp.get_property_native('pause') == true
     state.dirty = true
+    -- Replace uosc's visible timeline/controls; its menus stay available.
+    mp.commandv('script-message-to', 'uosc', 'disable-elements', 'hikari_glass_bar', 'timeline,controls,volume,speed')
 end)
 
 mp.observe_property('osd-dimensions', 'native', function(_, v)
@@ -163,10 +263,15 @@ mp.observe_property('duration', 'number', function(_, v)
     state.dirty = true
 end)
 
+mp.observe_property('pause', 'bool', function(_, v)
+    state.pause = v == true
+    state.dirty = true
+end)
+
 mp.observe_property('mouse-pos', 'native', function(_, v)
     local visible = false
     if type(v) == 'table' and v.hover ~= false and state.h > 0 then
-        visible = tonumber(v.y) >= state.h - opts.hover_distance
+        visible = tonumber(v.y) >= state.h - opts.show_distance
     end
     if visible ~= state.visible then
         state.visible = visible
@@ -175,5 +280,6 @@ mp.observe_property('mouse-pos', 'native', function(_, v)
     end
 end)
 
+-- Hikari menu, reachable from the settings button with Alt+S etc. as before.
 mp.add_periodic_timer(0.1, tick)
 read_palette()

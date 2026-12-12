@@ -1,28 +1,25 @@
 # mpv — hikari mode
 
-Backup of `~/.config/mpv` with hikari 0.14.0 and the personal customisations
-merged back in: Espressuccin palette, compact 9 px timeline bar shown only on
-hover (no progress line), smaller controls (22) and top bar (30),
-menu_item_height=30, Noto Sans OSD font, volume settings, default directory
-`/mnt/media/Music-Video`, skip-button margin (55), and
-`extra_openings=opening%s+credits` for GoT's "Opening Credits" chapter.
+Backup of `~/.config/mpv` with hikari 0.14.0 and the personal customisations.
 
-Custom style (no blur): `scripts/hikari-glass-bar.lua` + `script-opts/
-hikari_glass_bar.conf` draw a translucent rounded panel and an Android-style
-wavy seek bar with knob over uosc's timeline. uosc keeps all input and menus;
-the overlay only draws while the pointer is near the bottom and updates at
-most 10 times/second.
+Custom snad-style bar (no blur): `scripts/hikari-glass-bar.lua` replaces uosc's
+visible timeline/controls with a translucent panel, an Android-style wavy seek
+bar with knob, a big play/pause circle and a row of clickable icons below the
+seek bar (prev, ±10 s, next, mute, settings, loop, playlist, fullscreen, time).
+uosc menus and all hikari scripts remain available (hikari keys Alt+S etc.).
+`script-opts/hikari_glass_bar.conf` holds opacity and hover distance.
 
-`hikari-resume.conf` uses `ask=no`: hikari seeks to its saved position on file
-load without showing a prompt (mpv's own save-position-on-quit only works on a
-clean quit, not a power-off).
+Other settings: Espressuccin palette, Noto Sans OSD font, default directory
+`/mnt/media/Music-Video`, volume settings, menu_item_height=30, font_scale=1.2,
+`extra_openings=opening%s+credits` for GoT's "Opening Credits", and
+`hikari-resume.conf ask=no` for automatic resume.
+`hikari-skip.conf margin_bottom=145` clears the custom bar.
 
-Local patch: `scripts/uosc/lib/cursor.lua` re-arms cursor autohide and clears
-uosc's held visibility shortly after each `file-loaded`, so the bar fades
-again after hikari's next-episode button. A hikari update will overwrite this
-patch — reapply from this backup.
+Local patch: `scripts/uosc/lib/cursor.lua` re-arms cursor autohide after each
+`file-loaded` so the bar fades again after hikari's next-episode button.
+A hikari update overwrites it — reapply from this backup.
 
-`input.conf` also has user bindings: Ctrl+RIGHT / Ctrl+LEFT seek 85 s.
+`input.conf` also has Ctrl+RIGHT / Ctrl+LEFT seek 85 s.
 
 ## Restore
 
