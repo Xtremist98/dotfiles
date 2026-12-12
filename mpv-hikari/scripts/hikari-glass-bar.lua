@@ -129,16 +129,17 @@ end
 local function read_file_info()
     state.title = mp.get_property('media-title') or mp.get_property('filename') or ''
     local info = {}
+    -- Requested order: video codec, resolution, fps, audio codec, channels.
+    local vc = short_codec(mp.get_property('video-codec'))
+    if vc ~= '' then info[#info + 1] = vc end
     local h = mp.get_property_number('video-params/h')
     if type(h) == 'number' and h > 0 then info[#info + 1] = math.floor(h + 0.5) .. 'p' end
     local fps = mp.get_property_number('container-fps') or mp.get_property_number('estimated-vf-fps')
     if type(fps) == 'number' and fps > 0 then info[#info + 1] = string.format('%.0f fps', fps) end
-    local vc = short_codec(mp.get_property('video-codec'))
-    if vc ~= '' then info[#info + 1] = vc end
-    local layout = audio_layout()
-    if layout then info[#info + 1] = 'Audio ' .. layout end
     local ac = short_codec(mp.get_property('audio-codec-name') or mp.get_property('audio-codec'))
     if ac ~= '' then info[#info + 1] = ac end
+    local layout = audio_layout()
+    if layout then info[#info + 1] = 'Audio ' .. layout end
     state.info = info
 end
 
@@ -175,9 +176,9 @@ local function render()
     local py1, py2 = h - 164, h - 8
     local content_top = h - 128
     state.panel = {x1 = px1, x2 = px2, y1 = py1, y2 = py2}
-    -- One blurred panel: the soft edge avoids a hard "cut" without bands.
-    lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\blur14\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
-        bgr(color.background), alpha(opts.panel_alpha * 0.85), rounded_rect(px1, py1, px2, py2, 12))
+    -- Uniform glassy panel from top to bottom, no blur and no bands.
+    lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
+        bgr(color.background), alpha(opts.panel_alpha), rounded_rect(px1, py1, px2, py2, 12))
 
     -- Small dark blurred pills on the right, above the seek bar.
     local pill_y, pill_h = content_top + 6, 19
@@ -357,6 +358,15 @@ mp.observe_property('duration', 'number', function(_, v)
     state.duration = v or 0
     state.dirty = true
 end)
+
+-- Tracks can be detected after file-loaded; refresh the info pills then.
+local function refresh_info(_, v)
+    if v == nil then return end
+    read_file_info()
+    state.dirty = true
+end
+mp.observe_property('audio-params', 'native', refresh_info)
+mp.observe_property('video-params', 'native', refresh_info)
 
 mp.observe_property('pause', 'bool', function(_, v)
     state.pause = v == true
