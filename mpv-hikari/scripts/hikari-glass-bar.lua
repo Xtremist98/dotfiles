@@ -121,18 +121,9 @@ local function render()
     lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
         bgr(color.background), alpha(opts.panel_alpha), rounded_rect(px1, py1, px2, py2, 14))
 
-    -- Seek bar and Android-style wave.
+    -- Clean seek bar: a thin line and a knob, no wave.
     local sx1, sx2 = px1 + 20, px2 - 20
     local sy = py1 + 30
-    local base = sy - 3
-    local palette = {color.foreground, color.match, color.heatmap}
-    local count = 9
-    for i = 0, count - 1 do
-        local cx = sx1 + (sx2 - sx1) * (i + 0.5) / count
-        lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
-            bgr(palette[(i % 3) + 1]), alpha(opts.wave_alpha),
-            hump(cx, (sx2 - sx1) / count * 1.25, 20 * (0.45 + (i % 3) * 0.2), base))
-    end
     lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H50&\\p1}m %d %d l %d %d l %d %d l %d %d{\\p0}',
         bgr(color.background_text), sx1, sy - 1, sx2, sy - 1, sx2, sy + 1, sx1, sy + 1)
     local dur = state.duration
@@ -171,7 +162,13 @@ local function render()
     local right = {
         {'settings', 'settings', 'script-binding uosc/menu'},
         {'loop', 'repeat', 'cycle loop-file'},
-        {'playlist', 'list_alt', 'script-binding uosc/playlist'},
+        {'playlist', 'list_alt', 'script-binding uosc/items'},
+        {'hikari_resume', 'history', 'script-binding hikari_resume/open-menu'},
+        {'hikari_skip', 'fast_forward', 'script-binding hikari_skip/open-menu'},
+        {'hikari_speed', 'speed', 'script-binding hikari_speed/open-menu'},
+        {'hikari_subs', 'text_fields', 'script-binding hikari_subs/open-menu'},
+        {'hikari_palettes', 'palette', 'script-binding hikari_palettes/open-menu'},
+        {'hikari_language', 'language', 'script-binding hikari_language/open-menu'},
         {'fullscreen', 'crop_free', 'cycle fullscreen'},
     }
     local rx = px2 - 20
