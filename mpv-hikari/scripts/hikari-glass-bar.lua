@@ -143,6 +143,13 @@ local function read_file_info()
     state.info = info
 end
 
+local function bar_scale(h)
+    if not h or h <= 0 then return 1 end
+    -- Gentle growth: fullscreen stays close to the tuned 720p size instead
+    -- of scaling linearly (which felt oversized on a 1080p screen).
+    return math.max(0.75, math.min(2.0, (h / 720) ^ 0.3))
+end
+
 local ui_scale = 1
 
 local function txt(x, y, size, text, hex, align, bold)
@@ -177,7 +184,7 @@ local function render()
 
     -- Scale the whole bar with the window so fullscreen keeps the same
     -- proportions as the 720p layout.
-    local S = math.max(0.75, math.min(2.5, h / 720))
+    local S = bar_scale(h)
     ui_scale = S
 
     local px1, px2 = n(20 * S), n(w - 20 * S)
@@ -342,7 +349,7 @@ local function tick()
     -- Recompute visibility here as well: mouse-pos observers only fire on
     -- movement, so a pointer already resting at the bottom would be missed.
     local m = mp.get_property_native('mouse-pos')
-    local scale = state.h > 0 and math.max(0.75, math.min(2.5, state.h / 720)) or 1
+    local scale = bar_scale(state.h)
     local visible = state.forced or state.pause or mp.get_time() < state.show_until
         or (type(m) == 'table' and m.hover ~= false and state.h > 0
         and tonumber(m.y) >= state.h - opts.show_distance * scale)
@@ -401,7 +408,7 @@ end)
 mp.observe_property('mouse-pos', 'native', function(_, v)
     local visible = false
     if type(v) == 'table' and v.hover ~= false and state.h > 0 then
-        local scale = math.max(0.75, math.min(2.5, state.h / 720))
+        local scale = bar_scale(state.h)
         visible = tonumber(v.y) >= state.h - opts.show_distance * scale
     end
     if visible ~= state.visible then
