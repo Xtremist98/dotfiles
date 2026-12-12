@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Ladybird (H.264 / YouTube)
+GenericName=Web Browser
+Comment=Ladybird routed through the local AVC-only YouTube proxy
+Exec=/home/linuxer/.local/bin/ladybird-h264 %U
+Icon=org.ladybird.Ladybird
+DBusActivatable=false
+Type=Application
+Categories=Network;WebBrowser;
+StartupNotify=false
+MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;

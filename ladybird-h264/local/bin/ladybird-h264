@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Launch Ladybird with a local mitmproxy that forces YouTube to serve AVC/H.264.
+set -euo pipefail
+
+DIR="$HOME/.local/share/ladybird-h264"
+PORT="${LADYBIRD_H264_PORT:-8080}"
+CONFDIR="$DIR/mitmproxy"
+LOG="$DIR/mitmdump.log"
+PROXY="http://127.0.0.1:$PORT"
+
+if ! pgrep -f "mitmdump --set confdir=$CONFDIR --listen-port $PORT" >/dev/null 2>&1; then
+    : >"$LOG"
+    env -u http_proxy -u https_proxy -u all_proxy \
+        -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY \
+        nohup mitmdump --set confdir="$CONFDIR" --listen-port "$PORT" \
+        -s "$DIR/yt-h264.py" >>"$LOG" 2>&1 &
+    for _ in $(seq 1 40); do
+        grep -Eq "Proxy server listening|HTTP\(S\) proxy listening" "$LOG" 2>/dev/null && break
+        sleep 0.25
+    done
+fi
+
+exec env \
+    http_proxy="$PROXY" https_proxy="$PROXY" all_proxy="$PROXY" \
+    HTTP_PROXY="$PROXY" HTTPS_PROXY="$PROXY" ALL_PROXY="$PROXY" \
+    no_proxy="localhost,127.0.0.1" NO_PROXY="localhost,127.0.0.1" \
+    SSL_CERT_FILE="$DIR/ca-bundle.crt" CURL_CA_BUNDLE="$DIR/ca-bundle.crt" \
+    /usr/bin/ladybird "$@"

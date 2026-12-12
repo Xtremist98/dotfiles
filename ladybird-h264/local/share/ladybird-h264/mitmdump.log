@@ -1,0 +1,102 @@
+[17:22:55.857] Loading script /home/linuxer/.local/share/ladybird-h264/yt-h264.py
+[17:22:55.859] HTTP(S) proxy listening at *:8080.
+[17:23:04.080][127.0.0.1:45666] client connect
+[17:23:04.322][127.0.0.1:45666] server connect www.youtube.com:443 (142.251.151.4:443)
+[yt-h264] HTML: removed 3 non-AVC formats, injected patch
+127.0.0.1:45666: GET https://www.youtube.com/watch?v=jNQXAC9IVRw HTTP/2.0
+     << HTTP/2.0 200 OK 1.4m
+[17:23:06.349][127.0.0.1:45666] client disconnect
+[17:23:06.351][127.0.0.1:45666] server disconnect www.youtube.com:443 (142.251.151.4:443)
+[17:23:16.777][127.0.0.1:38896] client connect
+[17:23:16.918][127.0.0.1:38896] server connect www.youtube.com:443 (142.251.151.4:443)
+[yt-h264] HTML: removed 3 non-AVC formats, injected patch
+127.0.0.1:38896: GET https://www.youtube.com/watch?v=jNQXAC9IVRw HTTP/2.0
+     << HTTP/2.0 200 OK 234k
+[17:23:18.887][127.0.0.1:38896] client disconnect
+[17:23:18.889][127.0.0.1:38896] server disconnect www.youtube.com:443 (142.251.151.4:443)
+[17:23:18.909][127.0.0.1:38912] client connect
+[17:23:18.909][127.0.0.1:38928] client connect
+[17:23:18.940][127.0.0.1:38944] client connect
+[17:23:19.059][127.0.0.1:38912] server connect i.ytimg.com:443 (142.251.147.6:443)
+[17:23:19.060][127.0.0.1:38960] client connect
+[17:23:19.063][127.0.0.1:38974] client connect
+[17:23:19.102][127.0.0.1:38944] server connect i.ytimg.com:443 (142.251.147.6:443)
+[17:23:19.152][127.0.0.1:38960] server connect rr6---sn-hvcpapo3-pncl.googlevideo.com:443 (119.160.114.241:443)
+[17:23:19.154][127.0.0.1:38928] server connect fonts.gstatic.com:443 (192.178.177.94:443)
+[17:23:19.287][127.0.0.1:38974] server connect rr2---sn-4wg7lne6.c.youtube.com:443 (74.125.167.103:443)
+[17:23:19.288][127.0.0.1:38912] client disconnect
+[17:23:19.291][127.0.0.1:38912] server disconnect i.ytimg.com:443 (142.251.147.6:443)
+127.0.0.1:38960: GET https://rr6---sn-hvcpapo3-pncl.googlevideo.com/generate…
+              << 204 No Content 0b
+[17:23:19.401][127.0.0.1:38928] client disconnect
+[17:23:19.402][127.0.0.1:38928] server disconnect fonts.gstatic.com:443 (192.178.177.94:443)
+127.0.0.1:38944: GET https://i.ytimg.com/generate_204 HTTP/2.0
+     << HTTP/2.0 204 No Content 0b
+[17:23:19.489][127.0.0.1:38988] client connect
+[17:23:19.490][127.0.0.1:38994] client connect
+[17:23:19.542][127.0.0.1:38988] server connect rr6---sn-hvcpapo3-pncl.googlevideo.com:443 (119.160.114.241:443)
+127.0.0.1:38960: GET https://rr6---sn-hvcpapo3-pncl.googlevideo.com/generate…
+              << 204 No Content 0b
+[17:23:19.620][127.0.0.1:38988] client disconnect
+[17:23:19.622][127.0.0.1:38988] server disconnect rr6---sn-hvcpapo3-pncl.googlevideo.com:443 (119.160.114.241:443)
+[17:23:19.682][127.0.0.1:38994] server connect rr2---sn-4wg7lne6.c.youtube.com:443 (74.125.167.103:443)
+127.0.0.1:38974: GET https://rr2---sn-4wg7lne6.c.youtube.com/generate_204
+              << 204 No Content 0b
+[17:23:19.921][127.0.0.1:38994] client disconnect
+[17:23:19.922][127.0.0.1:38994] server disconnect rr2---sn-4wg7lne6.c.youtube.com:443 (74.125.167.103:443)
+127.0.0.1:38974: GET https://rr2---sn-4wg7lne6.c.youtube.com/generate_204
+              << 204 No Content 0b
+127.0.0.1:38944: GET https://i.ytimg.com/vi/Q_Z7T1jWwPk/hqdefault.jpg?sqp=-o… HTTP/2.0
+     << HTTP/2.0 200 OK 20.1k
+[17:23:25.976][127.0.0.1:53828] client connect
+[17:23:26.135][127.0.0.1:53828] server connect www.youtube.com:443 (142.251.151.4:443)
+127.0.0.1:53828: GET https://www.youtube.com/s/search/audio/no_input.mp3 HTTP/2.0
+     << HTTP/2.0 304 Not Modified 0b
+127.0.0.1:53828: GET https://www.youtube.com/s/search/audio/success.mp3 HTTP/2.0
+     << HTTP/2.0 304 Not Modified 0b
+127.0.0.1:53828: GET https://www.youtube.com/s/search/audio/failure.mp3 HTTP/2.0
+     << HTTP/2.0 304 Not Modified 0b
+127.0.0.1:53828: GET https://www.youtube.com/s/search/audio/open.mp3 HTTP/2.0
+     << HTTP/2.0 304 Not Modified 0b
+127.0.0.1:38960: POST https://rr6---sn-hvcpapo3-pncl.googlevideo.com/videopla…
+              << 200 OK (content missing)
+ << Client disconnected.
+[17:23:27.251][127.0.0.1:38960] server disconnect rr6---sn-hvcpapo3-pncl.googlevideo.com:443 (119.160.114.241:443)
+[17:23:27.251][127.0.0.1:38960] client disconnect
+[17:23:27.252][127.0.0.1:53834] client connect
+127.0.0.1:53828: POST https://www.youtube.com/youtubei/v1/log_event?alt=json HTTP/2.0
+     << HTTP/2.0 200 OK 31b
+[17:23:27.519][127.0.0.1:53834] server connect rr5---sn-ajhju5-59.googlevideo.com:443 (74.125.167.229:443)
+127.0.0.1:53828: POST https://www.youtube.com/youtubei/v1/att/log?prettyPrint… HTTP/2.0
+     << HTTP/2.0 200 OK 459b
+[17:23:27.929][127.0.0.1:53836] client connect
+[17:23:28.219][127.0.0.1:53836] server connect accounts.youtube.com:443 (142.250.29.101:443)
+[17:23:28.343][127.0.0.1:53846] client connect
+127.0.0.1:53828: POST https://www.youtube.com/youtubei/v1/log_event?alt=json HTTP/2.0
+     << HTTP/2.0 200 OK 31b
+[17:23:28.564][127.0.0.1:53846] server connect fonts.gstatic.com:443 (192.178.177.94:443)
+127.0.0.1:53828: POST https://www.youtube.com/youtubei/v1/log_event?alt=json HTTP/2.0
+     << HTTP/2.0 200 OK 31b
+127.0.0.1:53828: POST https://www.youtube.com/youtubei/v1/notification/get_un… HTTP/2.0
+     << HTTP/2.0 200 OK 441b
+[yt-h264] HTML: removed 0 non-AVC formats, injected patch
+127.0.0.1:53836: GET https://accounts.youtube.com/RotateCookiesPage?origin=h… HTTP/2.0
+     << HTTP/2.0 200 OK 938b
+[17:23:29.019][127.0.0.1:53836] client disconnect
+[17:23:29.020][127.0.0.1:53836] server disconnect accounts.youtube.com:443 (142.250.29.101:443)
+[17:23:29.040][127.0.0.1:53862] client connect
+127.0.0.1:53846: GET https://fonts.gstatic.com/s/i/youtube_outline_experimen… HTTP/2.0
+     << HTTP/2.0 200 OK 271b
+[17:23:29.253][127.0.0.1:53862] server connect accounts.youtube.com:443 (142.250.29.101:443)
+[17:23:29.535][127.0.0.1:38944] client disconnect
+[17:23:29.538][127.0.0.1:38944] server disconnect i.ytimg.com:443 (142.251.147.6:443)
+[17:23:29.543][127.0.0.1:38974] client disconnect
+[17:23:29.544][127.0.0.1:53828] client disconnect
+[17:23:29.544][127.0.0.1:53846] client disconnect
+[17:23:29.547][127.0.0.1:38974] server disconnect rr2---sn-4wg7lne6.c.youtube.com:443 (74.125.167.103:443)
+[17:23:29.549][127.0.0.1:53828] server disconnect www.youtube.com:443 (142.251.151.4:443)
+[17:23:29.551][127.0.0.1:53846] server disconnect fonts.gstatic.com:443 (192.178.177.94:443)
+[17:23:29.564][127.0.0.1:53862] Client TLS handshake failed. The client disconnected during the handshake. If this happens consistently for accounts.youtube.com, this may indicate that the client does not trust the proxy's certificate.
+127.0.0.1:53834: POST https://rr5---sn-ajhju5-59.googlevideo.com/videoplaybac…
+              << 200 OK (content missing)
+ << Client disconnected.
