@@ -116,14 +116,14 @@ local function render()
     state.hit = hit
 
     local px1, px2 = 20, w - 20
-    local py1, py2 = h - 136, h - 5
+    local py1, py2 = h - 96, h - 8
     state.panel = {x1 = px1, x2 = px2, y1 = py1, y2 = py2}
     lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
-        bgr(color.background), alpha(opts.panel_alpha), rounded_rect(px1, py1, px2, py2, 14))
+        bgr(color.background), alpha(opts.panel_alpha), rounded_rect(px1, py1, px2, py2, 10))
 
     -- Clean seek bar: a thin line and a knob, no wave.
     local sx1, sx2 = px1 + 20, px2 - 20
-    local sy = py1 + 30
+    local sy = py1 + 22
     lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H50&\\p1}m %d %d l %d %d l %d %d l %d %d{\\p0}',
         bgr(color.background_text), sx1, sy - 1, sx2, sy - 1, sx2, sy + 1, sx1, sy + 1)
     local dur = state.duration
@@ -135,13 +135,13 @@ local function render()
     hit.seek = {x1 = sx1, x2 = sx2, y1 = sy - 16, y2 = sy + 16}
 
     -- Big play/pause circle on the left.
-    local cy = py2 - 33
+    local cy = py2 - 30
     local play_x = px1 + 64
-    lines[#lines + 1] = circle(play_x, cy, 24, state.pause and color.foreground or color.background_text, 1)
-    lines[#lines + 1] = icon(play_x, cy, 26,
+    lines[#lines + 1] = circle(play_x, cy, 20, state.pause and color.foreground or color.background_text, 1)
+    lines[#lines + 1] = icon(play_x, cy, 22,
         state.pause and 'play_arrow' or 'pause',
         state.pause and color.foreground_text or color.background, 5)
-    hit.play = {x1 = play_x - 26, x2 = play_x + 26, y1 = cy - 26, y2 = cy + 26}
+    hit.play = {x1 = play_x - 22, x2 = play_x + 22, y1 = cy - 22, y2 = cy + 22}
 
     -- Left controls.
     local left = {
