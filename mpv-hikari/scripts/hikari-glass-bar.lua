@@ -173,7 +173,7 @@ local function render()
 
     local px1, px2 = 20, w - 20
     -- Panel grows upward; the content row stays at its original height.
-    local py1, py2 = h - 164, h - 8
+    local py1, py2 = h - 192, h - 8
     local content_top = h - 128
     state.panel = {x1 = px1, x2 = px2, y1 = py1, y2 = py2}
     -- Uniform glassy panel from top to bottom, no blur and no bands.
@@ -193,13 +193,15 @@ local function render()
         right = right - pw - 8
     end
 
-    -- File name on the left, truncated so it never runs under the pills.
+    -- File name on the left, starting where the play button starts.
     if state.title ~= '' then
-        local title_x = px1 + 64 -- aligned with the play button
-        local max_chars = math.max(8, math.floor((right - title_x - 18) / 16))
+        local play_left = px1 + 45 -- play_x (px1+64) - circle radius (19)
+        local max_chars = math.max(8, math.floor((right - play_left - 18) / 16))
         local title = state.title
         if #title > max_chars then title = title:sub(1, max_chars - 1) .. '…' end
-        lines[#lines + 1] = txt(title_x, py1 + 16, 32, title, color.background_text, 4)
+        local sy_title = content_top + 36 -- seek-bar line
+        local mid_y = (py1 + sy_title) / 2 -- middle of the empty space above the seek bar
+        lines[#lines + 1] = txt(play_left, mid_y, 32, title, color.background_text, 4)
     end
 
     -- Clean seek bar: a thin line and a knob, no wave.
