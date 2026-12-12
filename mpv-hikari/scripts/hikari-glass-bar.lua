@@ -104,6 +104,27 @@ end
 
 local CH_LABEL = {[1] = '1.0', [2] = '2.0', [3] = '3.0', [4] = '4.0',
                   [6] = '5.1', [7] = '6.1', [8] = '7.1'}
+local LAYOUT_LABEL = {mono = '1.0', stereo = '2.0', ['2.0'] = '2.0', ['3.0'] = '3.0',
+                      quad = '4.0', ['4.0'] = '4.0', ['5.0'] = '5.0', ['5.1'] = '5.1',
+                      ['6.1'] = '6.1', ['7.1'] = '7.1'}
+
+local function audio_layout()
+    local params = mp.get_property_native('audio-params')
+    local layout = type(params) == 'table' and tostring(params.channels or ''):lower() or ''
+    if LAYOUT_LABEL[layout] then return LAYOUT_LABEL[layout] end
+    local n = type(params) == 'table' and tonumber(params['channel-count']) or nil
+    if type(n) == 'number' and n > 0 then
+        local k = math.floor(n + 0.5)
+        return CH_LABEL[k] or (k .. '.0')
+    end
+    local codec = tostring(mp.get_property('audio-codec') or ''):lower()
+    for _, v in ipairs({'7.1', '6.1', '5.1', '5.0', '4.0', '3.0', '2.0', '1.0'}) do
+        if codec:find(v, 1, true) then return v end
+    end
+    if codec:find('stereo', 1, true) then return '2.0' end
+    if codec:find('mono', 1, true) then return '1.0' end
+    return nil
+end
 
 local function read_file_info()
     state.title = mp.get_property('media-title') or mp.get_property('filename') or ''
@@ -114,10 +135,8 @@ local function read_file_info()
     if type(fps) == 'number' and fps > 0 then info[#info + 1] = string.format('%.0f fps', fps) end
     local vc = short_codec(mp.get_property('video-codec'))
     if vc ~= '' then info[#info + 1] = vc end
-    local ch = mp.get_property_number('audio-params/channel-count')
-    if type(ch) == 'number' and ch > 0 then
-        info[#info + 1] = 'Audio ' .. (CH_LABEL[math.floor(ch + 0.5)] or (math.floor(ch + 0.5) .. '.0'))
-    end
+    local layout = audio_layout()
+    if layout then info[#info + 1] = 'Audio ' .. layout end
     local ac = short_codec(mp.get_property('audio-codec-name') or mp.get_property('audio-codec'))
     if ac ~= '' then info[#info + 1] = ac end
     state.info = info
@@ -156,16 +175,9 @@ local function render()
     local py1, py2 = h - 164, h - 8
     local content_top = h - 128
     state.panel = {x1 = px1, x2 = px2, y1 = py1, y2 = py2}
-    lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
-        bgr(color.background), alpha(opts.panel_alpha * 0.8), rounded_rect(px1, py1, px2, py2, 12))
-    -- Soft fade on the upper empty part so the top edge isn't a hard cut.
-    for i = 0, 5 do
-        local y1 = py1 + i * (content_top - py1) / 6
-        local y2 = py1 + (i + 1) * (content_top - py1) / 6
-        lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}m %d %d l %d %d l %d %d l %d %d{\\p0}',
-            bgr(color.background), alpha(opts.panel_alpha * 0.8 * (i + 1) / 6),
-            px1 + 12, n(y1), px2 - 12, n(y1), px2 - 12, n(y2) + 1, px1 + 12, n(y2) + 1)
-    end
+    -- One blurred panel: the soft edge avoids a hard "cut" without bands.
+    lines[#lines + 1] = string.format('{\\rDefault\\an7\\pos(0,0)\\blur14\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}',
+        bgr(color.background), alpha(opts.panel_alpha * 0.85), rounded_rect(px1, py1, px2, py2, 12))
 
     -- Small dark blurred pills on the right, above the seek bar.
     local pill_y, pill_h = content_top + 6, 19
@@ -182,10 +194,10 @@ local function render()
 
     -- File name on the left, truncated so it never runs under the pills.
     if state.title ~= '' then
-        local max_chars = math.max(8, math.floor((right - (px1 + 20) - 18) / 11))
+        local max_chars = math.max(8, math.floor((right - (px1 + 20) - 18) / 14))
         local title = state.title
         if #title > max_chars then title = title:sub(1, max_chars - 1) .. '…' end
-        lines[#lines + 1] = txt(px1 + 20, content_top + 4, 22, title, color.background_text, 7)
+        lines[#lines + 1] = txt(px1 + 20, content_top + 2, 28, title, color.background_text, 7)
     end
 
     -- Clean seek bar: a thin line and a knob, no wave.
