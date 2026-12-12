@@ -16,11 +16,12 @@ local opts = {
 options.read_options(opts, 'hikari_glass_bar')
 
 local overlay = mp.create_osd_overlay('ass-events')
-overlay.z = -5
+-- Keep it at the normal OSD level: negative z can be drawn behind the video.
+overlay.z = 0
 
 local state = {
     w = 0, h = 0, time = 0, duration = 0, pause = false,
-    visible = false, drawn = false, dirty = true, pressed = false,
+    visible = false, drawn = false, dirty = true, pressed = false, forced = false, show_until = 0,
     hit = {},
 }
 
@@ -183,6 +184,7 @@ local function render()
     lines[#lines + 1] = txt(rx - 16, cy, 17,
         string.format('%s / %s', clock(state.time), clock(state.duration)), color.background_text, 6)
 
+    overlay.res_x, overlay.res_y = w, h
     overlay.data = table.concat(lines, '\n')
     overlay:update()
     state.drawn, state.dirty = true, false
@@ -231,9 +233,19 @@ local function hide()
 end
 
 local function tick()
-    if not state.visible then hide(); mouse_section(false); return end
-    if state.dirty then render() end
+    -- Recompute visibility here as well: mouse-pos observers only fire on
+    -- movement, so a pointer already resting at the bottom would be missed.
     local m = mp.get_property_native('mouse-pos')
+    local visible = state.forced or state.pause or mp.get_time() < state.show_until
+        or (type(m) == 'table' and m.hover ~= false and state.h > 0
+        and tonumber(m.y) >= state.h - opts.show_distance)
+    if visible ~= state.visible then
+        state.visible = visible
+        state.dirty = true
+        if not visible then hide() end
+    end
+    if not state.visible then mouse_section(false); return end
+    if state.dirty then render() end
     local menu_open = mp.get_property_native('user-data/uosc/menu/type') ~= nil
     mouse_section(not menu_open and inside(state.panel, m))
 end
@@ -243,6 +255,7 @@ mp.register_event('file-loaded', function()
     state.time = mp.get_property_number('time-pos') or 0
     state.duration = mp.get_property_number('duration') or 0
     state.pause = mp.get_property_native('pause') == true
+    state.show_until = mp.get_time() + 2 -- show briefly so the bar is discoverable
     state.dirty = true
     -- Replace uosc's visible timeline/controls; its menus stay available.
     mp.commandv('script-message-to', 'uosc', 'disable-elements', 'hikari_glass_bar', 'timeline,controls,volume,speed')
@@ -281,5 +294,13 @@ mp.observe_property('mouse-pos', 'native', function(_, v)
 end)
 
 -- Hikari menu, reachable from the settings button with Alt+S etc. as before.
+-- Useful for testing: `script-message hikari_glass_bar/show` forces the bar up.
+mp.register_script_message('show', function()
+    local d = mp.get_property_native('osd-dimensions')
+    if type(d) == 'table' then state.w, state.h = tonumber(d.w) or 0, tonumber(d.h) or 0 end
+    state.forced, state.visible, state.dirty = true, true, true
+    tick()
+end)
+
 mp.add_periodic_timer(0.1, tick)
 read_palette()
