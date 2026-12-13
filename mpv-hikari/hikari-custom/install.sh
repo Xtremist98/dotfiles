@@ -15,3 +15,5 @@ systemctl --user enable --now hikari-custom-patches.service
 systemctl --user enable --now hikari-custom-patches.path
 
 "$here/apply.sh"
+
+echo "hikari-custom: patches applied; update watcher enabled."
