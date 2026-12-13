@@ -282,6 +282,8 @@ local function render()
         {'hikari_skip', 'fast_forward', 'script-binding hikari_skip/open-menu'},
         {'hikari_speed', 'speed', 'script-binding hikari_speed/open-menu'},
         {'hikari_subs', 'text_fields', 'script-binding hikari_subs/open-menu'},
+        {'subtitles', 'subtitles', 'script-binding uosc/subtitles'},
+        {'audio', 'audiotrack', 'script-binding uosc/audio'},
         {'hikari_palettes', 'palette', 'script-binding hikari_palettes/open-menu'},
         {'hikari_language', 'language', 'script-binding hikari_language/open-menu'},
         {'fullscreen', 'crop_free', 'cycle fullscreen'},
