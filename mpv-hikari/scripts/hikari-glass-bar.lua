@@ -20,7 +20,7 @@ local overlay = mp.create_osd_overlay('ass-events')
 overlay.z = 0
 
 local state = {
-    w = 0, h = 0, time = 0, duration = 0, pause = false,
+    w = 0, h = 0, time = 0, duration = 0, pause = false, idle = true,
     visible = false, drawn = false, dirty = true, pressed = false, forced = false, show_until = 0,
     title = '', info = {},
     hit = {},
@@ -255,7 +255,7 @@ local function render()
     local play_x = px1 + 64 * S
     lines[#lines + 1] = circle(play_x, cy, 23 * S, color.foreground, 1)
     lines[#lines + 1] = icon(play_x, cy, 24 * S,
-        state.pause and 'play_arrow' or 'pause', color.background, 5)
+        (state.pause or state.idle) and 'play_arrow' or 'pause', color.background, 5)
     hit.play = {x1 = play_x - 25 * S, x2 = play_x + 25 * S, y1 = cy - 25 * S, y2 = cy + 25 * S}
 
     -- Left controls.
@@ -368,16 +368,28 @@ local function tick()
     mouse_section(not menu_open and inside(state.panel, m))
 end
 
+local function disable_uosc_elements()
+    -- Replace uosc's visible timeline/controls; its menus stay available.
+    mp.commandv('script-message-to', 'uosc', 'disable-elements', 'hikari_glass_bar',
+        'timeline,controls,volume,speed')
+end
+
+-- uosc may still be loading when this script starts, and the idle screen never
+-- fires `file-loaded`: wait until every script is loaded, then disable its bar
+-- again. uosc-user.conf does the same from uosc's own startup options.
+mp.add_timeout(0.1, disable_uosc_elements)
+mp.add_timeout(0.6, disable_uosc_elements)
+
 mp.register_event('file-loaded', function()
     read_palette()
     read_file_info()
     state.time = mp.get_property_number('time-pos') or 0
     state.duration = mp.get_property_number('duration') or 0
     state.pause = mp.get_property_native('pause') == true
+    state.idle = false
     state.show_until = mp.get_time() + 2 -- show briefly so the bar is discoverable
     state.dirty = true
-    -- Replace uosc's visible timeline/controls; its menus stay available.
-    mp.commandv('script-message-to', 'uosc', 'disable-elements', 'hikari_glass_bar', 'timeline,controls,volume,speed')
+    disable_uosc_elements()
 end)
 
 mp.observe_property('osd-dimensions', 'native', function(_, v)
@@ -406,6 +418,11 @@ mp.observe_property('video-params', 'native', refresh_info)
 
 mp.observe_property('pause', 'bool', function(_, v)
     state.pause = v == true
+    state.dirty = true
+end)
+
+mp.observe_property('idle-active', 'bool', function(_, v)
+    state.idle = v == true
     state.dirty = true
 end)
 
