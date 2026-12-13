@@ -349,10 +349,11 @@ local function hide()
     if state.drawn then overlay:remove(); state.drawn = false; state.last_data = nil end
 end
 
-local function tick()
-    -- Recompute visibility here as well: mouse-pos observers only fire on
-    -- movement, so a pointer already resting at the bottom would be missed.
-    local m = mp.get_property_native('mouse-pos')
+-- One visibility rule for both the timer and mouse-pos observer. Having the
+-- observer decide on cursor position alone made the bar hide on every mouse
+-- move during the post-load show window (and while paused), while tick() put
+-- it straight back: the bar blinked on the first hovers after every new file.
+local function update_visibility(m)
     local scale = bar_scale(state.h, state.w)
     local visible = state.forced or state.pause or mp.get_time() < state.show_until
         or (type(m) == 'table' and m.hover ~= false and state.h > 0
@@ -362,6 +363,13 @@ local function tick()
         state.dirty = true
         if not visible then hide() end
     end
+end
+
+local function tick()
+    -- Recompute visibility here as well: mouse-pos observers only fire on
+    -- movement, so a pointer already resting at the bottom would be missed.
+    local m = mp.get_property_native('mouse-pos')
+    update_visibility(m)
     if not state.visible then mouse_section(false); return end
     if state.dirty then render() end
     local menu_open = mp.get_property_native('user-data/uosc/menu/type') ~= nil
@@ -427,16 +435,7 @@ mp.observe_property('idle-active', 'bool', function(_, v)
 end)
 
 mp.observe_property('mouse-pos', 'native', function(_, v)
-    local visible = false
-    if type(v) == 'table' and v.hover ~= false and state.h > 0 then
-        local scale = bar_scale(state.h, state.w)
-        visible = tonumber(v.y) >= state.h - opts.show_distance * scale
-    end
-    if visible ~= state.visible then
-        state.visible = visible
-        state.dirty = true
-        if not visible then hide() end
-    end
+    update_visibility(v)
 end)
 
 -- Hikari menu, reachable from the settings button with Alt+S etc. as before.
