@@ -337,7 +337,11 @@ function Menu:update_dimensions()
 	-- and dumb titles with no search inputs. It could use a refactor.
 	local margin = round(self.item_height / 2)
 	local external_buttons_reserve = display.width / self.item_height > 14 and self.scroll_step * 6 - margin * 2 or 0
-	local width_available = display.width - margin * 2 - self.padding * 2 - external_buttons_reserve
+	-- hikari patch: cap the panel itself, not only its rows/text.
+	local width_available = math.min(
+		round(display.width * options.menu_max_width),
+		display.width - margin * 2 - self.padding * 2 - external_buttons_reserve
+	)
 	local height_available = display.height - margin * 2 - self.padding * 2
 	local min_width = math.min(self.min_width, width_available)
 
@@ -347,7 +351,9 @@ function Menu:update_dimensions()
 		local title_height = (menu.is_root and menu.title or menu.search) and
 			self.scroll_step + self.separator_size + 1 or 0
 		local footnote_height = self.font_size * 1.5
-		local max_height = height_available - title_height - footnote_height
+		-- hikari patch: keep the whole panel within menu_max_height of the window.
+		local max_height = math.min(height_available, round(display.height * options.menu_max_height))
+			- title_height - footnote_height
 		local content_height = self.scroll_step * #menu.items
 		menu.height = math.min(content_height - self.item_spacing, max_height)
 		menu.top = clamp(
