@@ -367,11 +367,140 @@ local function update_visibility(m)
     end
 end
 
+-- Keep subtitles clear of the panel while it is visible. Text subtitles use
+-- sub-margin-y-offset; ASS and bitmap subtitles ignore that option, so they
+-- are moved with sub-pos instead. sub-margin-y itself is never changed.
+local sub_offset = 0
+local sub_pos_set = nil
+local base_sub_pos = mp.get_property_number('sub-pos') or 100
+local has_sub_offset = mp.get_property_native('sub-margin-y-offset') ~= nil
+
+local function set_sub_pos(value)
+    value = math.max(0, math.min(100, value))
+    -- Always compare against the real property, not just the last value we
+    -- wrote: hikari-subs may re-apply the user's height after we lift.
+    local current = mp.get_property_number('sub-pos') or 100
+    if math.abs(current - value) < 0.01 then sub_pos_set = value; return end
+    sub_pos_set = value
+    mp.set_property_number('sub-pos', value)
+end
+
+-- hikari-subs' height menu writes sub-pos; remember that as the user's base so
+-- the panel can restore it instead of forcing 100 when it hides.
+mp.observe_property('sub-pos', 'number', function(_, v)
+    if type(v) ~= 'number' then return end
+    if sub_pos_set and math.abs(v - sub_pos_set) < 0.01 then return end
+    base_sub_pos = v
+end)
+
+local function current_sub_codec()
+    return tostring(mp.get_property('current-tracks/sub/codec') or ''):lower()
+end
+
+-- Displayed video height in window pixels (black bars excluded).
+local function video_display_height()
+    local vp = mp.get_property_native('video-params')
+    if type(vp) ~= 'table' then return nil end
+    local aspect = tonumber(vp.aspect) or tonumber(vp.dar)
+    if not aspect or aspect <= 0 then
+        local dw, dh = tonumber(vp.dw), tonumber(vp.dh)
+        if dw and dh and dh > 0 then aspect = dw / dh end
+    end
+    if not aspect or aspect <= 0 then
+        local vw, vh = tonumber(vp.w), tonumber(vp.h)
+        if vw and vh and vh > 0 then aspect = vw / vh end
+    end
+    if not aspect or aspect <= 0 or state.w <= 0 or state.h <= 0 then return nil end
+    if state.w / state.h > aspect then return state.h end
+    return state.w / aspect
+end
+
+local function update_subtitle_position()
+    local codec = current_sub_codec()
+    local ass = codec == 'ass' or codec == 'ssa'
+    local bitmap = codec:find('pgs', 1, true) or codec:find('dvd', 1, true)
+        or codec:find('dvb', 1, true) or codec:find('xsub', 1, true)
+    local offset_want = 0
+    local pos_want = base_sub_pos
+
+    if state.visible and state.h > 0 then
+        local S = bar_scale(state.h, state.w)
+        local gap = math.max(10, 18 * S)
+        -- ASS/bitmap margins are estimates, so leave them a little more room
+        -- than plain text (whose offset is exact).
+        local styled_gap = math.max(14, 24 * S)
+
+        if ass then
+            -- ASS dialogue is laid out against the window bottom, but its
+            -- margin uses the video height (sub-ass-force-margins + sub-scale).
+            -- sub-margin-y-offset does nothing here; only sub-pos moves it.
+            local vh = video_display_height() or state.h
+            local scale = mp.get_property_number('sub-scale') or 1
+            if mp.get_property_native('sub-scale-by-window') ~= false then
+                scale = scale * (vh / 720)
+            end
+            local margin = (mp.get_property_number('sub-margin-y') or 0) * scale
+            -- Glyph boxes sit a couple of pixels above the margin line.
+            margin = margin + 2
+            local base_bottom = state.h - margin - (100 - base_sub_pos) * 0.01 * state.h
+            local target = state.h - 192 * S - styled_gap
+            if base_bottom > target then
+                -- sub-pos moves ASS by about 0.98% of the window height per unit.
+                pos_want = base_sub_pos - (base_bottom - target) / (0.0098 * state.h)
+                pos_want = math.max(0, math.min(base_sub_pos, pos_want))
+            end
+        elseif bitmap then
+            -- Bitmap subtitles live inside the video frame and keep the disc's
+            -- bottom margin (roughly 12% of the frame). sub-pos moves them by
+            -- about 1% of the video height per unit. Signs share the shift, but
+            -- this only engages when the frame bottom is behind the panel.
+            local vh = video_display_height()
+            if vh and vh > 0 then
+                local video_bottom = (state.h + vh) / 2
+                -- DVDs keep their own margin; PGS usually hugs the bottom of
+                -- the visible image, which sits higher in letterboxed films.
+                local base_margin = (codec:find('dvd', 1, true) and 0.115 or 0.13) * vh
+                local base_bottom = video_bottom - base_margin
+                    - (100 - base_sub_pos) * 0.01 * vh
+                local target = state.h - 192 * S - styled_gap
+                if base_bottom > target then
+                    pos_want = base_sub_pos - (base_bottom - target) / (0.01 * vh)
+                    pos_want = math.max(0, math.min(base_sub_pos, pos_want))
+                end
+            end
+        elseif has_sub_offset then
+            -- Plain text: sub-pos already raises it when the height menu is not
+            -- "normal", so account for that before adding the offset.
+            local scale = mp.get_property_number('sub-scale') or 1
+            if mp.get_property_native('sub-scale-by-window') ~= false then
+                scale = scale * (state.h / 720)
+            end
+            if scale > 0 then
+                local base = mp.get_property_number('sub-margin-y') or 0
+                local raised = (100 - base_sub_pos) * 0.01 * state.h
+                offset_want = math.max(0,
+                    math.ceil((192 * S + gap - raised) / scale - base))
+            end
+        end
+    end
+
+    if offset_want ~= sub_offset then
+        mp.set_property_number('sub-margin-y-offset', offset_want)
+        sub_offset = offset_want
+    end
+    if math.abs(pos_want - (mp.get_property_number('sub-pos') or base_sub_pos)) > 0.01 then
+        set_sub_pos(pos_want)
+    elseif pos_want == base_sub_pos then
+        sub_pos_set = base_sub_pos
+    end
+end
+
 local function tick()
     -- Recompute visibility here as well: mouse-pos observers only fire on
     -- movement, so a pointer already resting at the bottom would be missed.
     local m = mp.get_property_native('mouse-pos')
     update_visibility(m)
+    update_subtitle_position()
     if not state.visible then mouse_section(false); return end
     if state.dirty then render() end
     local menu_open = mp.get_property_native('user-data/uosc/menu/type') ~= nil
