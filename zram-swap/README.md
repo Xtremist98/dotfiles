@@ -30,7 +30,7 @@ The fix is the missing disk swapfile plus the tunings below.
 | `etc/sysctl.d/zz-audio-tuning.conf` | `/etc/sysctl.d/` | `vm.swappiness=60`. `zz-` sorts **after** Omarchy's `99-omarchy-sysctl.conf`, so it wins (the old `100-...` name silently lost — `'1' < '9'`). |
 | `etc/systemd/zram-generator.conf.d/99-audio-lzo.conf` | `/etc/systemd/zram-generator.conf.d/` | Force `lzo-rle` (cheap CPU per swap page; protects the 0.8–2.1 GHz Haswell and the audio DSP). Harmless on 4.6, which now also defaults to `lzo-rle`. |
 | `etc/systemd/oomd.conf.d/zz-user.conf` | `/etc/systemd/oomd.conf.d/` | Raise oomd thresholds to 95% swap / 80% PSI / 20 s. |
-| `etc/systemd/system/{user.slice,user-.slice,user@.service}.d/zz-user-memory.conf` | matching `/etc/systemd/system/...` | Lower `MemoryLow` 768M → 256M on a 3.2 GiB machine. |
+| `etc/systemd/system/{user.slice,user-.slice,user@.service}.d/zz-user-memory.conf` | matching `/etc/systemd/system/...` | Lower Omarchy's **hard** `MemoryMin=1G` to 256M and keep `MemoryLow=256M` on a 3.2 GiB machine. |
 | `etc/security/limits.d/99-audio-memlock.conf.tpl` | `/etc/security/limits.d/99-audio-memlock.conf` | Unlimited memlock for the user (`__USER__` substituted at install). |
 | `etc/systemd/system/user@.service.d/zz-user-memlock.conf` | matching `/etc/systemd/system/...` | Persistent `LimitMEMLOCK=infinity` for the user manager (runtime `set-property` cannot set this; `install.sh` also raises the live manager with `prlimit`). |
 | `user/.config/systemd/user/{pipewire,pipewire-pulse}.service.d/limits.conf` | `~/.config/systemd/user/...` | `LimitMEMLOCK=infinity` so PipeWire can lock its buffers. |
@@ -78,7 +78,7 @@ sudo bash /mnt/media/Dots/zram-swap/uninstall.sh
 - `sysctl vm.swappiness` = 60
 - zram algorithm `[lzo-rle]`
 - oomd: `SwapUsedLimit=95%`, `DefaultMemoryPressureLimit=80%`, `...DurationSec=20s`
-- `memory.low` = `268435456` (256M) at `user.slice`, `user-1000.slice`, `user@1000.service`
+- `memory.min` **and** `memory.low` = `268435456` (256M) at `user.slice`, `user-1000.slice`, `user@1000.service`
 - no new `systemd-oomd` kill entries in the journal
 
 ## Honest caveat

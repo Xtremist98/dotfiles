@@ -79,9 +79,10 @@ echo "== 6/9: apply sysctl + systemd, live properties =="
 sysctl --system >/dev/null
 systemctl daemon-reload
 systemctl restart systemd-oomd
-systemctl set-property --runtime user.slice            MemoryLow=256M || true
-systemctl set-property --runtime "user-$TARGET_UID.slice"  MemoryLow=256M || true
-systemctl set-property --runtime "user@$TARGET_UID.service" MemoryLow=256M || true
+# Match Omarchy's newer hard MemoryMin=1G down to 256M, live as well as on disk
+systemctl set-property --runtime user.slice               MemoryMin=256M MemoryLow=256M || true
+systemctl set-property --runtime "user-$TARGET_UID.slice"  MemoryMin=256M MemoryLow=256M || true
+systemctl set-property --runtime "user@$TARGET_UID.service" MemoryMin=256M MemoryLow=256M || true
 
 echo "== 7/9: raise the running user manager's memlock =="
 MGR="$(pgrep -u "$TARGET_UID" -x systemd | head -1 || true)"

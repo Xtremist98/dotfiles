@@ -53,7 +53,9 @@ WHAT "SUCCESS" LOOKS LIKE
   vm.swappiness          -> 60
   zram algorithm         -> [lzo-rle]
   oomd                   -> SwapUsedLimit=95%, PSI 80%/20s
-  memory.low             -> 268435456 (256M)
+  memory.min + memory.low -> 268435456 (256M) on user.slice, user-1000.slice,
+                             user@1000.service (Omarchy shipped a hard 1G min;
+                             this folder lowers it to 256M for 3.2 GiB RAM)
   oomd kills in journal  -> none since the last install
 
 WHY THE zz- PREFIX

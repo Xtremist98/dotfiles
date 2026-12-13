@@ -59,9 +59,10 @@ echo "== reloading =="
 sysctl --system >/dev/null
 systemctl daemon-reload
 systemctl restart systemd-oomd
-systemctl set-property --runtime user.slice              MemoryLow=768M || true
-systemctl set-property --runtime "user-$TARGET_UID.slice"    MemoryLow=768M || true
-systemctl set-property --runtime "user@$TARGET_UID.service"  MemoryLow=768M || true
+# Restore Omarchy's current shipped defaults (hard 1G min, no soft low)
+systemctl set-property --runtime user.slice               MemoryMin=1073741824 MemoryLow=infinity || true
+systemctl set-property --runtime "user-$TARGET_UID.slice"  MemoryMin=1073741824 MemoryLow=infinity || true
+systemctl set-property --runtime "user@$TARGET_UID.service" MemoryMin=1073741824 MemoryLow=infinity || true
 
 echo
 echo "Done. MemoryLow/memlock revert fully at next login or reboot."

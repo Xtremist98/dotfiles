@@ -26,11 +26,12 @@ systemd-analyze cat-config systemd/oomd.conf 2>/dev/null \
   | grep -E '^(SwapUsedLimit|DefaultMemoryPressureLimit|DefaultMemoryPressureDurationSec)=' || true
 
 echo
-echo "=== MemoryLow (want 268435456 = 256M) ==="
-for c in /sys/fs/cgroup/user.slice/memory.low \
-         "/sys/fs/cgroup/user.slice/user-$UID_N.slice/memory.low" \
-         "/sys/fs/cgroup/user.slice/user-$UID_N.slice/user@$UID_N.service/memory.low"; do
-  printf '%s: ' "$c"; cat "$c" 2>/dev/null || echo n/a
+echo "=== memory.min + memory.low (want 268435456 = 256M each) ==="
+for c in /sys/fs/cgroup/user.slice \
+         "/sys/fs/cgroup/user.slice/user-$UID_N.slice" \
+         "/sys/fs/cgroup/user.slice/user-$UID_N.slice/user@$UID_N.service"; do
+  printf '%s: min=' "$c"; cat "$c/memory.min" 2>/dev/null || echo -n n/a
+  printf ' low='; cat "$c/memory.low" 2>/dev/null || echo n/a
 done
 
 echo
