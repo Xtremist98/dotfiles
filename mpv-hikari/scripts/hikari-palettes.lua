@@ -291,17 +291,18 @@ local PALETTES = {
 		match = 'b48cff', heatmap = '5ad4e6', window_border = '0b0d12',
 		opacity = {menu = 0.75, title = 0.75, tooltip = 0.75, timeline = 0.6, position = 0.5, curtain = 0.5},
 	},
-	-- Espressuccin: personal Omarchy theme (warm café-dark, flat #1a1713,
-	-- cream ink #d1c4a9, sage green accent). Colours from
-	-- ~/.config/omarchy/themes/espressuccin/colors.toml.
-	{
-		id = 'espressuccin', name = 'Espressuccin', group = 'custom',
-		foreground = 'a7c080', foreground_text = '1a1713',
-		background = '1a1713', background_text = 'd1c4a9',
-		curtain = '100d08', success = 'a7c080', error = 'e67e80',
-		match = '7fbbb3', heatmap = 'e69875', window_border = 'a7c080',
-		opacity = {menu = 0.92, submenu = 0.92, title = 0.94, tooltip = 0.97, curtain = 0.55},
-	},
+}
+
+-- Espressuccin: personal Omarchy theme (warm café-dark, flat #1a1713,
+-- cream ink #d1c4a9, sage green accent). Colours from
+-- ~/.config/omarchy/themes/espressuccin/colors.toml.
+PALETTES[#PALETTES + 1] = {
+	id = 'espressuccin', name = 'Espressuccin', group = 'custom',
+	foreground = 'a7c080', foreground_text = '1a1713',
+	background = '1a1713', background_text = 'd1c4a9',
+	curtain = '100d08', success = 'a7c080', error = 'e67e80',
+	match = '7fbbb3', heatmap = 'e69875', window_border = 'a7c080',
+	opacity = {menu = 0.92, submenu = 0.92, title = 0.94, tooltip = 0.97, curtain = 0.55},
 }
 
 local GROUP_TITLES = {

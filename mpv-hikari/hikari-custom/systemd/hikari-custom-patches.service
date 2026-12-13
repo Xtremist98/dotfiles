@@ -1,0 +1,10 @@
+[Unit]
+Description=Reapply hikari mpv custom patches
+Documentation=file://%h/.config/mpv/hikari-custom/README.md
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/mpv/hikari-custom/apply.sh
+
+[Install]
+WantedBy=default.target

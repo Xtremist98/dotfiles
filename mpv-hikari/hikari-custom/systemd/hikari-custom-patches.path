@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch the mpv config for hikari updates
+
+[Path]
+PathModified=%h/.config/mpv
+Unit=hikari-custom-patches.service
+
+[Install]
+WantedBy=default.target
