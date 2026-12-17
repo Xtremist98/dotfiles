@@ -39,7 +39,6 @@ else
 fi
 
 echo "== removing config files =="
-rm -f /etc/sysctl.d/zz-audio-tuning.conf \
       /etc/systemd/zram-generator.conf.d/99-audio-lzo.conf \
       /etc/systemd/oomd.conf.d/zz-user.conf \
       /etc/systemd/system/user.slice.d/zz-user-memory.conf \
@@ -50,9 +49,6 @@ rm -f /etc/sysctl.d/zz-audio-tuning.conf \
       "$TARGET_HOME/.config/systemd/user/pipewire.service.d/limits.conf" \
       "$TARGET_HOME/.config/systemd/user/pipewire-pulse.service.d/limits.conf" \
       "$TARGET_HOME/.config/pipewire/pipewire.conf.d/99-realtime-mlock.conf"
-if [[ -f /etc/sysctl.d/100-audio-tuning.conf.bak ]]; then
-  mv /etc/sysctl.d/100-audio-tuning.conf.bak /etc/sysctl.d/100-audio-tuning.conf
-fi
 rm -f "$MARKER"
 
 echo "== reloading =="

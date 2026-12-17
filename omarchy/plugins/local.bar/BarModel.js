@@ -149,11 +149,22 @@ function nearestDropTarget(candidates, point, vertical) {
   return best
 }
 
+// Which end of the bar a panel's section aligns to: "start" for left (and a
+// tray sitting there), "end" for right (and a tray sitting there), or "" for
+// center sections whose cards anchor under their own icon.
+function popoutAlign(region, trayHostRegion) {
+  var name = String(region === "tray" ? (trayHostRegion || "") : (region || ""))
+  if (name === "left") return "start"
+  if (name === "right") return "end"
+  return ""
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
     isDrawnSlot: isDrawnSlot,
     pickDrawnSlot: pickDrawnSlot,
     nearestDropTarget: nearestDropTarget,
+    popoutAlign: popoutAlign,
     normalizePosition: normalizePosition,
     entrySettings: entrySettings,
     entryId: entryId,

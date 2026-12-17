@@ -27,7 +27,7 @@ The fix is the missing disk swapfile plus the tunings below.
 
 | File (under `files/`) | Destination | Purpose |
 |---|---|---|
-| `etc/sysctl.d/zz-audio-tuning.conf` | `/etc/sysctl.d/` | `vm.swappiness=60`. `zz-` sorts **after** Omarchy's `99-omarchy-sysctl.conf`, so it wins (the old `100-...` name silently lost — `'1' < '9'`). |
+| *(no swappiness file)* | — | **We deliberately leave swappiness to Omarchy: 100** on this <=16 GiB machine. `install.sh` retires any old 60-era override. See the section below. |
 | `etc/systemd/zram-generator.conf.d/99-audio-lzo.conf` | `/etc/systemd/zram-generator.conf.d/` | Force `lzo-rle` (cheap CPU per swap page; protects the 0.8–2.1 GHz Haswell and the audio DSP). Harmless on 4.6, which now also defaults to `lzo-rle`. |
 | `etc/systemd/oomd.conf.d/zz-user.conf` | `/etc/systemd/oomd.conf.d/` | Raise oomd thresholds to 95% swap / 80% PSI / 20 s. |
 | `etc/systemd/system/{user.slice,user-.slice,user@.service}.d/zz-user-memory.conf` | matching `/etc/systemd/system/...` | Lower Omarchy's **hard** `MemoryMin=1G` to 256M and keep `MemoryLow=256M` on a 3.2 GiB machine. |
@@ -73,13 +73,38 @@ sudo bash /mnt/media/Dots/zram-swap/uninstall.sh
 
 ## Expected after install
 
-- `swapon --show`: `/dev/zram0` 1.6G @ pri 100 **and** `/swap/swapfile` 4G @ pri 0
+- `swapon --show`: `/dev/zram0` @ pri 100 **and** `/swap/swapfile` 4G @ pri 0
+  (Omarchy's newer low-RAM profile sizes zram to full RAM, ~3.2 GiB here)
 - swap usage well under 90% (was ~92% at the time of the OOM kills)
-- `sysctl vm.swappiness` = 60
+- `sysctl vm.swappiness` = **100** (Omarchy's low-RAM profile; see below)
 - zram algorithm `[lzo-rle]`
 - oomd: `SwapUsedLimit=95%`, `DefaultMemoryPressureLimit=80%`, `...DurationSec=20s`
 - `memory.min` **and** `memory.low` = `268435456` (256M) at `user.slice`, `user-1000.slice`, `user@1000.service`
+- `session.slice` keeps Omarchy's own scaled floor of 12.5% of RAM (~436M)
 - no new `systemd-oomd` kill entries in the journal
+
+## Newer Omarchy low-RAM profile (Dec 2026)
+
+Omarchy now ships, for machines under 9 GiB, `zz-omarchy-low-memory.conf`
+(`MemoryMin=12.5%` on `session.slice` too), `95-omarchy-low-memory.conf`
+(`zram-size = ram`, `compression-algorithm = zstd`) and
+`zz-omarchy-low-memory.conf` in sysctl.d (`vm.swappiness=100`).
+
+This folder still wins where it matters: our `99-audio-lzo.conf` sorts after
+`95-...` so zram stays `lzo-rle`, our `zz-user-memory.conf` sets 256M floors,
+and `session.slice` keeps Omarchy's own 12.5% floor. The disk swapfile is
+untouched.
+
+**Swappiness is intentionally NOT overridden anymore.** The old 60 was right
+when zram used zstd and audio buffers could be paged in — compress/decompress
+stalls glitched the DSP. Now zram uses `lzo-rle` and PipeWire's buffers are
+mlocked (`VmLck ≈ 162 MB`, `VmSwap 0`), so those stalls cannot reach audio.
+Swappiness 100 sends cold anonymous pages into full-RAM zram at ~3:1 instead
+of evicting executable page cache to disk — the best use of 3.2 GiB.
+
+If audio glitches ever return under load, fall back to 60 by creating
+`/etc/sysctl.d/zzz-audio-tuning.conf` containing `vm.swappiness=60` and
+running `sudo sysctl --system`.
 
 ## Honest caveat
 

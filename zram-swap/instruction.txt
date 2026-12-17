@@ -50,7 +50,7 @@ WHAT "SUCCESS" LOOKS LIKE
 -------------------------
   swapon --show          -> /dev/zram0 1.6G pri 100  +  /swap/swapfile 4G pri 0
   swap usage             -> far below 90% (was ~92% when apps were being killed)
-  vm.swappiness          -> 60
+  vm.swappiness          -> 100 (Omarchy's low-RAM profile; see note below)
   zram algorithm         -> [lzo-rle]
   oomd                   -> SwapUsedLimit=95%, PSI 80%/20s
   memory.min + memory.low -> 268435456 (256M) on user.slice, user-1000.slice,
@@ -61,8 +61,18 @@ WHAT "SUCCESS" LOOKS LIKE
 WHY THE zz- PREFIX
 ------------------
 systemd applies .d drop-ins in filename order and sysctl.d in lexicographic
-order. Omarchy ships 10-, 20- and 90- files; zz- sorts after all of them, so
-our values win without editing any package-owned file.
+order. Omarchy ships 10-, 20-, 90- and now 95-/zz- files; zz- sorts after all
+of them, so our values win without editing any package-owned file.
+
+SWAPPINESS IS LEFT AT 100 ON PURPOSE
+-----------------------------------
+The old 60 override was right in the zstd era, when compress/decompress page
+faults could stall PipeWire's DSP. Now zram uses lzo-rle (cheap) and PipeWire's
+buffers are mlocked (VmLck ~162 MB, VmSwap 0), so Omarchy's 100 is safe and
+better: cold anon pages compress into full-RAM zram instead of evicting hot
+executable page cache to disk. installer retires any old 60-era file.
+Fallback: create /etc/sysctl.d/zzz-audio-tuning.conf with vm.swappiness=60
+and run sudo sysctl --system if glitches ever return.
 
 NOTE
 ----

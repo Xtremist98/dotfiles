@@ -13,7 +13,7 @@ echo "=== SWAP USAGE (must stay well under 90%) ==="
 awk '/SwapTotal/{t=$2}/SwapFree/{f=$2}END{printf "total=%d MiB used=%d MiB (%.1f%%)\n",t/1024,(t-f)/1024,100*(t-f)/t}' /proc/meminfo
 
 echo
-echo "=== SWAPPINESS (want 60) ==="
+echo "=== SWAPPINESS (want 100 = Omarchy low-RAM profile) ==="
 sysctl vm.swappiness
 
 echo

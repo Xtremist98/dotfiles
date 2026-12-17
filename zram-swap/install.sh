@@ -20,14 +20,18 @@ fi
 
 echo "Target user: $TARGET_USER (uid $TARGET_UID), home $TARGET_HOME, swap $SWAP_FILE ($SWAP_SIZE)"
 
-echo "== 1/9: retire the old swappiness filename (lexicographic sort bug) =="
-if [[ -f /etc/sysctl.d/100-audio-tuning.conf ]]; then
-  mv /etc/sysctl.d/100-audio-tuning.conf /etc/sysctl.d/100-audio-tuning.conf.bak
-  echo "  renamed to .bak; zz-audio-tuning.conf wins now"
-else
-  echo "  nothing to rename"
-fi
-install -Dm644 "$SRC/etc/sysctl.d/zz-audio-tuning.conf" /etc/sysctl.d/zz-audio-tuning.conf
+echo "== 1/9: retire old swappiness overrides; keep Omarchy's low-RAM value of 100 =="
+for old in /etc/sysctl.d/100-audio-tuning.conf \
+           /etc/sysctl.d/zz-audio-tuning.conf \
+           /etc/sysctl.d/zzz-audio-tuning.conf; do
+  if [[ -f "$old" ]]; then
+    mv "$old" "$old.bak"
+    echo "  retired $old -> .bak"
+  fi
+done
+# No replacement: Omarchy's /etc/sysctl.d/zz-omarchy-low-memory.conf sets
+# vm.swappiness=100 on machines <=16 GiB. Audio buffers are mlocked and zram
+# uses lzo-rle, so the old reason for pinning 60 no longer applies.
 
 echo "== 2/9: zram compression override (lzo-rle) =="
 install -Dm644 "$SRC/etc/systemd/zram-generator.conf.d/99-audio-lzo.conf" \
