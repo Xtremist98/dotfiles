@@ -29,7 +29,10 @@
 -- o.bind("SUPER + PERIOD", nil, "omarchy-shell shell toggle omarchy.emojis")
 
 -- Application bindings
+hl.unbind("SUPER + SHIFT + B")
+o.bind("SUPER + SHIFT + B", "Ladybird", { launch = "ladybird" })
 o.bind("SUPER + B", "Browser", { omarchy = "browser" })
+hl.unbind("SUPER + M")
 hl.bind("SUPER + M", hl.dsp.exec_cmd("mpv --player-operation-mode=pseudo-gui -- "), { description = "Mpv" })
 hl.unbind("SUPER + D")
 hl.bind("SUPER + D", hl.dsp.exec_cmd("vesktop"), { description = "Vesktop" })
