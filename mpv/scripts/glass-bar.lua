@@ -289,7 +289,7 @@ local function render()
         hit[item[1]] = {x1 = rx - 16 * S, x2 = rx + 16 * S, y1 = cy - 18 * S, y2 = cy + 18 * S, cmd = item[3]}
         rx = rx - 42 * S
     end
-    lines[#lines + 1] = txt(rx - 16 * S, cy, 20 * S,
+    lines[#lines + 1] = txt(rx - 16 * S, cy, 19 * S,
         string.format('%s / %s', clock(state.time), clock(state.duration)), color.foreground, 6)
 
     local data = table.concat(lines, '\n')
