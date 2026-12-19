@@ -13,7 +13,7 @@ local opts = {
     wave_alpha = 0.55,
     show_distance = 150, -- px from the bottom where the bar appears
 }
-options.read_options(opts, 'hikari_glass_bar')
+options.read_options(opts, 'glass_bar')
 
 local overlay = mp.create_osd_overlay('ass-events')
 -- Keep it at the normal OSD level: negative z can be drawn behind the video.
@@ -564,7 +564,7 @@ mp.observe_property('mouse-pos', 'native', function(_, v)
 end)
 
 -- Glass bar, reachable from the settings button.
--- Useful for testing: `script-message hikari_glass_bar/show` forces the bar up.
+-- Useful for testing: `script-message-to glass_bar show` forces the bar up.
 mp.register_script_message('show', function()
     local d = mp.get_property_native('osd-dimensions')
     if type(d) == 'table' then state.w, state.h = tonumber(d.w) or 0, tonumber(d.h) or 0 end

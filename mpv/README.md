@@ -1,11 +1,11 @@
-# mpv — pre-hikari mode
+# mpv — older backup
 
-Backup of `~/.config/mpv` before hikari was installed.
+Backup of `~/.config/mpv` from before the current custom setup.
 
 ## Restore
 
     cp -a /mnt/media/Dots/mpv/. ~/.config/mpv/
 
-## hikari mode
+## Current configuration
 
-The hikari version (with the customisations) is kept in `/mnt/media/Dots/mpv-hikari/`.
+The current setup is kept in `/mnt/media/Dots/mpv-custom/`.

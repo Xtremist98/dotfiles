@@ -3,7 +3,3 @@ Bookmarks/
 wallpapers/
 ff2mpv/
 stremio-service/
-
-# mpv runtime state: watch history and per-series language memory
-mpv-hikari/hikari-resume.json
-mpv-hikari/hikari-tracks.json
