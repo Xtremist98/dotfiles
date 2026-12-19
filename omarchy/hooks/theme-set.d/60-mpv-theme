@@ -1,0 +1,6 @@
+#!/bin/bash
+# Refresh mpv's colors after an Omarchy theme switch.
+# The heavy lifting lives with the mpv config so restoring that backup
+# restores the palette rules too.
+set -euo pipefail
+exec "$HOME/.config/mpv/theme-sync.sh"
