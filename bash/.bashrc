@@ -55,8 +55,6 @@ yt () {
   esac
 }
 
-# Map mise global node/npm binaries to system path for toolchains & mpv hooks
-export PATH="$HOME/.local/share/mise/shims:$PATH"
 
 # Optimize Node V8 engine thread management and garbage collection for streaming hooks
 export NODE_OPTIONS="--max-semi-space-size=64 --v8-pool-size=4"
