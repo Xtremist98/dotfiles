@@ -50,7 +50,7 @@ defaults = {
 	menu_item_height = 36,
 	menu_min_width = 260,
 	menu_padding = 4,
-	-- hikari patch: menus never grow past this fraction of the window.
+	-- local patch: menus never grow past this fraction of the window.
 	-- Long folder/playlist listings scroll inside a compact panel instead of
 	-- covering the whole screen. Set to 1 to disable the limit.
 	menu_max_width = 0.42,

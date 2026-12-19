@@ -1,15 +1,15 @@
-# mpv — hikari mode
+# mpv config
 
-Backup of `~/.config/mpv` after installing hikari (with the customisations
-made on top of it).
+Backup of `~/.config/mpv` (uosc + custom glass bar, Espressuccin palette,
+yellow subtitles, opensubs).
 
 ## Restore
 
     cp -a /mnt/media/Dots/mpv-hikari/. ~/.config/mpv/
 
-## Pre-hikari mode
+## Old pre-hikari configuration
 
-The previous (pre-hikari) configuration is kept in `/mnt/media/Dots/mpv/`.
+The previous configuration is kept in `/mnt/media/Dots/mpv/`.
 
 Switch back with:
 

@@ -1,6 +1,6 @@
--- hikari-glass-bar: a light, custom, snad-style bottom bar for hikari mpv.
+-- glass-bar: a light, custom, snad-style bottom bar.
 -- Draws its own seek bar (with Android-style wave) and icon row, handles
--- clicks, and leaves uosc's menus and every hikari script intact.
+-- clicks, and leaves uosc's menus intact.
 -- No blur, no shader, no external dependency. Redraws only while visible,
 -- at most 10 times/second.
 
@@ -278,14 +278,8 @@ local function render()
         {'settings', 'settings', 'script-binding uosc/menu'},
         {'loop', 'repeat', 'cycle loop-file'},
         {'playlist', 'list_alt', 'script-binding uosc/items'},
-        {'hikari_resume', 'history', 'script-binding hikari_resume/open-menu'},
-        {'hikari_skip', 'fast_forward', 'script-binding hikari_skip/open-menu'},
-        {'hikari_speed', 'speed', 'script-binding hikari_speed/open-menu'},
-        {'hikari_subs', 'text_fields', 'script-binding hikari_subs/open-menu'},
         {'subtitles', 'subtitles', 'script-binding uosc/subtitles'},
         {'audio', 'audiotrack', 'script-binding uosc/audio'},
-        {'hikari_palettes', 'palette', 'script-binding hikari_palettes/open-menu'},
-        {'hikari_language', 'language', 'script-binding hikari_language/open-menu'},
         {'fullscreen', 'crop_free', 'cycle fullscreen'},
     }
     local rx = px2 - 49 * S -- keeps the fullscreen glyph flush with the seek bar end
@@ -378,15 +372,15 @@ local has_sub_offset = mp.get_property_native('sub-margin-y-offset') ~= nil
 local function set_sub_pos(value)
     value = math.max(0, math.min(100, value))
     -- Always compare against the real property, not just the last value we
-    -- wrote: hikari-subs may re-apply the user's height after we lift.
+    -- wrote, so an external change is respected.
     local current = mp.get_property_number('sub-pos') or 100
     if math.abs(current - value) < 0.01 then sub_pos_set = value; return end
     sub_pos_set = value
     mp.set_property_number('sub-pos', value)
 end
 
--- hikari-subs' height menu writes sub-pos; remember that as the user's base so
--- the panel can restore it instead of forcing 100 when it hides.
+-- Any other sub-pos change is the user's base height; remember it so the
+-- panel can restore it instead of forcing 100 when it hides.
 mp.observe_property('sub-pos', 'number', function(_, v)
     if type(v) ~= 'number' then return end
     if sub_pos_set and math.abs(v - sub_pos_set) < 0.01 then return end
@@ -509,7 +503,7 @@ end
 
 local function disable_uosc_elements()
     -- Replace uosc's visible timeline/controls; its menus stay available.
-    mp.commandv('script-message-to', 'uosc', 'disable-elements', 'hikari_glass_bar',
+    mp.commandv('script-message-to', 'uosc', 'disable-elements', 'glass_bar',
         'timeline,controls,volume,speed')
 end
 
@@ -569,7 +563,7 @@ mp.observe_property('mouse-pos', 'native', function(_, v)
     update_visibility(v)
 end)
 
--- Hikari menu, reachable from the settings button with Alt+S etc. as before.
+-- Glass bar, reachable from the settings button.
 -- Useful for testing: `script-message hikari_glass_bar/show` forces the bar up.
 mp.register_script_message('show', function()
     local d = mp.get_property_native('osd-dimensions')
