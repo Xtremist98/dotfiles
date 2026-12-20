@@ -21,7 +21,7 @@ watch_paths=(
   /usr/share/omarchy/shell/plugins/panels/bluetooth
   /usr/share/omarchy/shell/plugins/panels/clock
   /usr/share/omarchy/shell/plugins/panels/tailscale
-  /usr/share/omarchy/shell/plugins/panels/agents
+  /usr/share/omarchy/shell/plugins/agents
   /usr/share/omarchy/shell/plugins/bar/widgets/Workspaces.qml
 )
 
