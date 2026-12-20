@@ -8,3 +8,4 @@
 --embed-thumbnail
 --js-runtimes node
 --cookies-from-browser chrome+gnomekeyring
+--exec "after_move:/home/linuxer/.local/bin/ytdlp-cleanup %(filepath)q"
