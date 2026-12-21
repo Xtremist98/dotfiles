@@ -11,26 +11,26 @@
 # so the tab bar, search field, menus, dialogs and sidebar all share one tone —
 # matching the flat design of themes like Espressuccin. No per-surface mixes.
 #
-# Selection states sit between the theme's `selection` (near-background, too
-# close to the flat folder color) and `color8` (muted but too bright): 35% of
-# the way toward color8. Espressuccin gives #3e3a33 — dark and muted, yet
-# clearly separated from the folder fill #29251f. Both tokens resolve in every
-# Omarchy theme, so selections follow each theme. Luciole uses `primary` for a
-# selected sidebar row / active tab, `primary_container` for a chosen file, and
-# `hover` for the row under the pointer; all three use this mix, paired with
-# `foreground` for readable text.
+# Selection is flat and muted, matching the active sidebar row and toolbar
+# button. Luciole fills a chosen file's whole cell (not only the folder shape),
+# so the fill is the same dark accent tint as `primary` (22% accent over the
+# flat background, Espressuccin #393c2b) with normal cream ink via
+# `on_primary_container` — no bright accent block and no green label.
+# `secondary` is the accent so keyboard focus rings stay visible, and
+# `secondary_container` is a dark accent tint for focused menu rows. Hover is
+# the subtler 15% tint (#2f3023).
 
 # Automatic — used when Luciole's Color Scheme is "auto" (the default).
 [colors]
-primary = "{{ mix selection color8 35% }}"
+primary = "{{ mix background accent 22% }}"
 on_primary = "{{ foreground }}"
-primary_container = "{{ mix selection color8 35% }}"
+primary_container = "{{ mix background accent 22% }}"
 on_primary_container = "{{ foreground }}"
 
-secondary = "{{ blue }}"
+secondary = "{{ accent }}"
 on_secondary = "{{ background }}"
-secondary_container = "{{ mix blue background 25% }}"
-on_secondary_container = "{{ blue }}"
+secondary_container = "{{ mix background accent 16% }}"
+on_secondary_container = "{{ foreground }}"
 
 tertiary = "{{ magenta }}"
 on_tertiary = "{{ background }}"
@@ -51,7 +51,7 @@ on_surface = "{{ foreground }}"
 on_surface_variant = "{{ muted }}"
 
 outline_variant = "{{ background }}"
-hover = "{{ mix selection color8 35% }}"
+hover = "{{ mix background accent 15% }}"
 on_hover = "{{ foreground }}"
 shadow = "#000000"
 scrim = "#000000"
@@ -59,15 +59,15 @@ scrim = "#000000"
 # Dark — explicit Dark color scheme. Same palette so Luciole always matches
 # the active (dark) Omarchy theme.
 [dark]
-primary = "{{ mix selection color8 35% }}"
+primary = "{{ mix background accent 22% }}"
 on_primary = "{{ foreground }}"
-primary_container = "{{ mix selection color8 35% }}"
+primary_container = "{{ mix background accent 22% }}"
 on_primary_container = "{{ foreground }}"
 
-secondary = "{{ blue }}"
+secondary = "{{ accent }}"
 on_secondary = "{{ background }}"
-secondary_container = "{{ mix blue background 25% }}"
-on_secondary_container = "{{ blue }}"
+secondary_container = "{{ mix background accent 16% }}"
+on_secondary_container = "{{ foreground }}"
 
 tertiary = "{{ magenta }}"
 on_tertiary = "{{ background }}"
@@ -88,7 +88,7 @@ on_surface = "{{ foreground }}"
 on_surface_variant = "{{ muted }}"
 
 outline_variant = "{{ background }}"
-hover = "{{ mix selection color8 35% }}"
+hover = "{{ mix background accent 15% }}"
 on_hover = "{{ foreground }}"
 shadow = "#000000"
 scrim = "#000000"
@@ -96,15 +96,15 @@ scrim = "#000000"
 # Light — explicit Light color scheme. Kept identical for consistency with the
 # active Omarchy theme; set Luciole to Automatic/Dark to follow themes exactly.
 [light]
-primary = "{{ mix selection color8 35% }}"
+primary = "{{ mix background accent 22% }}"
 on_primary = "{{ foreground }}"
-primary_container = "{{ mix selection color8 35% }}"
+primary_container = "{{ mix background accent 22% }}"
 on_primary_container = "{{ foreground }}"
 
-secondary = "{{ blue }}"
+secondary = "{{ accent }}"
 on_secondary = "{{ background }}"
-secondary_container = "{{ mix blue background 25% }}"
-on_secondary_container = "{{ blue }}"
+secondary_container = "{{ mix background accent 16% }}"
+on_secondary_container = "{{ foreground }}"
 
 tertiary = "{{ magenta }}"
 on_tertiary = "{{ background }}"
@@ -125,7 +125,7 @@ on_surface = "{{ foreground }}"
 on_surface_variant = "{{ muted }}"
 
 outline_variant = "{{ background }}"
-hover = "{{ mix selection color8 35% }}"
+hover = "{{ mix background accent 15% }}"
 on_hover = "{{ foreground }}"
 shadow = "#000000"
 scrim = "#000000"
