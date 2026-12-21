@@ -11,20 +11,20 @@
 # so the tab bar, search field, menus, dialogs and sidebar all share one tone —
 # matching the flat design of themes like Espressuccin. No per-surface mixes.
 #
-# Selection states use the theme's own `selection` color: a dark, nearly
-# background-level tone (Espressuccin gives #2e2a24, close to #302C25). Every
-# Omarchy theme defines `selection`, so each active theme supplies its own dark
-# muted selection automatically, with no hard-coded per-theme values. Luciole
-# uses `primary` for a selected sidebar row/active tab, `primary_container` for
-# a chosen file, and `hover` for the row under the pointer; all three take
-# `selection`, paired with `foreground`, the readable ink in both dark and
-# light Omarchy themes.
+# Selection states sit between the theme's `selection` (near-background, too
+# close to the flat folder color) and `color8` (muted but too bright): 35% of
+# the way toward color8. Espressuccin gives #3e3a33 — dark and muted, yet
+# clearly separated from the folder fill #29251f. Both tokens resolve in every
+# Omarchy theme, so selections follow each theme. Luciole uses `primary` for a
+# selected sidebar row / active tab, `primary_container` for a chosen file, and
+# `hover` for the row under the pointer; all three use this mix, paired with
+# `foreground` for readable text.
 
 # Automatic — used when Luciole's Color Scheme is "auto" (the default).
 [colors]
-primary = "#2e2a24"
+primary = "#3e3a33"
 on_primary = "#d1c4a9"
-primary_container = "#2e2a24"
+primary_container = "#3e3a33"
 on_primary_container = "#d1c4a9"
 
 secondary = "#7FBBB3"
@@ -51,7 +51,7 @@ on_surface = "#d1c4a9"
 on_surface_variant = "#7c7468"
 
 outline_variant = "#1a1713"
-hover = "#2e2a24"
+hover = "#3e3a33"
 on_hover = "#d1c4a9"
 shadow = "#000000"
 scrim = "#000000"
@@ -59,9 +59,9 @@ scrim = "#000000"
 # Dark — explicit Dark color scheme. Same palette so Luciole always matches
 # the active (dark) Omarchy theme.
 [dark]
-primary = "#2e2a24"
+primary = "#3e3a33"
 on_primary = "#d1c4a9"
-primary_container = "#2e2a24"
+primary_container = "#3e3a33"
 on_primary_container = "#d1c4a9"
 
 secondary = "#7FBBB3"
@@ -88,7 +88,7 @@ on_surface = "#d1c4a9"
 on_surface_variant = "#7c7468"
 
 outline_variant = "#1a1713"
-hover = "#2e2a24"
+hover = "#3e3a33"
 on_hover = "#d1c4a9"
 shadow = "#000000"
 scrim = "#000000"
@@ -96,9 +96,9 @@ scrim = "#000000"
 # Light — explicit Light color scheme. Kept identical for consistency with the
 # active Omarchy theme; set Luciole to Automatic/Dark to follow themes exactly.
 [light]
-primary = "#2e2a24"
+primary = "#3e3a33"
 on_primary = "#d1c4a9"
-primary_container = "#2e2a24"
+primary_container = "#3e3a33"
 on_primary_container = "#d1c4a9"
 
 secondary = "#7FBBB3"
@@ -125,7 +125,7 @@ on_surface = "#d1c4a9"
 on_surface_variant = "#7c7468"
 
 outline_variant = "#1a1713"
-hover = "#2e2a24"
+hover = "#3e3a33"
 on_hover = "#d1c4a9"
 shadow = "#000000"
 scrim = "#000000"

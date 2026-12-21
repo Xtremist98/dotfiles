@@ -1,13 +1,36 @@
 Preamp: -10.0 dB
 
-Filter 1:  ON LSC Fc 100 Hz    Gain  0.0 dB  Q 0.70
-Filter 2:  ON PK  Fc 110 Hz    Gain  0.0 dB  Q 1.20
-Filter 3:  ON PK  Fc 180 Hz    Gain -4.0 dB  Q 1.20
-Filter 4:  ON PK  Fc 300 Hz    Gain -3.0 dB  Q 1.20
-Filter 5:  ON PK  Fc 750 Hz    Gain +1.0 dB  Q 1.00
-Filter 6:  ON PK  Fc 1500 Hz   Gain +2.0 dB  Q 1.00
-Filter 7:  ON PK  Fc 2800 Hz   Gain +1.0 dB  Q 1.20
-Filter 8:  ON PK  Fc 4500 Hz   Gain -0.5 dB  Q 2.00
-Filter 9:  ON PK  Fc 6000 Hz   Gain -2.0 dB  Q 2.50
-Filter 10: ON HSC Fc 11000 Hz  Gain +2.0 dB  Q 0.75
-Filter 11: ON PK  Fc 130 Hz    Gain -1.5 dB  Q 1.40
+# ===== BASS: honey-smooth with a small, cute punch =====
+# Boom band stays cut (40/75 Hz). The cute thump is now a gentle +1.5 dB
+# at 110 Hz - above the boom band, so it stays tight instead of ringing.
+# Thickness (150 Hz) and box (260/400 Hz) stay controlled.
+Filter 1:  ON PK   Fc 40 Hz    Gain -8.0 dB  Q 0.90
+Filter 2:  ON PK   Fc 75 Hz    Gain -5.0 dB  Q 1.20
+Filter 3:  ON PK   Fc 110 Hz   Gain +1.5 dB  Q 1.60
+Filter 4:  ON PK   Fc 150 Hz   Gain -5.0 dB  Q 1.20
+Filter 5:  ON PK   Fc 260 Hz   Gain -6.0 dB  Q 1.00
+Filter 6:  ON PK   Fc 400 Hz   Gain -4.0 dB  Q 1.00
+Filter 7:  ON PK   Fc 600 Hz   Gain -0.5 dB  Q 1.00
+
+# --- MIDS: clear, natural vocals and dialogue ---
+Filter 8:  ON PK   Fc 1600 Hz   Gain +2.0 dB  Q 1.00
+Filter 9:  ON PK   Fc 2800 Hz   Gain +1.0 dB  Q 1.20
+
+# --- TREBLE: air and space (smooth, no sharpness) ---
+# 6.5 kHz cut eased so the top can breathe; 8 kHz + 10 kHz shelf add air,
+# which is what the EQ can do for perceived space. The real stage is still
+# your HeSuVi convolution, which is working.
+Filter 10: ON PK   Fc 4500 Hz   Gain -0.5 dB  Q 2.00
+Filter 11: ON PK   Fc 6500 Hz   Gain -1.0 dB  Q 2.50
+Filter 12: ON PK   Fc 8000 Hz   Gain +1.0 dB  Q 1.00
+Filter 13: ON HSC  Fc 10000 Hz  Gain +4.5 dB  Q 0.70
+
+# ===== IMPORTANT: Preamp MUST stay on line 1 =====
+# PipeWire's param_eq parser reads ONLY the first line for the preamp.
+
+# ===== Tweak by ear =====
+#   more cute punch   -> Filter 3 to +2 (above +2 brings the boom back)
+#   still boomy       -> Filter 1 to -9, Filter 2 to -6
+#   still thick/boxy  -> Filter 4 to -6, Filter 5 to -7
+#   more space/air    -> Filter 12 to +2, Filter 13 to +5
+#   too bright/hissy  -> Filter 12 to 0, Filter 13 to +3.5
