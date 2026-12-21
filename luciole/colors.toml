@@ -1,0 +1,131 @@
+# Luciole palette generator for Omarchy.
+#
+# Omarchy renders this template on every theme switch from the active theme's
+# colors.toml. The result is staged as `luciole.colors.toml` in the current
+# theme directory; the theme-set hook `65-luciole-theme` copies it to
+# ~/.config/luciole/colors.toml, which is the file Luciole watches.
+#
+# Available tokens come from `omarchy-theme-color --all`, plus
+# `{{ mix <key-a> <key-b> <percent>% }}` and its _strip/_rgb variants.
+# Flat surfaces: every surface role is the theme's single `background` color,
+# so the tab bar, search field, menus, dialogs and sidebar all share one tone —
+# matching the flat design of themes like Espressuccin. No per-surface mixes.
+#
+# Selection states use the theme's own `selection` color: a dark, nearly
+# background-level tone (Espressuccin gives #2e2a24, close to #302C25). Every
+# Omarchy theme defines `selection`, so each active theme supplies its own dark
+# muted selection automatically, with no hard-coded per-theme values. Luciole
+# uses `primary` for a selected sidebar row/active tab, `primary_container` for
+# a chosen file, and `hover` for the row under the pointer; all three take
+# `selection`, paired with `foreground`, the readable ink in both dark and
+# light Omarchy themes.
+
+# Automatic — used when Luciole's Color Scheme is "auto" (the default).
+[colors]
+primary = "#2e2a24"
+on_primary = "#d1c4a9"
+primary_container = "#2e2a24"
+on_primary_container = "#d1c4a9"
+
+secondary = "#7FBBB3"
+on_secondary = "#1a1713"
+secondary_container = "#66928b"
+on_secondary_container = "#7FBBB3"
+
+tertiary = "#D699B6"
+on_tertiary = "#1a1713"
+tertiary_container = "#a7798d"
+on_tertiary_container = "#D699B6"
+
+error = "#E67E80"
+on_error = "#1a1713"
+error_container = "#b36465"
+on_error_container = "#E67E80"
+
+surface = "#1a1713"
+surface_container_low = "#1a1713"
+surface_container = "#1a1713"
+surface_container_high = "#1a1713"
+surface_container_highest = "#1a1713"
+on_surface = "#d1c4a9"
+on_surface_variant = "#7c7468"
+
+outline_variant = "#1a1713"
+hover = "#2e2a24"
+on_hover = "#d1c4a9"
+shadow = "#000000"
+scrim = "#000000"
+
+# Dark — explicit Dark color scheme. Same palette so Luciole always matches
+# the active (dark) Omarchy theme.
+[dark]
+primary = "#2e2a24"
+on_primary = "#d1c4a9"
+primary_container = "#2e2a24"
+on_primary_container = "#d1c4a9"
+
+secondary = "#7FBBB3"
+on_secondary = "#1a1713"
+secondary_container = "#66928b"
+on_secondary_container = "#7FBBB3"
+
+tertiary = "#D699B6"
+on_tertiary = "#1a1713"
+tertiary_container = "#a7798d"
+on_tertiary_container = "#D699B6"
+
+error = "#E67E80"
+on_error = "#1a1713"
+error_container = "#b36465"
+on_error_container = "#E67E80"
+
+surface = "#1a1713"
+surface_container_low = "#1a1713"
+surface_container = "#1a1713"
+surface_container_high = "#1a1713"
+surface_container_highest = "#1a1713"
+on_surface = "#d1c4a9"
+on_surface_variant = "#7c7468"
+
+outline_variant = "#1a1713"
+hover = "#2e2a24"
+on_hover = "#d1c4a9"
+shadow = "#000000"
+scrim = "#000000"
+
+# Light — explicit Light color scheme. Kept identical for consistency with the
+# active Omarchy theme; set Luciole to Automatic/Dark to follow themes exactly.
+[light]
+primary = "#2e2a24"
+on_primary = "#d1c4a9"
+primary_container = "#2e2a24"
+on_primary_container = "#d1c4a9"
+
+secondary = "#7FBBB3"
+on_secondary = "#1a1713"
+secondary_container = "#66928b"
+on_secondary_container = "#7FBBB3"
+
+tertiary = "#D699B6"
+on_tertiary = "#1a1713"
+tertiary_container = "#a7798d"
+on_tertiary_container = "#D699B6"
+
+error = "#E67E80"
+on_error = "#1a1713"
+error_container = "#b36465"
+on_error_container = "#E67E80"
+
+surface = "#1a1713"
+surface_container_low = "#1a1713"
+surface_container = "#1a1713"
+surface_container_high = "#1a1713"
+surface_container_highest = "#1a1713"
+on_surface = "#d1c4a9"
+on_surface_variant = "#7c7468"
+
+outline_variant = "#1a1713"
+hover = "#2e2a24"
+on_hover = "#d1c4a9"
+shadow = "#000000"
+scrim = "#000000"

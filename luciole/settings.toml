@@ -1,0 +1,17 @@
+schema_version = 1
+
+[browser]
+always_show_status_bar = true
+always_show_tab_bar = false
+chooser_show_hidden = true
+chooser_view_mode = "grid"
+filename_truncation = "end"
+remember_folder_views = true
+show_hidden = true
+show_permanent_deletion = true
+show_preview = false
+show_sidebar = true
+sidebar_width = 160
+thumbnail_policy = "all"
+time_format = "12h"
+view_mode = "grid"

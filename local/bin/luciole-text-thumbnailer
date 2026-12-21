@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Draw text files as Folio-style pages with the file's real content.
+
+Used as a Luciole .thumbnailer helper: reads the source file, writes a PNG.
+Colors come from the environment so the theme-set hook can keep them current.
+"""
+
+import os
+import sys
+
+from PIL import Image, ImageDraw, ImageFont
+
+
+def blend(a: str, b: str, t: float) -> str:
+    ca = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
+    cb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x * (1 - t) + y * t):02x}" for x, y in zip(ca, cb))
+
+
+def main() -> int:
+    if len(sys.argv) != 4:
+        return 1
+    src, dst, raw_size = sys.argv[1], sys.argv[2], sys.argv[3]
+    try:
+        size = max(32, int(raw_size))
+    except ValueError:
+        return 1
+
+    paper = os.environ.get("LUCIOLE_PAPER", "#29251f")
+    ink = os.environ.get("LUCIOLE_INK", "#d1c4a9")
+    bar = os.environ.get("LUCIOLE_BAR", "#7fbbb3")
+
+    try:
+        with open(src, "rb") as fh:
+            head = fh.read(128 * 1024)
+    except OSError:
+        return 1
+    if b"\0" in head:
+        return 1  # binary: let Luciole fall back to the generic icon
+    text = head.decode("utf-8", "replace")
+    lines = text.splitlines()
+
+    font_path = "/usr/share/fonts/noto/NotoSansMono-Regular.ttf"
+    if not os.path.exists(font_path):
+        font_path = "/usr/share/fonts/Adwaita/AdwaitaMono-Regular.ttf"
+    font = ImageFont.truetype(font_path, max(7, size // 17))
+
+    image = Image.new("RGB", (size, size), paper)
+    draw = ImageDraw.Draw(image)
+
+    margin = max(2, int(size * 0.06))
+    left, top = margin, margin
+    right, bottom = size - margin, size - margin
+    draw.rectangle((left, top, right, bottom), fill=paper, outline=blend(paper, ink, 0.16), width=1)
+
+    page_w, page_h = right - left, bottom - top
+    bar_x = left + int(page_w * 0.12)
+    bar_y = top + int(page_h * 0.10)
+    bar_w = int(page_w * 0.52)
+    bar_h = max(2, size // 28)
+    draw.rectangle((bar_x, bar_y, bar_x + bar_w, bar_y + bar_h), fill=bar)
+
+    x = bar_x
+    y = bar_y + bar_h + max(2, size // 40)
+    limit_x = left + int(page_w * 0.90)
+    line_h = max(4, int(font.size * 1.35))
+
+    index = 0
+    while index < len(lines) and y + font.size < bottom:
+        line = lines[index].replace("\t", "    ").rstrip()
+        index += 1
+        while line and font.getlength(line) > limit_x - x:
+            line = line[:-1]
+        if line:
+            draw.text((x, y), line, font=font, fill=ink)
+        y += line_h
+
+    image.save(dst, "PNG")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

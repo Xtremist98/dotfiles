@@ -1,0 +1,4 @@
+[Thumbnailer Entry]
+TryExec=/usr/bin/python3
+Exec=/usr/bin/env LUCIOLE_PAPER=#29251f LUCIOLE_INK=#d1c4a9 LUCIOLE_BAR=#7FBBB3 /usr/bin/python3 /usr/local/bin/luciole-text-thumbnailer %i %o %s
+MimeType=text/plain;text/markdown;text/x-markdown;text/x-md;application/x-markdown;application/x-extension-md;application/x-extension-markdown;text/x-yaml;application/yaml;application/json;application/toml;text/x-ini;text/x-log;text/x-shellscript;text/x-python;text/x-c;text/x-c++;text/x-chdr;text/x-csrc;text/x-java;text/css;text/xml;application/xml;text/x-diff;text/x-makefile;text/x-tex;application/x-desktop;application/x-extension-conf;application/x-extension-ini;application/x-extension-log;application/x-extension-list;application/x-extension-txt;application/x-extension-toml;application/x-extension-json;application/x-zerosize;

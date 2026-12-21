@@ -1,0 +1,3 @@
+#!/bin/sh
+# Override Omarchy's packaged launcher, which hard-codes Folio.
+exec setsid luciole "$@"

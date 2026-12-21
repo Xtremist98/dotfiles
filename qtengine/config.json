@@ -1,11 +1,11 @@
 {
   "theme": {
     "colorScheme": "~/.local/state/omarchy/current/theme/qtengine.colors",
-    "iconTheme": "Folio",
+    "iconTheme": "LucioleFlat",
     "style": "breeze",
     "quickStyle": "Fusion",
     "font": {
-      "family": "inter",
+      "family": "Noto Sans",
       "size": 10
     },
     "fontFixed": {

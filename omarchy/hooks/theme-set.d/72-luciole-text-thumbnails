@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Keep Luciole's text-thumbnail colors in sync with the flat icon theme.
+# The .thumbnailer Exec is static, so update its color arguments after each
+# Omarchy theme switch. Runs after the icon theme is regenerated.
+set -uo pipefail
+
+thumb="$HOME/.local/share/thumbnailers/luciole-text.thumbnailer"
+svg="$HOME/.local/share/icons/LucioleFlat/scalable/mimetypes/page-text.svg"
+[[ -f $thumb && -f $svg ]] || exit 0
+
+paper=$(grep -o 'fill="#[0-9A-Fa-f]\{6\}' "$svg" | head -1 | cut -d'"' -f2)
+ink=$(grep -o 'stroke="#[0-9A-Fa-f]\{6\}' "$svg" | head -1 | cut -d'"' -f2)
+bar=$(grep 'y="11"' "$svg" | grep -o 'fill="#[0-9A-Fa-f]\{6\}' | head -1 | cut -d'"' -f2)
+[[ -n $paper && -n $ink && -n $bar ]] || exit 0
+
+sed -i -E \
+  -e "s/LUCIOLE_PAPER=#[0-9A-Fa-f]{6}/LUCIOLE_PAPER=$paper/" \
+  -e "s/LUCIOLE_INK=#[0-9A-Fa-f]{6}/LUCIOLE_INK=$ink/" \
+  -e "s/LUCIOLE_BAR=#[0-9A-Fa-f]{6}/LUCIOLE_BAR=$bar/" \
+  "$thumb" || true

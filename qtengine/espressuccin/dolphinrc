@@ -33,7 +33,7 @@ Places Icons Static Size=16
 
 [KDE]
 # Local proxy style: Breeze selection, outline-only hover (no fill).
-widgetStyle=folio
+widgetStyle=qtengine
 
 [MainWindow]
 MenuBar=Disabled
@@ -49,7 +49,7 @@ warnAboutRisksBeforeActingAsAdmin=false
 IconSize=16
 
 [PreviewSettings]
-Plugins=ffmpegthumbnailer,glycin-image-rs,appimagethumbnail,audiothumbnail,glycin-heif,comicbookthumbnail,cursorthumbnail,djvuthumbnail,ebookthumbnail,exrthumbnail,imagethumbnail,jpegthumbnail,glycin-jxl,kraorathumbnail,windowsexethumbnail,windowsimagethumbnail,opendocumentthumbnail,glycin-svg,svgthumbnail,foliotext
+Plugins=ffmpegthumbnailer,glycin-image-rs,appimagethumbnail,audiothumbnail,glycin-heif,comicbookthumbnail,cursorthumbnail,djvuthumbnail,ebookthumbnail,exrthumbnail,imagethumbnail,jpegthumbnail,glycin-jxl,kraorathumbnail,windowsexethumbnail,windowsimagethumbnail,opendocumentthumbnail,glycin-svg,svgthumbnail
 
 [Toolbar mainToolBar]
 IconSize=16

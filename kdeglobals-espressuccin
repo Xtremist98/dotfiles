@@ -58,7 +58,7 @@ ForegroundPositive=131,192,146
 ForegroundVisited=138,130,116
 
 [Colors:Selection]
-BackgroundNormal=46,42,36
+BackgroundNormal=77,84,58
 ForegroundNormal=209,196,169
 
 [Colors:Tooltip]
@@ -71,8 +71,8 @@ ForegroundNormal=209,196,169
 [Colors:View]
 BackgroundAlternate=26,23,19
 BackgroundNormal=26,23,19
-DecorationFocus=167,192,128
-DecorationHover=167,192,128
+DecorationFocus=46,42,36
+DecorationHover=46,42,36
 ForegroundActive=167,192,128
 ForegroundInactive=138,130,116
 ForegroundLink=127,187,179
@@ -101,11 +101,28 @@ TerminalApplication=foot
 TerminalService=foot.desktop
 
 [Icons]
-Theme=Papirus-espresso
+Theme=LucioleFlat
 
 [KDE]
 ShowDeleteCommand=true
-widgetStyle=qt6ct-style
+widgetStyle=qtengine
+
+[KFileDialog Settings]
+Allow Expansion=false
+Automatically select filename extension=true
+Breadcrumb Navigation=true
+Decoration position=2
+Show Full Path=false
+Show Inline Previews=true
+Show Preview=false
+Show Speedbar=true
+Show hidden files=false
+Sort by=Name
+Sort directories first=true
+Sort hidden files last=false
+Sort reversed=false
+Speedbar Width=118
+View Style=DetailTree
 
 [PreviewSettings]
 EnableRemoteFolderThumbnail=false

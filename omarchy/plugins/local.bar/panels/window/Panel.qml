@@ -315,7 +315,7 @@ Panel {
     // System & Utilities
     "pavucontrol": ["󰓃", "Volume Control"],
     "org.kde.dolphin": ["", "Dolphin"],
-    "folio": ["", "Files"],
+    "dev.noctalia.luciole": ["", "Files"],
     "dolphin": ["", "Dolphin"],
     "localsend": ["", "LocalSend"],
     "xed": ["󰷈", "Text-Editor"],

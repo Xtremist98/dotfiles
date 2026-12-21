@@ -101,7 +101,7 @@ TerminalApplication=foot
 TerminalService=foot.desktop
 
 [Icons]
-Theme=Folio
+Theme=LucioleFlat
 
 [KDE]
 ShowDeleteCommand=true

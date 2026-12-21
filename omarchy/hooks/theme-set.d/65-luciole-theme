@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Publish Luciole's palette after an Omarchy theme switch.
+#
+# The generator lives at ~/.config/omarchy/themed/luciole.colors.toml.tpl and
+# is rendered by Omarchy into the staged theme directory on every switch.
+# Luciole only reads ~/.config/luciole/colors.toml, so copy the rendered file
+# there in place: writing the real file (rather than a symlink into the staged
+# theme dir) keeps Luciole's file watcher valid so changes apply live.
+set -uo pipefail
+
+src="$HOME/.local/state/omarchy/current/theme/luciole.colors.toml"
+dest="$HOME/.config/luciole/colors.toml"
+
+[[ -f $src ]] || exit 0
+mkdir -p -- "${dest%/*}" || exit 0
+cp -- "$src" "$dest" || exit 0

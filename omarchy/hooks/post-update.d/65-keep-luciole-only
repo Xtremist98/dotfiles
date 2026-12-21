@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Keep Luciole as the only installed file manager. Omarchy's base package list
+# still contains Folio, and a future migration or reinstall could bring Folio
+# (or Dolphin) back. This hook runs after updates and removes them if present.
+set -uo pipefail
+command -v omarchy >/dev/null 2>&1 || exit 0
+omarchy pkg drop folio dolphin dolphin-plugins >/dev/null 2>&1 || true
