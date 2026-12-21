@@ -6,8 +6,8 @@ Preamp: -10.0 dB
 # slap rather than a low thud. The 150 Hz cut is eased only to -3.0, giving
 # the bass bed a whisper more body without making it thick.
 # Box (260/400 Hz) stays controlled.
-Filter 1:  ON PK   Fc 40 Hz    Gain -9.0 dB  Q 0.90
-Filter 2:  ON PK   Fc 75 Hz    Gain -6.0 dB  Q 1.20
+Filter 1:  ON PK   Fc 40 Hz    Gain -8.0 dB  Q 0.90
+Filter 2:  ON PK   Fc 75 Hz    Gain -5.0 dB  Q 1.20
 Filter 3:  ON PK   Fc 125 Hz   Gain +2.5 dB  Q 1.20
 Filter 4:  ON PK   Fc 150 Hz   Gain -3.0 dB  Q 1.20
 Filter 5:  ON PK   Fc 260 Hz   Gain -5.5 dB  Q 1.00
