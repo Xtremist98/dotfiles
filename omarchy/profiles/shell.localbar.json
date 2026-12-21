@@ -25,7 +25,6 @@
           "omarchy.power"
         ],
         [
-          "omarchy.mv7plus",
           "linuxer.agents",
           "linuxer.tailscale",
           "wian47.removable-drives"
@@ -132,9 +131,6 @@
           "type": "qml"
         },
         {
-          "id": "omarchy.mv7plus"
-        },
-        {
           "color": "color02",
           "id": "linuxer.agents"
         },
@@ -214,17 +210,21 @@
     "omarchy.elsewhen"
   ],
   "dock": {
+    "background": "glassy",
     "pinned": [
       "dev.noctalia.luciole",
       "omarchy-browser",
+      "org.ladybird.Ladybird",
       "omarchy-terminal",
-      "mpv-player",
       "cliamp",
       "omacalc",
       "omawrite",
       "hype",
-      "monologue"
-    ]
+      "monologue",
+      "YouTube",
+      "mpv-player"
+    ],
+    "visibility": "hidden"
   },
   "idle": {
     "lock": 300,
