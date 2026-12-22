@@ -1,45 +1,35 @@
 Preamp: -10.0 dB
 
-# ===== BASS: broad and full, no boom, no hollow peak =====
-# "Torn apart" means sharp steps between the bass bands. Broaden the Q so
-# they blend, fill the gaps (40 Hz -6.5, 260 Hz -4.5), keep the punch peak
-# at 125 Hz, and keep the box cut at 400 Hz. The result should be one
-# connected, warm bass instead of separate low/mid pieces.
-Filter 1:  ON PK   Fc 40 Hz    Gain -6.5 dB  Q 0.80
-Filter 2:  ON PK   Fc 75 Hz    Gain -2.5 dB  Q 1.00
+# ===== BASS: smooth honey body with clean punch, less boom =====
+# One broad, connected low end (no sharp steps). Compared to the previous
+# curve, 40-150 Hz is pulled back ~1-1.6 dB so background bass stops
+# booming, while the 125 Hz punch is kept and the 40-75 Hz bed stays warm.
+Filter 1:  ON PK   Fc 40 Hz    Gain -7.5 dB  Q 0.80
+Filter 2:  ON PK   Fc 75 Hz    Gain -3.5 dB  Q 1.00
 Filter 3:  ON PK   Fc 125 Hz   Gain +1.5 dB  Q 1.10
-Filter 4:  ON PK   Fc 150 Hz   Gain -1.5 dB  Q 1.00
-Filter 5:  ON PK   Fc 260 Hz   Gain -4.5 dB  Q 0.90
+Filter 4:  ON PK   Fc 150 Hz   Gain -2.0 dB  Q 1.00
+Filter 5:  ON PK   Fc 260 Hz   Gain -4.7 dB  Q 0.90
 Filter 6:  ON PK   Fc 400 Hz   Gain -4.0 dB  Q 0.90
-# --- MIDS: natural, hollow-free vocals and dialogue ---
-# The old 600 Hz cut plus the strong 1600 Hz boost left 600-1200 Hz
-# recessed, which reads as "hollow". Fill that gap and soften the peak.
-Filter 7:  ON PK   Fc 900 Hz    Gain +1.5 dB  Q 1.00
-Filter 8:  ON PK   Fc 1600 Hz   Gain +1.0 dB  Q 1.00
-Filter 9:  ON PK   Fc 2800 Hz   Gain +0.5 dB  Q 1.20
 
-# --- TREBLE: clean air and detail ---
-# A smooth, open top: gentle presence at 4.5 kHz, air at 8 kHz, and a
-# 10 kHz shelf for space.
-Filter 10: ON PK   Fc 4500 Hz   Gain +0.5 dB  Q 2.00
-Filter 11: ON PK   Fc 6500 Hz   Gain  0.0 dB  Q 2.50
-Filter 12: ON PK   Fc 8000 Hz   Gain +1.0 dB  Q 1.00
-Filter 13: ON HSC  Fc 10000 Hz  Gain +4.5 dB  Q 0.70
+# --- MIDS: natural, full, hollow-free ---
+# 600 Hz gets a small +0.5 dB lift (not a cut) to gently fill the low-mid
+# dip; 900 Hz fills the vocal body; 1600/2800 stay smooth and un-nasal.
+Filter 7:  ON PK   Fc 600 Hz   Gain +0.5 dB  Q 1.00
+Filter 8:  ON PK   Fc 900 Hz   Gain +1.5 dB  Q 1.00
+Filter 9:  ON PK   Fc 1600 Hz  Gain +1.0 dB  Q 1.00
+Filter 10: ON PK   Fc 2800 Hz  Gain +0.5 dB  Q 1.20
+
+# --- TREBLE: clean air, detail and space ---
+Filter 11: ON PK   Fc 4500 Hz  Gain +0.5 dB  Q 2.00
+Filter 12: ON PK   Fc 6500 Hz  Gain  0.0 dB  Q 2.50
+Filter 13: ON PK   Fc 8000 Hz  Gain +1.0 dB  Q 1.00
+Filter 14: ON HSC  Fc 10000 Hz Gain +4.5 dB  Q 0.70
 
 # ===== IMPORTANT: Preamp MUST stay on line 1 =====
-# PipeWire's param_eq parser reads ONLY the first line for the preamp.
-
 # ===== Tweak by ear =====
-#   more sweet punch  -> Filter 3 to +2.5 (above that brings the boom back)
-#   bass too lean     -> Filter 4 to -1.5, Filter 5 to -4.5
-#   hollow/peaky bass -> Filter 3 to +1, Filter 2 to -3
-#   still boomy       -> Filter 1 to -9, Filter 2 to -6
-#   still thick/boxy  -> Filter 4 to -6, Filter 5 to -7
-#   still hollow      -> Filter 7 to +2.5, Filter 8 to +0.5
-#   too full/nasal    -> Filter 7 to +0.5, Filter 8 to +1.5
-#   voices shouty     -> Filter 9 to 0
-#   more space/air    -> Filter 12 to +1.5, Filter 13 to +5
-#   too bright/hissy  -> Filter 13 to +4
-#   rumble came back  -> Filter 1 to -9, Filter 2 to -6
-#   detail too sharp  -> Filter 10 to 0
-#   want more detail  -> Filter 12 to +1.5
+#   still a touch boomy -> Filter 1 to -8.5, Filter 2 to -4.5
+#   bass too lean/thin  -> Filter 2 to -3.0, Filter 4 to -1.5
+#   more punch          -> Filter 3 to +2.0 (max +2.5 before boom returns)
+#   more body at 600    -> Filter 7 to +0.8 (above +1.5 gets boxy)
+#   more space/air      -> Filter 13 to +1.5, Filter 14 to +5.0
+#   too bright          -> Filter 14 to +4.0
