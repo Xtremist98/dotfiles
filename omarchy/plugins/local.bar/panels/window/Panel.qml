@@ -315,7 +315,7 @@ Panel {
     // System & Utilities
     "pavucontrol": ["󰓃", "Volume Control"],
     "org.kde.dolphin": ["", "Dolphin"],
-    "dev.noctalia.luciole": ["", "Files"],
+    "folio": ["", "Files"],
     "dolphin": ["", "Dolphin"],
     "localsend": ["", "LocalSend"],
     "xed": ["󰷈", "Text-Editor"],
@@ -328,7 +328,8 @@ Panel {
     "cliamp": ["󰝚", "Music"],
     "org.gnome.DiskUtility": ["󰋊", "Disks"],
     "org.omarchy.opencode": ["󰆡", "OpenCode"],
-    "org.omarchy.agent": ["󰚩", "AI-Agent"]
+    "org.omarchy.agent": ["󰚩", "AI-Agent"],
+    "dev.noctalia.luciole": ["", "Files"]
     
   })
 

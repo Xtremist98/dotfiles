@@ -25,7 +25,6 @@
           "omarchy.power"
         ],
         [
-          "omarchy.mv7plus",
           "linuxer.agents",
           "linuxer.tailscale",
           "wian47.removable-drives"
@@ -130,9 +129,6 @@
           "id": "omarchy.tray",
           "source": "~/.config/omarchy/plugins/local.bar/widgets/Tray.qml",
           "type": "qml"
-        },
-        {
-          "id": "omarchy.mv7plus"
         },
         {
           "color": "color02",
@@ -243,6 +239,9 @@
     },
     {
       "id": "io.github.smoothpixels.cursor-accent"
+    },
+    {
+      "id": "typecraft.omacast"
     }
   ],
   "version": 1

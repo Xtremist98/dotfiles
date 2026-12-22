@@ -16,9 +16,13 @@
 # so the fill is the same dark accent tint as `primary` (22% accent over the
 # flat background, Espressuccin #393c2b) with normal cream ink via
 # `on_primary_container` — no bright accent block and no green label.
-# `secondary` is the accent so keyboard focus rings stay visible, and
-# `secondary_container` is a dark accent tint for focused menu rows. Hover is
-# the subtler 15% tint (#2f3023).
+# `secondary` matches the selection fill (#393c2b) so keyboard focus rings and
+# focused selections use the same muted tone instead of an accent-green outline,
+# with cream ink via `on_secondary`; `secondary_container` is a slightly darker
+# accent tint (#313224) for focused menu rows. Hover is the subtler 15% tint (#2f3023). Destructive actions never use a pink accent
+# block: `error` is a muted warm grey (#6c6557) for resting destructive menu
+# labels and destructive button fill, while `error_container` is the selection
+# fill (#393c2b) for hovered/focused destructive rows; labels stay cream ink.
 
 # Automatic — used when Luciole's Color Scheme is "auto" (the default).
 [colors]
@@ -27,8 +31,8 @@ on_primary = "#d1c4a9"
 primary_container = "#393c2b"
 on_primary_container = "#d1c4a9"
 
-secondary = "#A7C080"
-on_secondary = "#1a1713"
+secondary = "#393c2b"
+on_secondary = "#d1c4a9"
 secondary_container = "#313224"
 on_secondary_container = "#d1c4a9"
 
@@ -37,10 +41,10 @@ on_tertiary = "#1a1713"
 tertiary_container = "#a7798d"
 on_tertiary_container = "#D699B6"
 
-error = "#E67E80"
-on_error = "#1a1713"
-error_container = "#b36465"
-on_error_container = "#E67E80"
+error = "#6c6557"
+on_error = "#d1c4a9"
+error_container = "#393c2b"
+on_error_container = "#d1c4a9"
 
 surface = "#1a1713"
 surface_container_low = "#1a1713"
@@ -64,8 +68,8 @@ on_primary = "#d1c4a9"
 primary_container = "#393c2b"
 on_primary_container = "#d1c4a9"
 
-secondary = "#A7C080"
-on_secondary = "#1a1713"
+secondary = "#393c2b"
+on_secondary = "#d1c4a9"
 secondary_container = "#313224"
 on_secondary_container = "#d1c4a9"
 
@@ -74,10 +78,10 @@ on_tertiary = "#1a1713"
 tertiary_container = "#a7798d"
 on_tertiary_container = "#D699B6"
 
-error = "#E67E80"
-on_error = "#1a1713"
-error_container = "#b36465"
-on_error_container = "#E67E80"
+error = "#6c6557"
+on_error = "#d1c4a9"
+error_container = "#393c2b"
+on_error_container = "#d1c4a9"
 
 surface = "#1a1713"
 surface_container_low = "#1a1713"
@@ -101,8 +105,8 @@ on_primary = "#d1c4a9"
 primary_container = "#393c2b"
 on_primary_container = "#d1c4a9"
 
-secondary = "#A7C080"
-on_secondary = "#1a1713"
+secondary = "#393c2b"
+on_secondary = "#d1c4a9"
 secondary_container = "#313224"
 on_secondary_container = "#d1c4a9"
 
@@ -111,10 +115,10 @@ on_tertiary = "#1a1713"
 tertiary_container = "#a7798d"
 on_tertiary_container = "#D699B6"
 
-error = "#E67E80"
-on_error = "#1a1713"
-error_container = "#b36465"
-on_error_container = "#E67E80"
+error = "#6c6557"
+on_error = "#d1c4a9"
+error_container = "#393c2b"
+on_error_container = "#d1c4a9"
 
 surface = "#1a1713"
 surface_container_low = "#1a1713"

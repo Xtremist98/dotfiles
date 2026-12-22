@@ -3,6 +3,9 @@
 
 Used as a Luciole .thumbnailer helper: reads the source file, writes a PNG.
 Colors come from the environment so the theme-set hook can keep them current.
+
+The page carries the file's extension in a badge at the bottom-left, the way
+Folio's page stand-ins and Luciole's flat mimetype icons do.
 """
 
 import os
@@ -17,8 +20,40 @@ def blend(a: str, b: str, t: float) -> str:
     return "#" + "".join(f"{round(x * (1 - t) + y * t):02x}" for x, y in zip(ca, cb))
 
 
+def badge_text(path: str) -> str:
+    """The file's extension in Folio's badge style: upper case, at most 4."""
+    name = os.path.basename(path)
+    if name.startswith(".") and name.count(".") == 1:
+        ext = name[1:]
+    else:
+        ext = os.path.splitext(name)[1].lstrip(".")
+    return ext.upper()[:4]
+
+
+def load_font(paths: list[str], size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    for path in paths:
+        try:
+            return ImageFont.truetype(path, size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
+
+
+def fit_text(draw: ImageDraw.ImageDraw, text: str, font, limit: float) -> str:
+    if not text or draw.textlength(text, font=font) <= limit:
+        return text
+    low, high = 0, len(text)
+    while low < high:
+        middle = (low + high + 1) // 2
+        if draw.textlength(text[:middle], font=font) <= limit:
+            low = middle
+        else:
+            high = middle - 1
+    return text[:low]
+
+
 def main() -> int:
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in (4, 8):
         return 1
     src, dst, raw_size = sys.argv[1], sys.argv[2], sys.argv[3]
     try:
@@ -26,9 +61,17 @@ def main() -> int:
     except ValueError:
         return 1
 
-    paper = os.environ.get("LUCIOLE_PAPER", "#29251f")
-    ink = os.environ.get("LUCIOLE_INK", "#d1c4a9")
-    bar = os.environ.get("LUCIOLE_BAR", "#7fbbb3")
+    def color_arg(index: int, name: str, fallback: str) -> str:
+        if len(sys.argv) > index:
+            value = sys.argv[index].lstrip("#")
+            if len(value) == 6:
+                return "#" + value
+        return os.environ.get(name, fallback)
+
+    paper = color_arg(4, "LUCIOLE_PAPER", "#29251f")
+    ink = color_arg(5, "LUCIOLE_INK", "#d1c4a9")
+    bar = color_arg(6, "LUCIOLE_BAR", "#7fbbb3")
+    badge_ink = color_arg(7, "LUCIOLE_BG", blend(paper, "#000000", 0.55))
 
     try:
         with open(src, "rb") as fh:
@@ -43,7 +86,16 @@ def main() -> int:
     font_path = "/usr/share/fonts/noto/NotoSansMono-Regular.ttf"
     if not os.path.exists(font_path):
         font_path = "/usr/share/fonts/Adwaita/AdwaitaMono-Regular.ttf"
-    font = ImageFont.truetype(font_path, max(7, size // 17))
+    font = load_font([font_path], max(7, size // 17))
+    badge_size = max(7, size // 14)
+    badge_font = load_font(
+        [
+            "/usr/share/fonts/noto/NotoSans-Bold.ttf",
+            "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/noto/NotoSansMono-Bold.ttf",
+        ],
+        badge_size,
+    )
 
     image = Image.new("RGB", (size, size), paper)
     draw = ImageDraw.Draw(image)
@@ -51,7 +103,12 @@ def main() -> int:
     margin = max(2, int(size * 0.06))
     left, top = margin, margin
     right, bottom = size - margin, size - margin
-    draw.rectangle((left, top, right, bottom), fill=paper, outline=blend(paper, ink, 0.16), width=1)
+    draw.rectangle(
+        (left, top, right, bottom),
+        fill=paper,
+        outline=blend(paper, ink, 0.16),
+        width=max(1, size // 128),
+    )
 
     page_w, page_h = right - left, bottom - top
     bar_x = left + int(page_w * 0.12)
@@ -60,20 +117,47 @@ def main() -> int:
     bar_h = max(2, size // 28)
     draw.rectangle((bar_x, bar_y, bar_x + bar_w, bar_y + bar_h), fill=bar)
 
+    label = badge_text(src)
+    pad = max(2, size // 48)
+    if label:
+        badge_h = max(10, badge_size + 2 * pad)
+        badge_w = int(draw.textlength(label, font=badge_font)) + 2 * pad
+        badge_y = bottom - max(2, size // 32) - badge_h
+        badge_x = left
+        text_bottom = badge_y - max(2, size // 40)
+    else:
+        badge_w = badge_h = badge_y = 0
+        badge_x = left
+        text_bottom = bottom - max(2, size // 24)
+
     x = bar_x
     y = bar_y + bar_h + max(2, size // 40)
     limit_x = left + int(page_w * 0.90)
     line_h = max(4, int(font.size * 1.35))
 
     index = 0
-    while index < len(lines) and y + font.size < bottom:
+    while index < len(lines) and y + font.size < text_bottom:
         line = lines[index].replace("\t", "    ").rstrip()
         index += 1
-        while line and font.getlength(line) > limit_x - x:
-            line = line[:-1]
+        line = fit_text(draw, line[:4096], font, limit_x - x)
         if line:
             draw.text((x, y), line, font=font, fill=ink)
         y += line_h
+
+    # Extension badge at the bottom-left, inside the page.
+    if label:
+        draw.rectangle(
+            (badge_x, badge_y, badge_x + badge_w, badge_y + badge_h), fill=bar
+        )
+        draw.text(
+            (
+                badge_x + pad,
+                badge_y + (badge_h - badge_size) // 2 - max(1, badge_size // 8),
+            ),
+            label,
+            font=badge_font,
+            fill=badge_ink,
+        )
 
     image.save(dst, "PNG")
     return 0

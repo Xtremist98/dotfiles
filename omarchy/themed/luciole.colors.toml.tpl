@@ -16,9 +16,13 @@
 # so the fill is the same dark accent tint as `primary` (22% accent over the
 # flat background, Espressuccin #393c2b) with normal cream ink via
 # `on_primary_container` — no bright accent block and no green label.
-# `secondary` is the accent so keyboard focus rings stay visible, and
-# `secondary_container` is a dark accent tint for focused menu rows. Hover is
-# the subtler 15% tint (#2f3023).
+# `secondary` matches the selection fill (#393c2b) so keyboard focus rings and
+# focused selections use the same muted tone instead of an accent-green outline,
+# with cream ink via `on_secondary`; `secondary_container` is a slightly darker
+# accent tint (#313224) for focused menu rows. Hover is the subtler 15% tint (#2f3023). Destructive actions never use a pink accent
+# block: `error` is a muted warm grey (#6c6557) for resting destructive menu
+# labels and destructive button fill, while `error_container` is the selection
+# fill (#393c2b) for hovered/focused destructive rows; labels stay cream ink.
 
 # Automatic — used when Luciole's Color Scheme is "auto" (the default).
 [colors]
@@ -27,8 +31,8 @@ on_primary = "{{ foreground }}"
 primary_container = "{{ mix background accent 22% }}"
 on_primary_container = "{{ foreground }}"
 
-secondary = "{{ accent }}"
-on_secondary = "{{ background }}"
+secondary = "{{ mix background accent 22% }}"
+on_secondary = "{{ foreground }}"
 secondary_container = "{{ mix background accent 16% }}"
 on_secondary_container = "{{ foreground }}"
 
@@ -37,10 +41,10 @@ on_tertiary = "{{ background }}"
 tertiary_container = "{{ mix magenta background 25% }}"
 on_tertiary_container = "{{ magenta }}"
 
-error = "{{ red }}"
-on_error = "{{ background }}"
-error_container = "{{ mix red background 25% }}"
-on_error_container = "{{ red }}"
+error = "{{ mix background foreground 45% }}"
+on_error = "{{ foreground }}"
+error_container = "{{ mix background accent 22% }}"
+on_error_container = "{{ foreground }}"
 
 surface = "{{ background }}"
 surface_container_low = "{{ background }}"
@@ -64,8 +68,8 @@ on_primary = "{{ foreground }}"
 primary_container = "{{ mix background accent 22% }}"
 on_primary_container = "{{ foreground }}"
 
-secondary = "{{ accent }}"
-on_secondary = "{{ background }}"
+secondary = "{{ mix background accent 22% }}"
+on_secondary = "{{ foreground }}"
 secondary_container = "{{ mix background accent 16% }}"
 on_secondary_container = "{{ foreground }}"
 
@@ -74,10 +78,10 @@ on_tertiary = "{{ background }}"
 tertiary_container = "{{ mix magenta background 25% }}"
 on_tertiary_container = "{{ magenta }}"
 
-error = "{{ red }}"
-on_error = "{{ background }}"
-error_container = "{{ mix red background 25% }}"
-on_error_container = "{{ red }}"
+error = "{{ mix background foreground 45% }}"
+on_error = "{{ foreground }}"
+error_container = "{{ mix background accent 22% }}"
+on_error_container = "{{ foreground }}"
 
 surface = "{{ background }}"
 surface_container_low = "{{ background }}"
@@ -101,8 +105,8 @@ on_primary = "{{ foreground }}"
 primary_container = "{{ mix background accent 22% }}"
 on_primary_container = "{{ foreground }}"
 
-secondary = "{{ accent }}"
-on_secondary = "{{ background }}"
+secondary = "{{ mix background accent 22% }}"
+on_secondary = "{{ foreground }}"
 secondary_container = "{{ mix background accent 16% }}"
 on_secondary_container = "{{ foreground }}"
 
@@ -111,10 +115,10 @@ on_tertiary = "{{ background }}"
 tertiary_container = "{{ mix magenta background 25% }}"
 on_tertiary_container = "{{ magenta }}"
 
-error = "{{ red }}"
-on_error = "{{ background }}"
-error_container = "{{ mix red background 25% }}"
-on_error_container = "{{ red }}"
+error = "{{ mix background foreground 45% }}"
+on_error = "{{ foreground }}"
+error_container = "{{ mix background accent 22% }}"
+on_error_container = "{{ foreground }}"
 
 surface = "{{ background }}"
 surface_container_low = "{{ background }}"

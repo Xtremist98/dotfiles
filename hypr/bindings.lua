@@ -56,3 +56,5 @@ hl.bind(
 	hl.dsp.exec_cmd("omarchy launch or focus tui cliamp /mnt/media/Music-Audio"),
 	{ description = "cliamp" }
 )
+
+

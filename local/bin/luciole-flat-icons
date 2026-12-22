@@ -320,6 +320,123 @@ def mime_kind(name: str) -> str:
     return "other"
 
 
+_PRIMARY_EXTENSIONS: dict[str, str] | None = None
+
+# Common extensions where shared-mime-info's heaviest glob is a less familiar
+# spelling, or where the type has no globs at all.
+_MIME_BADGE_OVERRIDES = {
+    "text/plain": "txt",
+    "text/x-generic": "txt",
+    "text/html": "html",
+    "text/x-markdown": "md",
+    "text/x-tex": "tex",
+    "text/x-makefile": "make",
+    "text/x-c++src": "cpp",
+    "text/x-c++hdr": "hpp",
+    "text/x-rust": "rs",
+    "text/x-php": "php",
+    "text/x-ruby": "rb",
+    "text/x-perl": "pl",
+    "text/x-sql": "sql",
+    "text/x-diff": "diff",
+    "text/x-javascript": "js",
+    "application/xml": "xml",
+    "application/yaml": "yaml",
+    "application/x-yaml": "yaml",
+    "application/javascript": "js",
+    "application/ecmascript": "js",
+    "application/x-desktop": "desktop",
+    "application/x-shellscript": "sh",
+    "application/x-python": "py",
+    "application/x-lua": "lua",
+    "application/x-ruby": "rb",
+    "application/x-perl": "pl",
+    "application/x-php": "php",
+    "application/x-httpd-php": "php",
+    "application/sql": "sql",
+    "application/x-font-ttf": "ttf",
+    "application/x-font-otf": "otf",
+    "application/vnd.oasis.opendocument.database": "odb",
+    "application/vnd.ms-excel": "xls",
+    "application/vnd.ms-powerpoint": "ppt",
+    "application/vnd.appimage": "app",
+    "application/vnd.sqlite3": "sql",
+    "application/x-sqlite3": "sql",
+    "application/x-sqlite2": "sql",
+    "application/x-iso9660-image": "iso",
+    "application/x-cd-image": "iso",
+    "application/vnd.flatpak": "flat",
+    "application/vnd.flatpak.ref": "flat",
+    "application/vnd.flatpak.repo": "flat",
+    "application/octet-stream": "bin",
+    "application/x-generic": "file",
+    "application/x-zerosize": "empt",
+    "application/x-executable": "bin",
+    "application/x-pie-executable": "bin",
+    "application/x-sharedlib": "so",
+    "application/x-object": "o",
+    "application/x-mach-binary": "bin",
+    "application/x-ms-dos-executable": "exe",
+    "application/x-msdownload": "exe",
+    "application/vnd.microsoft.portable-executable": "exe",
+    "application/x-msi": "msi",
+    "application/x-shared-library-la": "la",
+    "application/x-font-type1": "pfb",
+    "application/vnd.ms-fontobject": "eot",
+    "image/jpeg": "jpg",
+    "image/svg+xml": "svg",
+    "video/mp4": "mp4",
+}
+
+
+def primary_extensions() -> dict[str, str]:
+    """The primary extension for every MIME type in the shared MIME database."""
+    global _PRIMARY_EXTENSIONS
+    if _PRIMARY_EXTENSIONS is not None:
+        return _PRIMARY_EXTENSIONS
+    entries: dict[str, list[tuple[int, str]]] = {}
+    try:
+        with open("/usr/share/mime/globs2", encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                if not line or line.startswith("#"):
+                    continue
+                parts = line.rstrip("\n").split(":", 2)
+                if len(parts) != 3:
+                    continue
+                weight, mime, glob = parts
+                if not glob.startswith("*."):
+                    continue
+                ext = glob[2:].split(":", 1)[0].lower()
+                if not ext or len(ext) > 6 or not ext.isalnum():
+                    continue
+                try:
+                    score = int(weight)
+                except ValueError:
+                    continue
+                entries.setdefault(mime, []).append((score, ext))
+    except OSError:
+        _PRIMARY_EXTENSIONS = {}
+        return _PRIMARY_EXTENSIONS
+    primary: dict[str, str] = {}
+    for mime, items in entries.items():
+        top = max(score for score, _ in items)
+        candidates = sorted({ext for score, ext in items if score == top},
+                            key=lambda e: (len(e), e))
+        primary[mime] = candidates[0]
+    _PRIMARY_EXTENSIONS = primary
+    return primary
+
+
+def icon_mime(name: str) -> str:
+    n = name[:-4] if name.endswith(".svg") else name
+    for prefix in ("text-", "application-", "image-", "audio-", "video-",
+                   "font-", "model-", "message-", "chemical-", "inode-",
+                   "multipart-"):
+        if n.startswith(prefix):
+            return prefix[:-1] + "/" + n[len(prefix):]
+    return ""
+
+
 def mime_badge(name: str) -> str:
     n = name[:-4] if name.endswith(".svg") else name
     badges = {
@@ -333,7 +450,13 @@ def mime_badge(name: str) -> str:
         "application-x-bzip2": "BZ2", "application-x-iso9660-image": "ISO",
         "application-epub+zip": "EPUB",
     }
-    return badges.get(n, "")
+    if n in badges:
+        return badges[n]
+    mime = icon_mime(n)
+    if not mime:
+        return ""
+    ext = _MIME_BADGE_OVERRIDES.get(mime) or primary_extensions().get(mime, "")
+    return ext.upper()[:4] if ext else ""
 
 
 def write_page_svg(path: str, fill: str, fg: str, bg: str, heading: str,
@@ -455,10 +578,10 @@ def write_mimetype_icons(fill: str, fg: str, bg: str, dark_bg: str,
         kind = mime_kind(name)
         if kind == "audio":
             badge = mime_extension(name)
-        elif kind == "archive":
-            badge = mime_badge(name)
-        else:
+        elif kind == "video":
             badge = ""
+        else:
+            badge = mime_badge(name)
         key = (kind, badge)
         if key not in bases:
             suffix = f"-{badge.lower()}" if badge else ""

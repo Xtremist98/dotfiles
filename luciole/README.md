@@ -19,19 +19,36 @@ Luciole-only setup. Paths below are relative to `Dots/` unless stated.
 | `omarchy/icon-backup/templates/dev.noctalia.luciole.svg.tpl` | `~/.config/omarchy/icon-backup/templates/dev.noctalia.luciole.svg.tpl` |
 | `omarchy/shell.json` | `~/.config/omarchy/shell.json` (dock: Luciole instead of Folio/Dolphin) |
 | `local/bin/omarchy-launch-files` | `~/.local/bin/omarchy-launch-files` (shadows Omarchy's hard-coded Folio launcher) |
-| `local/bin/luciole-flat-icons` | `~/.local/bin/luciole-flat-icons` |
-| `local/bin/luciole-text-thumbnailer` | `/usr/local/bin/luciole-text-thumbnailer` (install with `sudo install -m 0755`) |
+| `local/bin/luciole-flat-icons` | `~/.local/bin/luciole-flat-icons` (flat folders, actions, and mimetype pages with extension badges) |
+| `local/bin/luciole-text-thumbnailer` | `~/.local/bin/luciole-text-thumbnailer` (real text page with extension badge) |
 | `local/share/icons/LucioleFlat/` | `~/.local/share/icons/LucioleFlat/` |
 | `local/share/applications/dev.noctalia.luciole.desktop` | `~/.local/share/applications/dev.noctalia.luciole.desktop` (`Name=Files`) |
-| `local/share/thumbnailers/luciole-text.thumbnailer` | `~/.local/share/thumbnailers/luciole-text.thumbnailer` |
+| `local/share/thumbnailers/luciole-text.thumbnailer` | `~/.local/share/thumbnailers/luciole-text.thumbnailer` (353 text-like MIME types, including `text/x-lua`) |
 | `xdg-desktop-portal/hyprland-portals.conf` | `~/.config/xdg-desktop-portal/hyprland-portals.conf` |
 | `mimeapps.list` | `~/.config/mimeapps.list` |
+| `gtk-3.0/bookmarks` | `~/.config/gtk-3.0/bookmarks` (Luciole/GTK pinned folders) |
 | `hypr/bindings.lua` | `~/.config/hypr/bindings.lua` (`SUPER + Z` -> Luciole) |
 
 Generated files deliberately NOT backed up (recreated automatically):
 `~/.config/luciole/colors.toml`, `~/.local/state/omarchy/current/theme/luciole.colors.toml`,
 `~/.local/state/omarchy/current/icons/dev.noctalia.luciole.svg`, and the symlink in
 `~/.local/share/icons/hicolor/scalable/apps/`.
+
+## Text thumbnails and badges
+
+- `luciole-text.thumbnailer` registers `luciole-text-thumbnailer` for 353 text-like
+  MIME types (all `text/*` plus structured text such as JSON, XML, YAML, TOML,
+  configuration files, and `text/x-lua`).
+- The helper renders the file's real text onto a square page and draws its
+  extension as a bottom-left badge (uppercase, first 4 characters), the same
+  badge style Folio used. Binary files fail cleanly and fall back to the icon theme.
+- `luciole-flat-icons` draws the same extension badges on text, PDF, image, and
+  other page-style mimetype icons; ZIP/GZ/7Z/TAR archive badges remain.
+- `72-luciole-text-thumbnails` rewrites the thumbnailer's color arguments from
+  the generated `page-text-txt.svg` after every theme change, so the paper, ink,
+  heading, badge, and background colors follow the live palette.
+- After restoring, run the theme hooks / restart Luciole so the `.thumbnailer`
+  registration and color arguments are picked up.
 
 ## Settings not stored in files
 
@@ -65,4 +82,5 @@ clear thumbnail cache once via Settings → Thumbnails → Clear Cache if needed
 ## Pinned folders
 
 Your pins live in `~/.config/gtk-3.0/bookmarks` (GTK standard); Luciole reads and
-writes that file. Keep it in sync with any separate dotfiles backup.
+writes that file. Its backup is `gtk-3.0/bookmarks` in `Dots/`; restore it there
+before opening Luciole when setting up a new machine.
