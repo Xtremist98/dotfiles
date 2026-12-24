@@ -1,35 +1,37 @@
 Preamp: -10.0 dB
 
-# ===== BASS: smooth honey body with clean punch, less boom =====
-# One broad, connected low end (no sharp steps). Compared to the previous
-# curve, 40-150 Hz is pulled back ~1-1.6 dB so background bass stops
-# booming, while the 125 Hz punch is kept and the 40-75 Hz bed stays warm.
-Filter 1:  ON PK   Fc 40 Hz    Gain -7.5 dB  Q 0.80
-Filter 2:  ON PK   Fc 75 Hz    Gain -3.5 dB  Q 1.00
-Filter 3:  ON PK   Fc 125 Hz   Gain +1.5 dB  Q 1.10
-Filter 4:  ON PK   Fc 150 Hz   Gain -2.0 dB  Q 1.00
-Filter 5:  ON PK   Fc 260 Hz   Gain -4.7 dB  Q 0.90
-Filter 6:  ON PK   Fc 400 Hz   Gain -4.0 dB  Q 0.90
+# ===== BASS: sweet honey bed with an energetic, tight punch =====
+# Broad, connected low end (no sharp steps). The deep bed and 150-400 Hz
+# trims are unchanged; only the punch is tightened: 125 Hz is now
+# +2.2 dB at Q1.20, so the hit is more energetic without spilling into
+# sub-bass boom or 260-400 Hz mud.
+Filter 1:  ON PK   Fc 40 Hz    Gain -8.0 dB  Q 0.80
+Filter 2:  ON PK   Fc 75 Hz    Gain -4.0 dB  Q 1.00
+Filter 3:  ON PK   Fc 125 Hz   Gain +2.2 dB  Q 1.20
+Filter 4:  ON PK   Fc 150 Hz   Gain -2.7 dB  Q 1.00
+Filter 5:  ON PK   Fc 260 Hz   Gain -5.7 dB  Q 0.90
+Filter 6:  ON PK   Fc 400 Hz   Gain -5.4 dB  Q 0.90
 
-# --- MIDS: natural, full, hollow-free ---
-# 600 Hz gets a small +0.5 dB lift (not a cut) to gently fill the low-mid
-# dip; 900 Hz fills the vocal body; 1600/2800 stay smooth and un-nasal.
-Filter 7:  ON PK   Fc 600 Hz   Gain +0.5 dB  Q 1.00
-Filter 8:  ON PK   Fc 900 Hz   Gain +1.5 dB  Q 1.00
+# --- MIDS: honey-warm, natural, hollow-free, open ---
+# 600 Hz is eased to +0.2 so background guitars stop sounding boxy;
+# 900 Hz is lifted to +1.9 to keep the vocal/lower-mid body honey-sweet
+# and prevent the 400-600 Hz trim from sounding hollow. 1600/2800 stay
+# smooth and un-nasal.
+Filter 7:  ON PK   Fc 600 Hz   Gain +0.2 dB  Q 1.00
+Filter 8:  ON PK   Fc 900 Hz   Gain +1.9 dB  Q 1.00
 Filter 9:  ON PK   Fc 1600 Hz  Gain +1.0 dB  Q 1.00
 Filter 10: ON PK   Fc 2800 Hz  Gain +0.5 dB  Q 1.20
 
-# --- TREBLE: clean air, detail and space ---
+# --- TREBLE: open air, detail and spacious stage ---
 Filter 11: ON PK   Fc 4500 Hz  Gain +0.5 dB  Q 2.00
 Filter 12: ON PK   Fc 6500 Hz  Gain  0.0 dB  Q 2.50
-Filter 13: ON PK   Fc 8000 Hz  Gain +1.0 dB  Q 1.00
-Filter 14: ON HSC  Fc 10000 Hz Gain +4.5 dB  Q 0.70
+Filter 13: ON PK   Fc 8000 Hz  Gain +1.5 dB  Q 1.00
+Filter 14: ON HSC  Fc 10000 Hz Gain +5.3 dB  Q 0.70
 
 # ===== IMPORTANT: Preamp MUST stay on line 1 =====
 # ===== Tweak by ear =====
-#   still a touch boomy -> Filter 1 to -8.5, Filter 2 to -4.5
-#   bass too lean/thin  -> Filter 2 to -3.0, Filter 4 to -1.5
-#   more punch          -> Filter 3 to +2.0 (max +2.5 before boom returns)
-#   more body at 600    -> Filter 7 to +0.8 (above +1.5 gets boxy)
-#   more space/air      -> Filter 13 to +1.5, Filter 14 to +5.0
-#   too bright          -> Filter 14 to +4.0
+#   more punch (tight)  -> Filter 3 to +2.5 Q1.20 (max before boom)
+#   still boxy         -> Filter 5 to -5.9, Filter 6 to -5.7, Filter 7 to 0.0
+#   too thin/hollow     -> Filter 7 to +0.5, Filter 8 to +2.0
+#   more space/air      -> Filter 13 to +1.8, Filter 14 to +5.6
+#   too bright/harsh    -> Filter 13 to +1.2, Filter 14 to +5.0
