@@ -38,7 +38,8 @@ Generated files deliberately NOT backed up (recreated automatically):
 
 - `luciole-text.thumbnailer` registers `luciole-text-thumbnailer` for 353 text-like
   MIME types (all `text/*` plus structured text such as JSON, XML, YAML, TOML,
-  configuration files, and `text/x-lua`).
+  configuration files, and `text/x-lua`), excluding `application/x-desktop` so
+  `.desktop` files keep their application icons.
 - The helper renders the file's real text onto a square page and draws its
   extension as a bottom-left badge (uppercase, first 4 characters), the same
   badge style Folio used. Binary files fail cleanly and fall back to the icon theme.

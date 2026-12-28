@@ -60,6 +60,8 @@ def main() -> int:
         size = max(32, int(raw_size))
     except ValueError:
         return 1
+    if os.path.basename(src).endswith(".desktop"):
+        return 1  # .desktop files should show their application icon, not text
 
     def color_arg(index: int, name: str, fallback: str) -> str:
         if len(sys.argv) > index:
