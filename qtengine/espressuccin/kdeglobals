@@ -1,5 +1,5 @@
 [ColorEffects:Disabled]
-Color=124,116,104
+Color=146,138,123
 ColorAmount=0
 ColorEffect=0
 ContrastAmount=0.65
@@ -9,7 +9,7 @@ IntensityEffect=0
 
 [ColorEffects:Inactive]
 ChangeSelectionColor=true
-Color=124,116,104
+Color=146,138,123
 ColorAmount=0.025
 ColorEffect=2
 ContrastAmount=0.1

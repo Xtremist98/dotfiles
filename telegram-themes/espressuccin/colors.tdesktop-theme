@@ -4,7 +4,7 @@
 //
 //  Palette:
 //    background        #1a1713 (all surfaces flat)        selection         #2e2a24
-//    foreground        #d1c4a9   muted (grey green)     #7c7468
+//    foreground        #d1c4a9   muted (grey green)     #928a7b
 //    dark_fg (subtle)  #8a8274   light_fg               #d1c4a9
 //    bright_fg         #d1c4a9   color0 (terminal blk)  #241f19
 //    accent (sage)     #A7C080   green (sage)           #A7C080
@@ -22,7 +22,7 @@ windowFg: #d1c4a9;
 windowBgOver: #241f19;
 windowBgRipple: #2e2a24;
 windowFgOver: #d1c4a9;
-windowSubTextFg: #7c7468;
+windowSubTextFg: #928a7b;
 windowSubTextFgOver: #8a8274;
 windowBoldFg: #d1c4a9;
 windowBoldFgOver: #d1c4a9;
@@ -63,7 +63,7 @@ menuBgOver: windowBgOver;
 menuBgRipple: windowBgRipple;
 menuIconFg: #8a8274;
 menuIconFgOver: #d1c4a9;
-menuSubmenuArrowFg: #7c7468;
+menuSubmenuArrowFg: #928a7b;
 menuFgDisabled: #5c584e;
 menuSeparatorFg: #2e2a24;
 scrollBarBg: #00000053;
@@ -93,9 +93,9 @@ titleButtonFgOver: #d1c4a9;
 titleButtonCloseBgOver: #A7C080;
 titleButtonCloseFgOver: windowFgActive;
 titleFgActive: #d1c4a9;
-titleFg: #7c7468;
+titleFg: #928a7b;
 trayCounterBg: #A7C080;
-trayCounterBgMute: #7c7468;
+trayCounterBgMute: #928a7b;
 trayCounterFg: #1a1713;
 trayCounterBgMacInvert: #d1c4a9;
 trayCounterFgMacInvert: #1a171301;
@@ -147,7 +147,7 @@ dialogsVerifiedIconFg: windowFgActive;
 dialogsSendingIconFg: #8a8274;
 dialogsSentIconFg: #7FBBB3;
 dialogsUnreadBg: windowBgActive;
-dialogsUnreadBgMuted: #7c7468;
+dialogsUnreadBgMuted: #928a7b;
 dialogsUnreadFg: windowFgActive;
 dialogsBgOver: windowBgOver;
 dialogsNameFgOver: windowBoldFgOver;
@@ -245,7 +245,7 @@ msgInShadow: #00000000;
 msgInShadowSelected: #00000000;
 msgOutShadow: #00000000;
 msgOutShadowSelected: #00000000;
-msgInDateFg: #7c7468;
+msgInDateFg: #928a7b;
 msgInDateFgSelected: #8a8274;
 msgOutDateFg: #8a8274;
 msgOutDateFgSelected: #8a8274;
@@ -307,7 +307,7 @@ msgWaveformInInactive: #5c584e;
 msgWaveformInInactiveSelected: #8a8274;
 msgWaveformOutActive: #7FBBB3;
 msgWaveformOutActiveSelected: #70A59E;
-msgWaveformOutInactive: #7c7468;
+msgWaveformOutInactive: #928a7b;
 msgWaveformOutInactiveSelected: #8a8274;
 msgBotKbOverBgAdd: #ffffff20;
 msgBotKbIconFg: msgServiceFg;
@@ -352,7 +352,7 @@ notificationsBoxScreenBg: dialogsBgActive;
 notificationSampleUserpicFg: windowBgActive;
 notificationSampleCloseFg: #D699B6;
 notificationSampleTextFg: #D699B6;
-notificationSampleNameFg: #7c7468;
+notificationSampleNameFg: #928a7b;
 mainMenuBg: windowBg;
 mainMenuCoverBg: dialogsBgActive;
 mainMenuCoverFg: windowFgActive;
@@ -399,5 +399,5 @@ sideBarTextFgActive: #1a1713;
 sideBarIconFg: #8a8274;
 sideBarIconFgActive: #1a1713;
 sideBarBadgeBg: windowBgActive;
-sideBarBadgeBgMuted: #7c7468;
+sideBarBadgeBgMuted: #928a7b;
 sideBarBadgeFg: windowFgActive;

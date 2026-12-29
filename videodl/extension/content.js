@@ -474,18 +474,18 @@
         }
         .x {
           flex: none; width: 20px; height: 20px; border-radius: 6px; cursor: pointer;
-          background: transparent; border: 0; color: #7c7468; font-size: 16px;
+          background: transparent; border: 0; color: #928a7b; font-size: 16px;
           line-height: 1; padding: 0;
         }
         .x:hover { color: #d1c4a9; background: rgba(209,196,169,.08); }
         .body { padding: 8px 12px 4px; }
-        .status { color: #7c7468; font-size: 12px; padding: 6px 0 8px; }
+        .status { color: #928a7b; font-size: 12px; padding: 6px 0 8px; }
         .status.err { color: #E67E80; }
         .sect { margin-bottom: 10px; }
         .sect[hidden] { display: none; }
         .lbl {
           font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase;
-          color: #7c7468; margin: 0 0 5px;
+          color: #928a7b; margin: 0 0 5px;
         }
         .opt {
           display: flex; align-items: center; gap: 8px; padding: 5px 7px;
@@ -494,7 +494,7 @@
         .opt:hover { background: rgba(209,196,169,.07); }
         .opt input { accent-color: #A7C080; margin: 0; flex: none; }
         .opt span { flex: 1; font-size: 12.5px; }
-        .opt em { color: #7c7468; font-style: normal; font-size: 11px; }
+        .opt em { color: #928a7b; font-style: normal; font-size: 11px; }
         .conv {
           display: flex; align-items: center; gap: 8px; padding: 7px 7px 2px;
           color: #92a08a; font-size: 12px;
@@ -546,7 +546,7 @@
         }
         .dir:focus { outline: 1px solid rgba(167,192,128,.55); }
         .dir:disabled { opacity: .55; }
-        .dir::placeholder { color: #7c7468; }
+        .dir::placeholder { color: #928a7b; }
         .set {
           flex: none; border: 1px solid rgba(167,192,128,.4); background: transparent;
           color: #A7C080; font: inherit; font-size: 11.5px; font-weight: 600;
@@ -564,7 +564,7 @@
         .pick:disabled { opacity: .45; cursor: default; background: transparent; }
         .pick svg { width: 14px; height: 14px; }
         .footrow { display: flex; align-items: center; gap: 8px; }
-        .note { flex: 1; font-size: 11px; color: #7c7468; word-break: break-all; }
+        .note { flex: 1; font-size: 11px; color: #928a7b; word-break: break-all; }
         .note.err { color: #E67E80; }
         .go {
           border: 1px solid rgba(167,192,128,.5); background: rgba(167,192,128,.16);

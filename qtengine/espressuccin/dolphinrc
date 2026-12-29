@@ -6,9 +6,6 @@ MaximumTextWidthIndex=2
 [ContextMenu]
 ShowCopyMoveMenu=true
 
-[DetailsMode]
-ViewFont=noto sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
-
 [ExtractDialog]
 1920x1080 screen: Window-Maximized=true
 
@@ -22,18 +19,16 @@ ViewPropsTimestamp=2026,6,21,3,52,38.378
 
 [IconsMode]
 PreviewSize=96
-ViewFont=noto sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
 
 [InformationPanel]
 dateFormat=ShortFormat
 
+[KDE]
+widgetStyle=folio
+
 [KFileDialog Settings]
 Places Icons Auto-resize=false
 Places Icons Static Size=16
-
-[KDE]
-# Local proxy style: Breeze selection, outline-only hover (no fill).
-widgetStyle=qtengine
 
 [MainWindow]
 MenuBar=Disabled
@@ -49,7 +44,7 @@ warnAboutRisksBeforeActingAsAdmin=false
 IconSize=16
 
 [PreviewSettings]
-Plugins=ffmpegthumbnailer,glycin-image-rs,appimagethumbnail,audiothumbnail,glycin-heif,comicbookthumbnail,cursorthumbnail,djvuthumbnail,ebookthumbnail,exrthumbnail,imagethumbnail,jpegthumbnail,glycin-jxl,kraorathumbnail,windowsexethumbnail,windowsimagethumbnail,opendocumentthumbnail,glycin-svg,svgthumbnail
+Plugins=ffmpegthumbnailer,glycin-image-rs,appimagethumbnail,audiothumbnail,glycin-heif,comicbookthumbnail,cursorthumbnail,djvuthumbnail,ebookthumbnail,exrthumbnail,imagethumbnail,jpegthumbnail,glycin-jxl,kraorathumbnail,windowsexethumbnail,windowsimagethumbnail,opendocumentthumbnail,glycin-svg,svgthumbnail,foliotext
 
 [Toolbar mainToolBar]
 IconSize=16
@@ -59,7 +54,7 @@ ToolButtonStyle=IconOnly
 ColorScheme=espressuccin
 
 [VersionControl]
-enabledPlugins=
+enabledPlugins=Git,Dropbox
 
 [kuick-copy]
 Paths[$e]=$HOME/Dropbox/dotfiles/

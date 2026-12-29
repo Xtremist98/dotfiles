@@ -7,7 +7,7 @@ focus_red = "#E67E80"
 selection = "#2e2a24"
 selection_background = "#2e2a24"
 selection_foreground = "#d1c4a9"
-muted = "#7c7468"
+muted = "#928a7b"
 
 # Warm espresso surfaces — fully flat #1a1713
 background = "#1a1713"

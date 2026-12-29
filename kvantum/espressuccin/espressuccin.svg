@@ -271,7 +271,7 @@
  <g id="slidercursor-focused" transform="matrix(1.2,0,0,1.2,638.8,-15.800242)">
   <rect style="opacity:0.00100002;fill-opacity:0.00392157" width="24" height="24" x="14" y="42" transform="matrix(0.83333333,0,0,0.83333333,-5.6666667,-6)"/>
   <circle style="fill:#1a1713" cx="14" cy="40" r="4" transform="matrix(2.0833333,0,0,2.0833333,-13.166666,-44.333332)"/>
-  <circle style="fill:#7c7468" cx="14" cy="40" r="4" transform="matrix(1.875,0,0,1.875,-10.25,-36)"/>
+  <circle style="fill:#928a7b" cx="14" cy="40" r="4" transform="matrix(1.875,0,0,1.875,-10.25,-36)"/>
  </g>
  <g id="slidercursor-pressed" transform="matrix(1.2,0,0,1.2,668.8,-15.800242)">
   <rect style="opacity:0.00100002;fill-opacity:0.00392157" width="24" height="24" x="14" y="42" transform="matrix(0.83333333,0,0,0.83333333,-5.6666667,-6)"/>
@@ -301,97 +301,97 @@
   <rect style="opacity:0;fill:#1a1713" width="1" height="10" x="29" y="20" transform="matrix(1.3333333,0,0,1,-25.666667,-13)"/>
  </g>
  <g id="scrollbarslider-normal-topright" transform="matrix(0.75,0,0,0.75,220.25,462.74976)">
-  <rect style="opacity:0;fill:#7c7468" width="4" height="4" x="26" y="15" transform="matrix(1.3333333,0,0,1.3333333,-25.666667,-18.333333)"/>
+  <rect style="opacity:0;fill:#928a7b" width="4" height="4" x="26" y="15" transform="matrix(1.3333333,0,0,1.3333333,-25.666667,-18.333333)"/>
   <path style="fill:#1a1713;fill-rule:evenodd" d="m 9,3 v 4 h 4 C 13,4.784 11.216,3 9,3 Z"/>
  </g>
  <g id="scrollbarslider-normal-bottomright" transform="matrix(0.75,0,0,0.75,220.25,467.24976)">
-  <rect style="opacity:0;fill:#7c7468" width="4" height="4" x="26" y="31" transform="matrix(1.3333333,0,0,1.3333333,-25.666667,-24.333333)"/>
+  <rect style="opacity:0;fill:#928a7b" width="4" height="4" x="26" y="31" transform="matrix(1.3333333,0,0,1.3333333,-25.666667,-24.333333)"/>
   <path style="fill:#1a1713;fill-rule:evenodd" d="m 9,21 v -4 h 4 c 0,2.216 -1.784,4 -4,4 z"/>
  </g>
  <g id="scrollbarslider-normal-left" transform="matrix(-0.75,0,0,1,230.75,461.99976)">
   <path style="fill:#1a1713;fill-rule:evenodd" d="m 9,7 v 10 h 4 V 7 Z"/>
-  <rect style="opacity:0;fill:#7c7468" width="1" height="10" x="19" y="20" transform="matrix(-1.3333333,0,0,1,39.666667,-13)"/>
+  <rect style="opacity:0;fill:#928a7b" width="1" height="10" x="19" y="20" transform="matrix(-1.3333333,0,0,1,39.666667,-13)"/>
  </g>
  <g id="scrollbarslider-normal-topleft" transform="matrix(-0.75,0,0,0.75,230.75,462.74976)">
-  <rect style="opacity:0;fill:#7c7468" width="4" height="4" x="19" y="15" transform="matrix(-1.3333333,0,0,1.3333333,39.666667,-18.333333)"/>
+  <rect style="opacity:0;fill:#928a7b" width="4" height="4" x="19" y="15" transform="matrix(-1.3333333,0,0,1.3333333,39.666667,-18.333333)"/>
   <path style="fill:#1a1713;fill-rule:evenodd" d="m 9,3 v 4 h 4 C 13,4.784 11.216,3 9,3 Z"/>
  </g>
  <g id="scrollbarslider-normal-bottomleft" transform="matrix(-0.75,0,0,0.75,230.75,467.24976)">
-  <rect style="opacity:0;fill:#7c7468" width="4" height="4" x="19" y="31" transform="matrix(-1.3333333,0,0,1.3333333,39.666667,-24.333333)"/>
+  <rect style="opacity:0;fill:#928a7b" width="4" height="4" x="19" y="31" transform="matrix(-1.3333333,0,0,1.3333333,39.666667,-24.333333)"/>
   <path style="fill:#1a1713;fill-rule:evenodd" d="m 9,21 v -4 h 4 c 0,2.216 -1.784,4 -4,4 z"/>
  </g>
  <g id="scrollbarslider-normal-top" transform="matrix(0,-0.75,-0.1,0,226.7,474.74976)">
-  <rect style="opacity:0.01;fill:#7c7468" width="1" height="4" x="24" y="15" transform="matrix(0,-10,-1.3333333,0,34.333333,257)"/>
+  <rect style="opacity:0.01;fill:#928a7b" width="1" height="4" x="24" y="15" transform="matrix(0,-10,-1.3333333,0,34.333333,257)"/>
   <path style="fill:#1a1713;fill-rule:evenodd" d="m 9,7 v 10 h 4 V 7 Z"/>
  </g>
  <g id="scrollbarslider-normal-bottom" transform="matrix(0,0.75,-0.1,0,226.7,473.24976)">
-  <rect style="opacity:0;fill:#7c7468" width="1" height="4" x="24" y="31" transform="matrix(0,-10,1.3333333,0,-32.333333,257)"/>
+  <rect style="opacity:0;fill:#928a7b" width="1" height="4" x="24" y="31" transform="matrix(0,-10,1.3333333,0,-32.333333,257)"/>
   <path style="fill:#1a1713;fill-rule:evenodd" d="m 9,7 v 10 h 4 V 7 Z"/>
  </g>
- <rect id="scrollbarslider-focused" style="fill:#7c7468" width="1" height="10" x="240" y="469"/>
+ <rect id="scrollbarslider-focused" style="fill:#928a7b" width="1" height="10" x="240" y="469"/>
  <g id="scrollbarslider-focused-right" transform="matrix(0.75,0,0,1,235.25,461.99976)">
-  <path style="fill:#7c7468;fill-rule:evenodd" d="m 9,7 v 10 h 4 V 7 Z"/>
-  <rect style="opacity:0;fill:#7c7468" width="1" height="10" x="29" y="42" transform="matrix(1.3333333,0,0,1,-25.666667,-35)"/>
+  <path style="fill:#928a7b;fill-rule:evenodd" d="m 9,7 v 10 h 4 V 7 Z"/>
+  <rect style="opacity:0;fill:#928a7b" width="1" height="10" x="29" y="42" transform="matrix(1.3333333,0,0,1,-25.666667,-35)"/>
  </g>
  <g id="scrollbarslider-focused-topright" transform="matrix(0.75,0,0,0.75,235.25,462.74976)">
-  <rect style="opacity:0;fill:#7c7468" width="4" height="4" x="26" y="37" transform="matrix(1.3333333,0,0,1.3333333,-25.666667,-47.666667)"/>
-  <path style="fill:#7c7468;fill-rule:evenodd" d="m 9,3 v 4 h 4 C 13,4.784 11.216,3 9,3 Z"/>
+  <rect style="opacity:0;fill:#928a7b" width="4" height="4" x="26" y="37" transform="matrix(1.3333333,0,0,1.3333333,-25.666667,-47.666667)"/>
+  <path style="fill:#928a7b;fill-rule:evenodd" d="m 9,3 v 4 h 4 C 13,4.784 11.216,3 9,3 Z"/>
  </g>
- <g id="scrollbarslider-focused-bottomright" style="fill:#7c7468" transform="matrix(0.75,0,0,0.75,235.25,467.24976)">
-  <path style="fill:#7c7468;fill-rule:evenodd" d="m 9,21 v -4 h 4 c 0,2.216 -1.784,4 -4,4 z"/>
-  <rect style="opacity:0;fill:#7c7468" width="4" height="4" x="26" y="53" transform="matrix(1.3333333,0,0,1.3333333,-25.666667,-53.666667)"/>
+ <g id="scrollbarslider-focused-bottomright" style="fill:#928a7b" transform="matrix(0.75,0,0,0.75,235.25,467.24976)">
+  <path style="fill:#928a7b;fill-rule:evenodd" d="m 9,21 v -4 h 4 c 0,2.216 -1.784,4 -4,4 z"/>
+  <rect style="opacity:0;fill:#928a7b" width="4" height="4" x="26" y="53" transform="matrix(1.3333333,0,0,1.3333333,-25.666667,-53.666667)"/>
  </g>
  <g id="scrollbarslider-focused-left" transform="matrix(-0.75,0,0,1,245.75,461.99976)">
-  <path style="fill:#7c7468;fill-rule:evenodd" d="m 9,7 v 10 h 4 V 7 Z"/>
-  <rect style="opacity:0;fill:#7c7468" width="1" height="10" x="19" y="42" transform="matrix(-1.3333333,0,0,1,39.666667,-35)"/>
+  <path style="fill:#928a7b;fill-rule:evenodd" d="m 9,7 v 10 h 4 V 7 Z"/>
+  <rect style="opacity:0;fill:#928a7b" width="1" height="10" x="19" y="42" transform="matrix(-1.3333333,0,0,1,39.666667,-35)"/>
  </g>
  <g id="scrollbarslider-focused-topleft" transform="matrix(-0.75,0,0,0.75,245.75,462.74976)">
-  <rect style="opacity:0;fill:#7c7468" width="4" height="4" x="19" y="37" transform="matrix(-1.3333333,0,0,1.3333333,39.666667,-47.666667)"/>
-  <path style="fill:#7c7468;fill-rule:evenodd" d="m 9,3 v 4 h 4 C 13,4.784 11.216,3 9,3 Z"/>
+  <rect style="opacity:0;fill:#928a7b" width="4" height="4" x="19" y="37" transform="matrix(-1.3333333,0,0,1.3333333,39.666667,-47.666667)"/>
+  <path style="fill:#928a7b;fill-rule:evenodd" d="m 9,3 v 4 h 4 C 13,4.784 11.216,3 9,3 Z"/>
  </g>
  <g id="scrollbarslider-focused-bottomleft" transform="matrix(-0.75,0,0,0.75,245.75,467.24976)">
-  <rect style="opacity:0;fill:#7c7468" width="4" height="4" x="19" y="53" transform="matrix(-1.3333333,0,0,1.3333333,39.666667,-53.666667)"/>
-  <path style="fill:#7c7468;fill-rule:evenodd" d="m 9,21 v -4 h 4 c 0,2.216 -1.784,4 -4,4 z"/>
+  <rect style="opacity:0;fill:#928a7b" width="4" height="4" x="19" y="53" transform="matrix(-1.3333333,0,0,1.3333333,39.666667,-53.666667)"/>
+  <path style="fill:#928a7b;fill-rule:evenodd" d="m 9,21 v -4 h 4 c 0,2.216 -1.784,4 -4,4 z"/>
  </g>
  <g id="scrollbarslider-focused-top" transform="matrix(0,-0.75,-0.1,0,241.7,474.74976)">
-  <rect style="opacity:0;fill:#7c7468" width="1" height="4" x="24" y="37" transform="matrix(0,-10,-1.3333333,0,63.666667,257)"/>
-  <path style="fill:#7c7468;fill-rule:evenodd" d="m 9,7 v 10 h 4 V 7 Z"/>
+  <rect style="opacity:0;fill:#928a7b" width="1" height="4" x="24" y="37" transform="matrix(0,-10,-1.3333333,0,63.666667,257)"/>
+  <path style="fill:#928a7b;fill-rule:evenodd" d="m 9,7 v 10 h 4 V 7 Z"/>
  </g>
  <g id="scrollbarslider-focused-bottom" transform="matrix(0,0.75,-0.1,0,241.7,473.24976)">
-  <rect style="opacity:0;fill:#7c7468" width="1" height="4" x="24" y="53" transform="matrix(0,-10,1.3333333,0,-61.666667,257)"/>
-  <path style="fill:#7c7468;fill-rule:evenodd" d="m 9,7 v 10 h 4 V 7 Z"/>
+  <rect style="opacity:0;fill:#928a7b" width="1" height="4" x="24" y="53" transform="matrix(0,-10,1.3333333,0,-61.666667,257)"/>
+  <path style="fill:#928a7b;fill-rule:evenodd" d="m 9,7 v 10 h 4 V 7 Z"/>
  </g>
  <rect id="scrollbarslider-pressed" style="fill:#A7C080" width="1" height="10" x="255" y="469"/>
  <g id="scrollbarslider-pressed-right" transform="matrix(0.75,0,0,1,250.25,461.99976)">
   <path style="fill:#A7C080;fill-rule:evenodd" d="m 9,7 v 10 h 4 V 7 Z"/>
-  <rect style="opacity:0;fill:#7c7468" width="1" height="10" x="29" y="64" transform="matrix(1.3333333,0,0,1,-25.666667,-57)"/>
+  <rect style="opacity:0;fill:#928a7b" width="1" height="10" x="29" y="64" transform="matrix(1.3333333,0,0,1,-25.666667,-57)"/>
  </g>
  <g id="scrollbarslider-pressed-topright" transform="matrix(0.75,0,0,0.75,250.25,462.74976)">
-  <rect style="opacity:0;fill:#7c7468" width="4" height="4" x="26" y="59" transform="matrix(1.3333333,0,0,1.3333333,-25.666667,-77)"/>
+  <rect style="opacity:0;fill:#928a7b" width="4" height="4" x="26" y="59" transform="matrix(1.3333333,0,0,1.3333333,-25.666667,-77)"/>
   <path style="fill:#A7C080;fill-rule:evenodd" d="m 9,3 v 4 h 4 C 13,4.784 11.216,3 9,3 Z"/>
  </g>
  <g id="scrollbarslider-pressed-bottomright" transform="matrix(0.75,0,0,0.75,250.25,467.24976)">
-  <rect style="opacity:0;fill:#7c7468" width="4" height="4" x="26" y="75" transform="matrix(1.3333333,0,0,1.3333333,-25.666667,-83)"/>
+  <rect style="opacity:0;fill:#928a7b" width="4" height="4" x="26" y="75" transform="matrix(1.3333333,0,0,1.3333333,-25.666667,-83)"/>
   <path style="fill:#A7C080;fill-rule:evenodd" d="m 9,21 v -4 h 4 c 0,2.216 -1.784,4 -4,4 z"/>
  </g>
  <g id="scrollbarslider-pressed-left" transform="matrix(-0.75,0,0,1,260.75,461.99976)">
   <path style="fill:#A7C080;fill-rule:evenodd" d="m 9,7 v 10 h 4 V 7 Z"/>
-  <rect style="opacity:0;fill:#7c7468" width="1" height="10" x="19" y="64" transform="matrix(-1.3333333,0,0,1,39.666667,-57)"/>
+  <rect style="opacity:0;fill:#928a7b" width="1" height="10" x="19" y="64" transform="matrix(-1.3333333,0,0,1,39.666667,-57)"/>
  </g>
  <g id="scrollbarslider-pressed-topleft" transform="matrix(-0.75,0,0,0.75,260.75,462.74976)">
-  <rect style="opacity:0;fill:#7c7468" width="4" height="4" x="19" y="59" transform="matrix(-1.3333333,0,0,1.3333333,39.666667,-77)"/>
+  <rect style="opacity:0;fill:#928a7b" width="4" height="4" x="19" y="59" transform="matrix(-1.3333333,0,0,1.3333333,39.666667,-77)"/>
   <path style="fill:#A7C080;fill-rule:evenodd" d="m 9,3 v 4 h 4 C 13,4.784 11.216,3 9,3 Z"/>
  </g>
  <g id="scrollbarslider-pressed-bottomleft" transform="matrix(-0.75,0,0,0.75,260.75,467.24976)">
-  <rect style="opacity:0;fill:#7c7468" width="4" height="4" x="19" y="75" transform="matrix(-1.3333333,0,0,1.3333333,39.666667,-83)"/>
+  <rect style="opacity:0;fill:#928a7b" width="4" height="4" x="19" y="75" transform="matrix(-1.3333333,0,0,1.3333333,39.666667,-83)"/>
   <path style="fill:#A7C080;fill-rule:evenodd" d="m 9,21 v -4 h 4 c 0,2.216 -1.784,4 -4,4 z"/>
  </g>
  <g id="scrollbarslider-pressed-top" transform="matrix(0,-0.75,-0.1,0,256.7,474.74976)">
-  <rect style="opacity:0;fill:#7c7468" width="1" height="4" x="24" y="59" transform="matrix(0,-10,-1.3333333,0,93,257)"/>
+  <rect style="opacity:0;fill:#928a7b" width="1" height="4" x="24" y="59" transform="matrix(0,-10,-1.3333333,0,93,257)"/>
   <path style="fill:#A7C080;fill-rule:evenodd" d="m 9,7 v 10 h 4 V 7 Z"/>
  </g>
  <g id="scrollbarslider-pressed-bottom" transform="matrix(0,0.75,-0.1,0,256.7,473.24976)">
-  <rect style="opacity:0;fill:#7c7468" width="1" height="4" x="24" y="75" transform="matrix(0,-10,1.3333333,0,-91,257)"/>
+  <rect style="opacity:0;fill:#928a7b" width="1" height="4" x="24" y="75" transform="matrix(0,-10,1.3333333,0,-91,257)"/>
   <path style="fill:#A7C080;fill-rule:evenodd" d="m 9,7 v 10 h 4 V 7 Z"/>
  </g>
  <rect id="progress-pattern-normal" style="fill:#A7C080" width="30" height="30" x="419" y="13"/>
@@ -543,39 +543,39 @@
   <path style="fill:#A7C080" transform="matrix(3.2337253,0,0,0.48750122,-1598.5074,480.04423)" d="m 288.24023,634.94336 v 0.0117 h -0.002 v 43.07617 h 3.5 v -0.0117 h 1.50195 v -43.07617 z"/>
  </g>
  <rect id="tbutton-toggled" style="fill:#A7C080" width="46.238" height="43.077" x="242" y="634.92"/>
- <rect id="tbutton-focused" style="fill:#7c7468" width="46.239" height="43.077" x="95" y="634.92"/>
+ <rect id="tbutton-focused" style="fill:#928a7b" width="46.239" height="43.077" x="95" y="634.92"/>
  <rect id="tbutton-pressed" style="fill:#A7C080" width="46.239" height="43.077" x="168" y="634.92"/>
  <g id="tbutton-focused-top" transform="matrix(0.84070004,0,0,1.2307681,700.14203,-324.56417)">
   <rect style="fill:#d1c4a9;opacity:0.3" width="55" height="4.063" x="-719.81" y="775.52"/>
-  <rect style="fill:#7c7468" width="55" height="2.844" x="-719.81" y="776.74"/>
+  <rect style="fill:#928a7b" width="55" height="2.844" x="-719.81" y="776.74"/>
  </g>
  <g id="tbutton-focused-topright" transform="translate(0,-0.0289917)">
   <path style="fill:#d1c4a9;opacity:0.3" d="m 146.23858,634.95205 a 5,5 0 0 0 -5,-5 v 5 z"/>
-  <path style="fill:#7c7468" d="m 144.73858,634.95205 a 3.5000001,3.5 0 0 0 -3.5,-3.5 v 3.5 z"/>
+  <path style="fill:#928a7b" d="m 144.73858,634.95205 a 3.5000001,3.5 0 0 0 -3.5,-3.5 v 3.5 z"/>
  </g>
  <g id="tbutton-focused-topleft" transform="matrix(0.44036669,0,0,1.2307681,408.40995,-324.56424)">
   <path style="fill:#d1c4a9;opacity:0.3" transform="scale(-1)" d="m 723.0562,-779.58405 a 11.354174,4.0625038 0 0 1 -11.35417,4.06251 v -4.06251 z"/>
-  <path style="fill:#7c7468" transform="scale(-1)" d="m 719.64995,-779.58405 a 7.9479218,2.8437526 0 0 1 -7.94792,2.84376 v -2.84376 z"/>
+  <path style="fill:#928a7b" transform="scale(-1)" d="m 719.64995,-779.58405 a 7.9479218,2.8437526 0 0 1 -7.94792,2.84376 v -2.84376 z"/>
  </g>
  <g id="tbutton-focused-left" transform="matrix(0.44036669,0,0,2.0512769,411.97915,-984.77094)">
   <rect style="fill:#d1c4a9;opacity:0.3" width="11.354" height="21" x="-731.16" y="789.6"/>
-  <rect style="fill:#7c7468" width="7.948" height="21" x="-727.75" y="789.6"/>
+  <rect style="fill:#928a7b" width="7.948" height="21" x="-727.75" y="789.6"/>
  </g>
  <g id="tbutton-focused-bottomleft" transform="matrix(0.44036669,0,0,1.2307681,415.12006,-316.37576)">
   <path style="fill:#d1c4a9;opacity:0.3" transform="rotate(90)" d="m 811.99335,726.93976 a 4.0625038,11.354175 0 0 1 -4.0625,11.35417 v -11.35417 z"/>
-  <path style="fill:#7c7468" transform="rotate(90)" d="m 810.7746,726.93964 a 2.8437526,7.9479218 0 0 1 -2.84375,7.94792 v -7.94792 z"/>
+  <path style="fill:#928a7b" transform="rotate(90)" d="m 810.7746,726.93964 a 2.8437526,7.9479218 0 0 1 -2.84375,7.94792 v -7.94792 z"/>
  </g>
  <g id="tbutton-focused-bottom" transform="matrix(0.84070004,0,0,1.2307681,700.14203,-319.64116)">
   <rect style="fill:#d1c4a9;opacity:0.3" width="55" height="4.063" x="-719.81" y="810.58"/>
-  <rect style="fill:#7c7468" width="55" height="2.844" x="-719.81" y="810.58"/>
+  <rect style="fill:#928a7b" width="55" height="2.844" x="-719.81" y="810.58"/>
  </g>
  <g id="tbutton-focused-bottomright" transform="matrix(0.44036669,0,0,1.273756,433.9975,-354.48639)">
   <path style="fill:#d1c4a9;opacity:0.3" d="m -653.45302,810.58392 a 11.354174,3.9253986 0 0 1 -11.35417,3.9254 v -3.9254 z"/>
-  <path style="fill:#7c7468" d="m -656.85921,810.58392 a 7.9479218,2.7477789 0 0 1 -7.94792,2.74778 v -2.74778 z"/>
+  <path style="fill:#928a7b" d="m -656.85921,810.58392 a 7.9479218,2.7477789 0 0 1 -7.94792,2.74778 v -2.74778 z"/>
  </g>
  <g id="tbutton-focused-right" transform="matrix(0.30924086,0,0,2.0512769,347.32386,-984.73244)">
   <rect style="fill:#d1c4a9;opacity:0.3" width="16.169" height="21" x="-666.42" y="789.58"/>
-  <rect style="fill:#7c7468" width="11.318" height="21" x="-666.42" y="789.58"/>
+  <rect style="fill:#928a7b" width="11.318" height="21" x="-666.42" y="789.58"/>
  </g>
  <g id="tbutton-pressed-topleft" transform="matrix(0.44036669,0,0,1.2307681,481.40997,-324.52587)">
   <path style="fill:#A7C080" transform="matrix(2.2708348,0,0,0.81250075,-1093.2025,263.65396)" d="m 168,629.99023 a 5,5.0000001 0 0 0 -5,5 h 1.5 3.5 v -3.5 z"/>
@@ -1463,7 +1463,7 @@
     <rect style="fill:none" width="16" height="16" x="17" y="30.36"/>
     <g>
      <g>
-      <path style="fill:#7c7468" d="m 20.5,31.361328 c -1.37635,0 -2.5,1.12365 -2.5,2.5 v 9 c 0,1.37635 1.12365,2.5 2.5,2.5 h 9 c 1.37635,0 2.5,-1.12365 2.5,-2.5 v -9 c 0,-1.37635 -1.12365,-2.5 -2.5,-2.5 z m 0,1 h 9 c 0.839648,0 1.5,0.660352 1.5,1.5 v 9 c 0,0.839648 -0.660352,1.5 -1.5,1.5 h -9 c -0.839648,0 -1.5,-0.660352 -1.5,-1.5 v -9 c 0,-0.839648 0.660352,-1.5 1.5,-1.5 z"/>
+      <path style="fill:#928a7b" d="m 20.5,31.361328 c -1.37635,0 -2.5,1.12365 -2.5,2.5 v 9 c 0,1.37635 1.12365,2.5 2.5,2.5 h 9 c 1.37635,0 2.5,-1.12365 2.5,-2.5 v -9 c 0,-1.37635 -1.12365,-2.5 -2.5,-2.5 z m 0,1 h 9 c 0.839648,0 1.5,0.660352 1.5,1.5 v 9 c 0,0.839648 -0.660352,1.5 -1.5,1.5 h -9 c -0.839648,0 -1.5,-0.660352 -1.5,-1.5 v -9 c 0,-0.839648 0.660352,-1.5 1.5,-1.5 z"/>
      </g>
     </g>
    </g>
@@ -1477,7 +1477,7 @@
      <g transform="matrix(0.5089163,0,0,0.51739823,181.7932,197.56426)">
       <g>
        <g>
-        <path style="fill:#7c7468" d="m 65.884766,126.5625 c -7.88589,0 -14.265625,6.3909 -14.265625,14.28711 v 0.34375 c 0,7.89621 6.379735,14.28711 14.265625,14.28711 h 0.855468 c 7.88589,0 14.265625,-6.3909 14.265625,-14.28711 v -0.34375 c 0,-7.89621 -6.379735,-14.28711 -14.265625,-14.28711 z m 0,2.08203 h 0.855468 c 6.766501,0 12.181641,5.42455 12.181641,12.20508 v 0.34375 c 0,6.78053 -5.41514,12.20508 -12.181641,12.20508 h -0.855468 c -6.766501,0 -12.183594,-5.42455 -12.183594,-12.20508 v -0.34375 c 0,-6.78053 5.417093,-12.20508 12.183594,-12.20508 z"/>
+        <path style="fill:#928a7b" d="m 65.884766,126.5625 c -7.88589,0 -14.265625,6.3909 -14.265625,14.28711 v 0.34375 c 0,7.89621 6.379735,14.28711 14.265625,14.28711 h 0.855468 c 7.88589,0 14.265625,-6.3909 14.265625,-14.28711 v -0.34375 c 0,-7.89621 -6.379735,-14.28711 -14.265625,-14.28711 z m 0,2.08203 h 0.855468 c 6.766501,0 12.181641,5.42455 12.181641,12.20508 v 0.34375 c 0,6.78053 -5.41514,12.20508 -12.181641,12.20508 h -0.855468 c -6.766501,0 -12.183594,-5.42455 -12.183594,-12.20508 v -0.34375 c 0,-6.78053 5.417093,-12.20508 12.183594,-12.20508 z"/>
        </g>
       </g>
      </g>
@@ -1568,30 +1568,30 @@
  <rect id="tab-normal-bottom" style="fill-opacity:0" width="10" height="10" x="303" y="292.5"/>
  <rect id="tab-normal-bottomright" style="fill-opacity:0" width="10" height="10" x="313" y="292.5"/>
  <rect id="tab-normal-bottomleft" style="fill-opacity:0" width="10" height="10" x="293" y="292.5"/>
- <path id="tab-focused" style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" d="m 402.00001,275.99988 v 32 h 32 v -32 z"/>
+ <path id="tab-focused" style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" d="m 402.00001,275.99988 v 32 h 32 v -32 z"/>
  <g id="tab-focused-left" transform="matrix(0.8,0,0,0.98461538,381.00021,227.9983)">
-  <path style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" d="M 26.25,81.2514 V 48.7516 h -5 v 32.5 z"/>
+  <path style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" d="M 26.25,81.2514 V 48.7516 h -5 v 32.5 z"/>
   <path style="fill:#1a1713" d="m 21.25,48.7516 v 32.5 h 1.2497 v -32.5 z"/>
  </g>
  <g id="tab-focused-topleft" transform="matrix(0.8,0,0,0.8,381.00001,238.9986)">
-  <path style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" d="m 26.25,41.2516 h -5 v 5 h 5 z"/>
+  <path style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" d="m 26.25,41.2516 h -5 v 5 h 5 z"/>
   <path style="fill:#1a1713" d="m 26.25,41.2516 h -5 v 5 h 1.2503 v -3.75 H 26.25 Z"/>
  </g>
  <g id="tab-focused-top" transform="matrix(0,0.8,-0.98461538,0,482.00139,254.99988)">
-  <path style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" d="M 26.25,81.2514 V 48.7516 h -5 v 32.5 z"/>
+  <path style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" d="M 26.25,81.2514 V 48.7516 h -5 v 32.5 z"/>
   <path style="fill:#1a1713" d="m 21.25,48.7516 v 32.5 h 1.2497 v -32.5 z"/>
  </g>
  <g id="tab-focused-right" transform="matrix(-0.8,0,0,0.98461538,455.00011,227.99831)">
-  <path style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" d="M 26.25,81.2514 V 48.7516 h -5 v 32.5 z"/>
+  <path style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" d="M 26.25,81.2514 V 48.7516 h -5 v 32.5 z"/>
   <path style="fill:#1a1713" d="m 21.25,48.7516 v 32.5 h 1.2497 v -32.5 z"/>
  </g>
  <g id="tab-focused-bottomleft" transform="matrix(1,0,0,0.66666667,227.99991,-302.33346)">
-  <path style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" d="m 174,921.5 h -4 l 1e-4,-6 H 174 Z"/>
+  <path style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" d="m 174,921.5 h -4 l 1e-4,-6 H 174 Z"/>
   <path style="fill:#1a1713" d="m 171,921.5 h -1 l 1e-4,-6 h 1 z"/>
  </g>
- <path id="tab-focused-bottom" style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" d="m 402.00021,307.99988 h 31.9998 v 4 h -32 z"/>
+ <path id="tab-focused-bottom" style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" d="m 402.00021,307.99988 h 31.9998 v 4 h -32 z"/>
  <g id="tab-focused-bottomright" transform="matrix(-1,0,0,0.66666667,608.00021,-302.33356)">
-  <path style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" d="M 174.0001,921.5 H 170 l 1e-4,-6 h 4 z"/>
+  <path style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" d="M 174.0001,921.5 H 170 l 1e-4,-6 h 4 z"/>
   <path style="fill:#1a1713" d="M 171.0001,921.5 H 170 l 1e-4,-6 h 1.0001 z"/>
  </g>
  <rect id="floating-tab-normal" style="fill-opacity:0" width="10" height="10" x="350.5" y="285"/>
@@ -1612,7 +1612,7 @@
   <path style="fill:#1a1713" d="m 26.25,41.2516 h -5 v 5 h 1.2503 v -3.75 H 26.25 Z"/>
  </g>
  <g id="tab-focused-topright" transform="matrix(-0.8,0,0,0.8,455.00001,238.9986)">
-  <path style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" d="m 26.25,41.2516 h -5 v 5 h 5 z"/>
+  <path style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" d="m 26.25,41.2516 h -5 v 5 h 5 z"/>
   <path style="fill:#1a1713" d="m 26.25,41.2516 h -5 v 5 h 1.2503 v -3.75 H 26.25 Z"/>
  </g>
  <path id="floating-tab-toggled" style="opacity:0.00100002;fill-rule:evenodd" d="m 454.0001,224.99987 v 32 h 32 v -32 z"/>
@@ -1641,49 +1641,49 @@
   <path style="opacity:0.00100002;fill-rule:evenodd" d="M 174.0001,921.5 H 170 l 1e-4,-6 h 4 z"/>
   <path style="fill:#1a1713" d="M 171.0001,921.5 H 170 l 1e-4,-6 h 1.0001 z"/>
  </g>
- <path id="floating-tab-focused" style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" d="m 402.0001,224.99987 v 32 h 32 v -32 z"/>
+ <path id="floating-tab-focused" style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" d="m 402.0001,224.99987 v 32 h 32 v -32 z"/>
  <g id="floating-tab-focused-left" transform="matrix(0.8,0,0,0.98461538,381.0003,176.99829)">
-  <path style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" transform="matrix(1.25,0,0,1.015625,-561.25026,-385.93577)" d="m 467,428 v 32 h 3 v -32 z"/>
+  <path style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" transform="matrix(1.25,0,0,1.015625,-561.25026,-385.93577)" d="m 467,428 v 32 h 3 v -32 z"/>
   <path style="fill:#1a1713" d="m 21.25,48.7516 v 32.5 h 1.2497 v -32.5 z"/>
  </g>
  <g id="floating-tab-focused-topleft" transform="matrix(0.8,0,0,0.8,381.0001,187.99859)">
-  <path style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" transform="matrix(1.25,0,0,1.25,-561.25001,-488.74824)" d="m 467,425 v 3 h 3 v -3 z"/>
+  <path style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" transform="matrix(1.25,0,0,1.25,-561.25001,-488.74824)" d="m 467,425 v 3 h 3 v -3 z"/>
   <path style="fill:#1a1713" d="m 26.25,41.2516 h -5 v 5 h 1.2503 v -3.75 H 26.25 Z"/>
  </g>
  <g id="floating-tab-focused-top" transform="matrix(0,0.8,-0.98461538,0,482.00148,203.99987)">
-  <path style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" transform="matrix(0,-1.015625,1.25,0,-508.74984,558.59516)" d="m 470,425 v 3 h 32 v -3 z"/>
+  <path style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" transform="matrix(0,-1.015625,1.25,0,-508.74984,558.59516)" d="m 470,425 v 3 h 32 v -3 z"/>
   <path style="fill:#1a1713" d="m 21.25,48.7516 v 32.5 h 1.2497 v -32.5 z"/>
  </g>
  <g id="floating-tab-focused-right" transform="matrix(-0.8,0,0,0.98461538,455.0002,176.9983)">
-  <path style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" transform="matrix(-1.25,0,0,1.015625,653.75014,-385.93578)" d="m 502,428 v 32 h 3 v -32 z"/>
+  <path style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" transform="matrix(-1.25,0,0,1.015625,653.75014,-385.93578)" d="m 502,428 v 32 h 3 v -32 z"/>
   <path style="fill:#1a1713" d="m 21.25,48.7516 v 32.5 h 1.2497 v -32.5 z"/>
  </g>
  <g id="floating-tab-focused-bottomleft" transform="matrix(1,0,0,0.66666667,228,-353.33347)">
-  <path style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" transform="matrix(1,0,0,1.5,-295.99991,225.5002)" d="m 467,460 v 4 h 3 v -4 z"/>
+  <path style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" transform="matrix(1,0,0,1.5,-295.99991,225.5002)" d="m 467,460 v 4 h 3 v -4 z"/>
   <path style="fill:#1a1713" d="m 171,921.5 h -1 l 1e-4,-6 h 1 z"/>
  </g>
- <path id="floating-tab-focused-bottom" style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" d="m 402.0003,256.99987 h 31.9998 v 4 h -32 z"/>
+ <path id="floating-tab-focused-bottom" style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" d="m 402.0003,256.99987 h 31.9998 v 4 h -32 z"/>
  <g id="floating-tab-focused-bottomright" transform="matrix(-1,0,0,0.66666667,608.0003,-353.33357)">
-  <path style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" transform="matrix(-1,0,0,1.5,676.00021,225.50035)" d="m 502,460 v 4 h 3 v -4 z"/>
+  <path style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" transform="matrix(-1,0,0,1.5,676.00021,225.50035)" d="m 502,460 v 4 h 3 v -4 z"/>
   <path style="fill:#1a1713" d="M 171.0001,921.5 H 170 l 1e-4,-6 h 1.0001 z"/>
  </g>
  <g id="floating-tab-toggled-topright" transform="matrix(-0.8,0,0,0.8,507.0001,187.99859)">
-  <path style="opacity:0.00100002;fill:#7c7468;fill-rule:evenodd" d="m 26.25,41.2516 h -5 v 5 h 5 z"/>
+  <path style="opacity:0.00100002;fill:#928a7b;fill-rule:evenodd" d="m 26.25,41.2516 h -5 v 5 h 5 z"/>
   <path style="fill:#1a1713" d="m 26.25,41.2516 h -5 v 5 h 1.2503 v -3.75 H 26.25 Z"/>
  </g>
  <g id="floating-tab-focused-topright" transform="matrix(-0.8,0,0,0.8,455.0001,187.99859)">
-  <path style="opacity:0.06;fill:#7c7468;fill-rule:evenodd" transform="matrix(-1.25,0,0,1.25,653.75001,-488.74824)" d="m 502,425 v 3 h 3 v -3 z"/>
+  <path style="opacity:0.06;fill:#928a7b;fill-rule:evenodd" transform="matrix(-1.25,0,0,1.25,653.75001,-488.74824)" d="m 502,425 v 3 h 3 v -3 z"/>
   <path style="fill:#1a1713" d="m 26.25,41.2516 h -5 v 5 h 1.2503 v -3.75 H 26.25 Z"/>
  </g>
- <path id="menuitem-normal-top" style="fill:#7c7468;fill-rule:evenodd" d="m 728,67 h 8 v 4 h -8 z"/>
- <path id="menuitem-normal-bottom" style="fill:#7c7468;fill-rule:evenodd" d="m 728,79 h 8 v 4 h -8 z"/>
- <path id="menuitem-normal" style="fill:#7c7468;fill-rule:evenodd" d="m 728,71 h 8 v 8 h -8 z"/>
- <path id="menuitem-normal-right" style="fill:#7c7468;fill-rule:evenodd" d="m 736,71 h 4 v 8 h -4 z"/>
- <path id="menuitem-normal-left" style="fill:#7c7468;fill-rule:evenodd" d="m 724,71 h 4 v 8 h -4 z"/>
- <path id="menuitem-normal-topleft" style="fill:#7c7468;fill-rule:evenodd" d="m 724,67 h 4 v 4 h -4 z"/>
- <path id="menuitem-normal-topright" style="fill:#7c7468;fill-rule:evenodd" d="m 736,67 h 4 v 4 h -4 z"/>
- <path id="menuitem-normal-bottomleft" style="fill:#7c7468;fill-rule:evenodd" d="m 724,79 h 4 v 4 h -4 z"/>
- <path id="menuitem-normal-bottomright" style="fill:#7c7468;fill-rule:evenodd" d="m 736,79 h 4 v 4 h -4 z"/>
+ <path id="menuitem-normal-top" style="fill:#928a7b;fill-rule:evenodd" d="m 728,67 h 8 v 4 h -8 z"/>
+ <path id="menuitem-normal-bottom" style="fill:#928a7b;fill-rule:evenodd" d="m 728,79 h 8 v 4 h -8 z"/>
+ <path id="menuitem-normal" style="fill:#928a7b;fill-rule:evenodd" d="m 728,71 h 8 v 8 h -8 z"/>
+ <path id="menuitem-normal-right" style="fill:#928a7b;fill-rule:evenodd" d="m 736,71 h 4 v 8 h -4 z"/>
+ <path id="menuitem-normal-left" style="fill:#928a7b;fill-rule:evenodd" d="m 724,71 h 4 v 8 h -4 z"/>
+ <path id="menuitem-normal-topleft" style="fill:#928a7b;fill-rule:evenodd" d="m 724,67 h 4 v 4 h -4 z"/>
+ <path id="menuitem-normal-topright" style="fill:#928a7b;fill-rule:evenodd" d="m 736,67 h 4 v 4 h -4 z"/>
+ <path id="menuitem-normal-bottomleft" style="fill:#928a7b;fill-rule:evenodd" d="m 724,79 h 4 v 4 h -4 z"/>
+ <path id="menuitem-normal-bottomright" style="fill:#928a7b;fill-rule:evenodd" d="m 736,79 h 4 v 4 h -4 z"/>
  <g id="menu-shadow-topleft" transform="translate(17.00002,-189)">
   <path style="opacity:0.3;fill:url(#radialGradient11175)" d="m 515,320 h 10 v 10 h -10 z"/>
   <path style="fill:#1a1713" d="m 521,330 c -2e-5,-3 1.94498,-4 4,-4 v 4 z"/>
@@ -1795,36 +1795,36 @@
   <path style="fill:#1a1713" d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 2.5 c 0,-3.125 1.875,-5 5,-5 z"/>
  </g>
  <g id="button-focused-left" transform="matrix(0.8,0,0,0.98461538,151.0002,-30.001575)">
-  <path style="fill:#7c7468;fill-rule:evenodd" d="M 28.75,81.2514 V 48.7516 h -7.5 v 32.5 z"/>
+  <path style="fill:#928a7b;fill-rule:evenodd" d="M 28.75,81.2514 V 48.7516 h -7.5 v 32.5 z"/>
   <path style="fill:#1a1713" d="m 21.25,48.7516 v 32.5 h 2.5 v -32.5 z"/>
  </g>
  <g id="button-focused-topleft" transform="matrix(0.8,0,0,0.8,151.0002,-21.001285)">
-  <path style="fill:#7c7468;fill-rule:evenodd" d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 7.5 z"/>
+  <path style="fill:#928a7b;fill-rule:evenodd" d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 7.5 z"/>
   <path style="fill:#1a1713" d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 2.5 c 0,-3.125 1.875,-5 5,-5 z"/>
  </g>
- <path id="button-focused" style="fill:#7c7468;fill-rule:evenodd" d="m 174.0002,17.999997 v 31.999999 h 32 V 17.999997 Z"/>
+ <path id="button-focused" style="fill:#928a7b;fill-rule:evenodd" d="m 174.0002,17.999997 v 31.999999 h 32 V 17.999997 Z"/>
  <g id="button-focused-top" transform="matrix(0,0.8,-0.98461538,0,254.00178,-5.0000047)">
-  <path style="fill:#7c7468;fill-rule:evenodd" d="M 28.75,81.2514 V 48.7516 h -7.5 v 32.5 z"/>
+  <path style="fill:#928a7b;fill-rule:evenodd" d="M 28.75,81.2514 V 48.7516 h -7.5 v 32.5 z"/>
   <path style="fill:#1a1713" d="m 21.25,48.7516 v 32.5 h 2.5 v -32.5 z"/>
  </g>
  <g id="button-focused-topright" transform="matrix(-0.8,0,0,0.8,229.0002,-21.001285)">
-  <path style="fill:#7c7468;fill-rule:evenodd" d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 7.5 z"/>
+  <path style="fill:#928a7b;fill-rule:evenodd" d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 7.5 z"/>
   <path style="fill:#1a1713" d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 2.5 c 0,-3.125 1.875,-5 5,-5 z"/>
  </g>
  <g id="button-focused-bottom" transform="matrix(0,-0.8,-0.98461538,0,254.00158,72.999996)">
-  <path style="fill:#7c7468;fill-rule:evenodd" d="M 28.75,81.2514 V 48.7516 h -7.5 v 32.5 z"/>
+  <path style="fill:#928a7b;fill-rule:evenodd" d="M 28.75,81.2514 V 48.7516 h -7.5 v 32.5 z"/>
   <path style="fill:#1a1713" d="m 21.25,48.7516 v 32.5 h 2.5 v -32.5 z"/>
  </g>
  <g id="button-focused-right" transform="matrix(-0.8,0,0,0.98461538,229.0002,-30.00158)">
-  <path style="fill:#7c7468;fill-rule:evenodd" d="M 28.75,81.2514 V 48.7516 h -7.5 v 32.5 z"/>
+  <path style="fill:#928a7b;fill-rule:evenodd" d="M 28.75,81.2514 V 48.7516 h -7.5 v 32.5 z"/>
   <path style="fill:#1a1713" d="m 21.25,48.7516 v 32.5 h 2.5 v -32.5 z"/>
  </g>
  <g id="button-focused-bottomleft" transform="matrix(0.8,0,0,-0.8,151,89.001276)">
-  <path style="fill:#7c7468;fill-rule:evenodd" d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 7.5 z"/>
+  <path style="fill:#928a7b;fill-rule:evenodd" d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 7.5 z"/>
   <path style="fill:#1a1713" d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 2.5 c 0,-3.125 1.875,-5 5,-5 z"/>
  </g>
  <g id="button-focused-bottomright" transform="matrix(-0.8,0,0,-0.8,229,89.001276)">
-  <path style="fill:#7c7468;fill-rule:evenodd" d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 7.5 z"/>
+  <path style="fill:#928a7b;fill-rule:evenodd" d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 7.5 z"/>
   <path style="fill:#1a1713" d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 2.5 c 0,-3.125 1.875,-5 5,-5 z"/>
  </g>
  <g id="button-pressed-left" transform="matrix(0.8,0,0,0.98461538,197.0002,-30.001575)">

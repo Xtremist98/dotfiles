@@ -1,0 +1,62 @@
+{
+  "$schema": "https://opencode.ai/desktop-theme.json",
+  "name": "Espressuccin",
+  "id": "espressuccin",
+  "light": {
+    "palette": {
+      "neutral": "#f1e4d3",
+      "ink": "#291a10",
+      "primary": "#7a8a4c",
+      "accent": "#7a354e",
+      "success": "#2e6b35",
+      "warning": "#855206",
+      "error": "#a6281e",
+      "info": "#266170",
+      "interactive": "#7a8a4c",
+      "diffAdd": "#2e6b35",
+      "diffDelete": "#a6281e"
+    },
+    "overrides": {
+      "text-weak": "#634b3b",
+      "syntax-comment": "#6b5343",
+      "syntax-keyword": "#8f4614",
+      "syntax-string": "#2b6632",
+      "syntax-primitive": "#235c6b",
+      "syntax-property": "#75324a",
+      "syntax-type": "#7d4d06",
+      "syntax-constant": "#9c3221"
+    },
+    "v2Overrides": {
+      "v2-background-bg-contrast": "#4d2810"
+    }
+  },
+  "dark": {
+    "palette": {
+      "neutral": "#1a1713",
+      "ink": "#d1c4a9",
+      "primary": "#A7C080",
+      "accent": "#D699B6",
+      "success": "#A7C080",
+      "warning": "#DBBC7F",
+      "error": "#E67E80",
+      "info": "#83C092",
+      "interactive": "#A7C080",
+      "diffAdd": "#A7C080",
+      "diffDelete": "#E67E80"
+    },
+    "overrides": {
+      "text-weak": "#928a7b",
+      "syntax-comment": "#928a7b",
+      "syntax-keyword": "#D699B6",
+      "syntax-string": "#B7D090",
+      "syntax-primitive": "#7FBBB3",
+      "syntax-property": "#D699B6",
+      "syntax-type": "#DBBC7F",
+      "syntax-constant": "#F18F91"
+    },
+    "v2Overrides": {
+      "v2-background-bg-icon-button-contrast": "#d1c4a9",
+      "v2-icon-icon-inverse": "var(--v2-grey-1000)"
+    }
+  }
+}
