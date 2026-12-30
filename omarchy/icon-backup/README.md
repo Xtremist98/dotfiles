@@ -2,18 +2,17 @@
 
 ## What this is
 
-A set of 21 custom SVG templates that overlay Omarchy's built-in Papercraft
-icon set, plus a fixed mpv launcher entry. Nothing under `/usr/share/omarchy/`
-is modified — all changes live in `~/.config/` and `~/.local/`.
+A set of 22 custom SVG templates that overlay Omarchy's built-in Papercraft
+icon set. Nothing under `/usr/share/omarchy/` is modified — all changes live
+in `~/.config/` and `~/.local/`.
 
 ## Files
 
 | Path | Purpose |
 |---|---|
-| `templates/*.svg.tpl` | The 21 hand-authored icon templates — **the only files you really need** |
-| `mpv-player.desktop` | Copy of mpv's desktop entry under a name the launcher picks up |
+| `templates/*.svg.tpl` | The 22 hand-authored icon templates — **the only files you really need** |
 | `theme-colors.toml.reference` | A copy of the Espressuccin palette used when these icons were made |
-| `restore.sh` | Installs everything and triggers a redraw |
+| `restore.sh` | Installs the templates and triggers a redraw |
 
 Strata is intentionally absent — the app was removed from the system.
 
