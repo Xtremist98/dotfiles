@@ -44,6 +44,7 @@ hl.bind("SUPER + Z", hl.dsp.exec_cmd("luciole"), { description = "Files" })
 hl.bind("SUPER + E", hl.dsp.exec_cmd("Telegram"), { description = "Telegram" })
 hl.unbind("SUPER + A")
 hl.bind("SUPER + A", hl.dsp.exec_cmd("omarchy-agent --pick"), { description = "AI-Agent" })
+o.bind("SUPER + N", "File manager", { launch = "strata" })
 
 -- Brightness control with arrow keys
 hl.bind("SUPER + Up", hl.dsp.exec_cmd("brightnessctl set +1%"))
@@ -56,5 +57,3 @@ hl.bind(
 	hl.dsp.exec_cmd("omarchy launch or focus tui cliamp /mnt/media/Music-Audio"),
 	{ description = "cliamp" }
 )
-
-

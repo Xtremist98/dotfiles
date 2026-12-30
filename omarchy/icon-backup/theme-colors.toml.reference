@@ -17,7 +17,7 @@ lighter_background = "#1a1713"
 
 # Single creamy ink across the whole theme
 foreground = "#d1c4a9"
-dark_foreground = "#8a8274"
+dark_foreground = "#928a7b"
 light_foreground = "#d1c4a9"
 bright_foreground = "#d1c4a9"
 cursor = "#d1c4a9"

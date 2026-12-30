@@ -24,11 +24,11 @@ o.window("org.omarchy.cliamp", { tag = "+floating-window" })
 -- FluxDown: keep auxiliary windows wide and short (IDM-style), main window tiled.
 -- The complete-window title is the file name, so float every com.fluxdown.app window,
 -- then force the main window back to tiling.
---o.window("com.fluxdown.app", { float = true, center = true, size = { 600, 220 } })
---o.window({ class = "com.fluxdown.app", title = "New Download" }, { float = true, center = true, size = { 640, 280 } })
---o.window({ class = "com.fluxdown.app", title = "Download progress" }, { float = true, center = true, size = { 640, 360 } })
---o.window({ class = "com.fluxdown.app", title = "Settings" }, { float = true, center = true, size = { 948, 505 } })
---o.window({ class = "com.fluxdown.app", title = "FluxDown" }, { tile = true, float = false })
+o.window("com.fluxdown.app", { float = true, center = true, size = { 600, 220 } })
+o.window({ class = "com.fluxdown.app", title = "New Download" }, { float = true, center = true, size = { 640, 280 } })
+o.window({ class = "com.fluxdown.app", title = "Download progress" }, { float = true, center = true, size = { 640, 360 } })
+o.window({ class = "com.fluxdown.app", title = "Settings" }, { float = true, center = true, size = { 948, 505 } })
+o.window({ class = "com.fluxdown.app", title = "FluxDown" }, { tile = true, float = false })
 
 -- GTK (follows the active Omarchy theme; falls back to Adwaita-dark)
 hl.exec_cmd(

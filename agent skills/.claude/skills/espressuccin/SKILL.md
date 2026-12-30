@@ -45,7 +45,7 @@ Now **9 `row:selected` matches** in `thpm-theme.css` (grep-count). The fix neede
 
 ## Palette (espressuccin)
 - Flat warm espresso surfaces, ALL `#1a1713` (background/dark/darker/lighter).
-- Single creamy ink: `foreground #d1c4a9` (no two-tier — user decision 2026-09-21 for everpuccin does NOT carry over; espressuccin is one ink). `dark_foreground #8a8274`. cursor `#d1c4a9`.
+- Single creamy ink: `foreground #d1c4a9` (no two-tier — user decision 2026-09-21 for everpuccin does NOT carry over; espressuccin is one ink). `dark_foreground #928a7b`. cursor `#d1c4a9`.
 - `accent #A7C080` (sage), `selection #2e2a24` (raised), muted `#928a7b`.
 - Syntax: red `#E67E80`, green `#A7C080`, yellow `#DBBC7F`, blue `#7FBBB3`, magenta `#D699B6`, cyan `#83C092`, orange `#E69875`, brown `#A19983`. Brights `#F18F91/#B7D090/#E7C78B/#8FCAC2/#E3A8C3/#98D1A6`.
 - ANSI 16-color table (warm blacks, single ink for whites): color0 `#241f19`, color7/color15 `#d1c4a9`, color8 `#5c584e`, colors 1-6/9-14 = the syntax hues.

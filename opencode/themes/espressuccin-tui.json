@@ -13,7 +13,7 @@
     "text": {
       "base": "#d1c4a9",
       "muted": "#928a7b",
-      "faint": "#8a8274",
+      "faint": "#928a7b",
       "selection": "#d1c4a9",
       "action": {
         "primary": {

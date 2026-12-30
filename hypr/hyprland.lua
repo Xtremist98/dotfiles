@@ -12,7 +12,7 @@ dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/boo
 
 -- Load Omarchy defaults.
 -- Your own gestures replace Omarchy's defaults.
-omarchy_default_gestures = no
+--  omarchy_default_gestures = false
 
 require("default.hypr.omarchy")
 
@@ -43,4 +43,14 @@ require("hyprland-gui")
 hl.config({ cursor = { enable_hyprcursor = false } })
 
 -- Added by the Omarchy Workspace Layout plugin: registers its Lua tiling layouts.
-do local path = (os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config") .. "/hypr/omarchy-workspace-layout.lua"; local file = io.open(path, "r"); if file then file:close(); dofile(path) end end
+do
+	local path = (os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config")
+		.. "/hypr/omarchy-workspace-layout.lua"
+	local file = io.open(path, "r")
+	if file then
+		file:close()
+		dofile(path)
+	end
+end
+
+require("hypr.omacast")
