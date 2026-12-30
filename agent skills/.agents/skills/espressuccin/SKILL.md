@@ -70,9 +70,9 @@ Idempotent 3-step script (agent is sudoless — user must run it):
 
 **Why step 2 is needed:** `/root/.config/gtk-*` only ever had CSS overlays, never `settings.ini`, so root apps (btrfs-assistant, gparted via pkexec) pinned `gtk-theme-name=rose-pine-dark` — stale. Kvantum + qt6ct steps were REMOVED from the script per user decision (2026-09-22) — current version is only the 3 steps above. The agent CANNOT verify `/root/...` — use `sudo cat /root/.config/gtk-3.0/settings.ini`.
 
-## Package backup (shipped, NO rebuild needed)
-- `/mnt/media/Dots/gtk-themes/espressuccin-gtk-theme-1.0-1-any.pkg.tar.zst` (md5 matches the build pkg `c6569eee...`).
-- Build payload `/home/linuxer/espressuccin-theme-build/espressuccin` is byte-identical to live `/usr/share/themes/espressuccin`.
+## Package backup (rebuilt 2026-12-30 for `dark_foreground #928a7b`)
+- `/mnt/media/Dots/gtk-themes/espressuccin-gtk-theme-1.0-1-any.pkg.tar.zst` (md5 `536727ddd0379200868ff9ec8807a732`).
+- Package payload is byte-identical to live `/usr/share/themes/espressuccin`.
 - Pkg already contains the selection fix in `libadwaita-tweaks.css` (5 `row:selected`).
 
 ## Verification snippets
