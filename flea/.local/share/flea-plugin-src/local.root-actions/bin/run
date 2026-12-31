@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Flea menu actions for root work in the user's terminal, elevated with sudo."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+HELPER = os.path.join(HERE, "elevate")
+
+# Each entry builds the launcher prefix for a working directory.
+TERMINALS = (
+    ("omarchy-launch-terminal", lambda cwd: ["omarchy-launch-terminal", "--dir=" + cwd, "--"]),
+    ("xdg-terminal-exec", lambda cwd: ["xdg-terminal-exec", "--dir=" + cwd, "--"]),
+    ("foot", lambda cwd: ["foot", "--working-directory=" + cwd, "--"]),
+    ("alacritty", lambda cwd: ["alacritty", "--working-directory", cwd, "-e"]),
+    ("kitty", lambda cwd: ["kitty", "--directory", cwd]),
+    ("konsole", lambda cwd: ["konsole", "--workdir", cwd, "-e"]),
+    ("wezterm", lambda cwd: ["wezterm", "start", "--cwd", cwd, "--"]),
+)
+
+
+def send(message):
+    sys.stdout.write(json.dumps(message, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+
+
+def fail(message):
+    return {"op": "error", "message": str(message)[:1000]}
+
+
+def terminal_prefix(cwd):
+    for name, build in TERMINALS:
+        if shutil.which(name):
+            return build(cwd)
+    return None
+
+
+def terminal_env():
+    env = os.environ.copy()
+    # Flea runs plugins with LC_ALL=C, and the Flea wrapper exports its own
+    # FONTCONFIG_FILE (Noto Sans mapped over monospace). Neither should leak
+    # into the user's terminal: restore LANG and the normal fontconfig setup.
+    env.pop("LC_ALL", None)
+    env.pop("FONTCONFIG_FILE", None)
+    if not env.get("LANG") or env.get("LANG") == "C":
+        env["LANG"] = "C.UTF-8"
+    return env
+
+
+def spawn(cwd, helper_args):
+    prefix = terminal_prefix(cwd)
+    if prefix is None:
+        raise RuntimeError("No terminal launcher was found.")
+    command = prefix + [HELPER] + helper_args
+    subprocess.Popen(
+        command,
+        cwd=cwd,
+        env=terminal_env(),
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+        close_fds=True,
+    )
+
+
+def local_folder(path):
+    return os.path.isabs(path) and os.path.isdir(path)
+
+
+def local_file(path):
+    return os.path.isabs(path) and os.path.isfile(path)
+
+
+def run_action(message):
+    action = message.get("action")
+    paths = [p for p in (message.get("paths") or []) if isinstance(p, str)]
+
+    if action == "edit-as-root":
+        if not paths:
+            return fail("Select at least one file to edit as root.")
+        for path in paths:
+            if os.path.islink(path):
+                return fail("Edit as Root cannot edit symbolic links: " + path)
+            if not local_file(path):
+                return fail("Edit as Root only edits local files: " + path)
+        cwd = os.path.dirname(paths[0]) or "/"
+        spawn(cwd, ["edit"] + paths)
+        return {"op": "done", "message": "Opening the root editor in your terminal."}
+
+    if action == "terminal-as-root":
+        cwd = None
+        if len(paths) > 1:
+            return fail("Select one folder or file for the root terminal.")
+        if len(paths) == 1:
+            path = paths[0]
+            if local_folder(path):
+                cwd = path
+            elif local_file(path):
+                cwd = os.path.dirname(path) or "/"
+            else:
+                return fail("The root terminal only opens local folders and files.")
+        else:
+            folder = message.get("folder")
+            if isinstance(folder, str) and local_folder(folder):
+                cwd = folder
+        if not cwd:
+            return fail("Open a local folder first.")
+        spawn(cwd, ["shell", cwd])
+        return {"op": "done", "message": "Opening a root terminal."}
+
+    return fail("Unknown action: " + str(action))
+
+
+def main():
+    try:
+        sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+        sys.stdout.reconfigure(encoding="utf-8")
+    except AttributeError:
+        pass
+
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            message = json.loads(line)
+        except json.JSONDecodeError:
+            send(fail("Malformed request."))
+            continue
+        if not isinstance(message, dict):
+            send(fail("Malformed request."))
+            continue
+
+        op = message.get("op")
+        if op == "hello":
+            send({"op": "ready", "protocolVersion": 1})
+        elif op == "settings":
+            send({"op": "done"})
+        elif op == "cancel":
+            break
+        elif op == "run":
+            try:
+                send(run_action(message))
+            except Exception as exc:  # Popen and environment failures
+                send(fail(str(exc) or "Could not start the terminal."))
+        else:
+            send(fail("Unsupported request: " + str(op)))
+
+
+if __name__ == "__main__":
+    main()

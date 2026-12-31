@@ -1,0 +1,10 @@
+# Luciole Flat icon pack for Flea.
+#
+# Icons come straight from the installed LucioleFlat freedesktop theme
+# (~/.local/share/icons/LucioleFlat), which luciole-flat-icons regenerates from
+# the current Omarchy palette on every theme switch. Nothing is copied here,
+# so Flea follows theme changes automatically.
+
+name = "Luciole Flat"
+author = ""
+theme = "LucioleFlat"

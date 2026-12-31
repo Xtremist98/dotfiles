@@ -1,0 +1,9 @@
+#!/bin/sh
+# Run Flea with its own fontconfig profile so ~/.config/flea/fonts.conf
+# can change Flea's font without touching terminals or the Omarchy shell.
+profile="${XDG_CONFIG_HOME:-$HOME/.config}/flea/fonts.conf"
+if [ -f "$profile" ]; then
+  FONTCONFIG_FILE="$profile"
+  export FONTCONFIG_FILE
+fi
+exec /usr/bin/flea "$@"

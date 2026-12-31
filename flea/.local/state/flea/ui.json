@@ -1,0 +1,223 @@
+{
+  "view": "grid",
+  "pickerView": "list",
+  "pickerModifiedTime": false,
+  "density": "compact",
+  "columns": [
+    "name",
+    "size",
+    "date"
+  ],
+  "columnOrder": [
+    "mode",
+    "size",
+    "date",
+    "created",
+    "kind"
+  ],
+  "columnsLimit": 3,
+  "columnWidths": {},
+  "addressBar": "breadcrumb",
+  "sort": {
+    "key": "name",
+    "reverse": false
+  },
+  "rememberSort": true,
+  "folderSorts": {
+    "/home/linuxer": {
+      "key": "kind",
+      "reverse": false
+    }
+  },
+  "rememberViewPerFolder": true,
+  "folderViews": {
+    "/home/linuxer": "grid"
+  },
+  "dual": {
+    "paths": [],
+    "focus": 0,
+    "split": 5000
+  },
+  "foldersFirst": true,
+  "groupByKind": false,
+  "hidden": true,
+  "langMarks": true,
+  "hiddenLast": false,
+  "showGitStatus": true,
+  "highlightToday": false,
+  "highlightHover": true,
+  "tabsAsIcons": true,
+  "emptyFolderOmi": true,
+  "emptyFolderRotate": false,
+  "wrapAtEnds": false,
+  "gridWrapRows": false,
+  "escapeUp": false,
+  "openMode": "double",
+  "clickRename": true,
+  "openFoldersWhileDragging": false,
+  "scrollKeepsCursor": false,
+  "outline": true,
+  "extractOnOpen": false,
+  "keyHints": false,
+  "startIn": "home",
+  "startFolder": "",
+  "lastPath": "/usr",
+  "lastTabs": {
+    "paths": [
+      "/usr"
+    ],
+    "index": 0
+  },
+  "newTab": "current",
+  "trashAutoEmpty": true,
+  "trashSweptOn": 20817,
+  "places": {
+    "favourites": [
+      {
+        "path": "/home/linuxer/.local",
+        "label": ".local"
+      },
+      {
+        "path": "/home/linuxer/.config",
+        "label": ".config"
+      },
+      {
+        "path": "/home/linuxer/.config/omarchy",
+        "label": "omarchy"
+      },
+      {
+        "path": "/home/linuxer/.config/hypr",
+        "label": "hypr"
+      },
+      {
+        "path": "/home/linuxer/.config/mpv",
+        "label": "mpv"
+      },
+      {
+        "path": "/home/linuxer/.config/pipewire",
+        "label": "pipewire"
+      },
+      {
+        "path": "/etc",
+        "label": "etc"
+      },
+      {
+        "path": "/usr",
+        "label": "usr"
+      },
+      {
+        "path": "/usr/share/omarchy",
+        "label": "omarchy"
+      },
+      {
+        "path": "/mnt/media/Dots",
+        "label": "Dots"
+      },
+      {
+        "path": "/mnt/media/Movies",
+        "label": "Movies"
+      },
+      {
+        "path": "/mnt/media/Music-Video",
+        "label": "Music-Video"
+      }
+    ],
+    "showHome": true,
+    "showRecent": false,
+    "showNetwork": true,
+    "showDevices": true,
+    "showTrash": true,
+    "driveSize": false,
+    "trashCount": false,
+    "showUnmounted": true,
+    "nearbyHosts": false,
+    "showTags": false,
+    "rail": "shown",
+    "autoHide": false,
+    "sidebarWidth": 160
+  },
+  "shelf": {
+    "enabled": false,
+    "bar": true,
+    "rail": "off",
+    "screenshots": true,
+    "recordings": true,
+    "recent": 3
+  },
+  "preview": {
+    "column": false,
+    "list": false,
+    "grid": false,
+    "loadOn": "automatic",
+    "listWidth": 0,
+    "thumbnails": "media",
+    "thumbSize": "large",
+    "thumbNetwork": true,
+    "thumbPhone": true,
+    "thumbUsb": true,
+    "ctrlZoom": true,
+    "volume": 100,
+    "width": 0,
+    "tracks": [],
+    "wrap": false
+  },
+  "previewFacts": "compact",
+  "keys": "default",
+  "display": {
+    "textSize": {
+      "mode": 12
+    },
+    "hyprlandIcons": true,
+    "animations": true,
+    "iconPack": "luciole-flat",
+    "customIcons": true
+  },
+  "menu": {
+    "hidden": [
+      "runScript",
+      "extThumbs",
+      "toggleHidden",
+      "toggleLangMarks"
+    ]
+  },
+  "updates": {
+    "autoCheck": true,
+    "channel": "stable",
+    "channelSetByUser": false
+  },
+  "plugins": {
+    "flea.dropbox": {
+      "enabled": true
+    },
+    "flea.airdrop": {
+      "enabled": true
+    },
+    "example.mega": {
+      "enabled": false
+    },
+    "example.nextcloud": {
+      "enabled": false
+    },
+    "example.icloud-drive": {
+      "enabled": true
+    },
+    "example.google-drive": {
+      "enabled": false
+    },
+    "example.box": {
+      "enabled": false
+    },
+    "flea.flux": {
+      "enabled": false
+    },
+    "example.file-icons": {
+      "enabled": true
+    },
+    "local.root-actions": {
+      "enabled": true
+    }
+  },
+  "emptyVersion": 1,
+  "menuVersion": 2,
+  "stateVersion": 4
+}

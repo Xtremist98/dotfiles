@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Flea
+GenericName=File Manager
+Comment=Fast, keyboard-first file manager
+Exec=/home/linuxer/.local/bin/flea --gui %f
+Icon=com.thisisgm.flea
+X-Omarchy-Titlebar-Icon=com.thisisgm.flea-logo
+Terminal=false
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;
+Keywords=files;folder;manager;browser;flea;
+StartupWMClass=com.thisisgm.flea
