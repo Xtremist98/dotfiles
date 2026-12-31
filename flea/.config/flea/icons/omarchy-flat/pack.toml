@@ -1,0 +1,9 @@
+# Omarchy Flat icon pack for Flea.
+#
+# Icons come straight from the installed OmarchyFlat freedesktop theme
+# (~/.local/share/icons/OmarchyFlat), which omarchy-flat-icons can regenerate
+# manually from the current Omarchy palette. Nothing is copied here.
+
+name = "Omarchy Flat"
+author = ""
+theme = "OmarchyFlat"

@@ -212,7 +212,7 @@
   "dock": {
     "background": "glassy",
     "pinned": [
-      "dev.noctalia.luciole",
+      "com.thisisgm.flea",
       "omarchy-browser",
       "org.ladybird.Ladybird",
       "omarchy-terminal",

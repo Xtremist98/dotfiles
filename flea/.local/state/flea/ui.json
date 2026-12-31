@@ -61,10 +61,10 @@
   "keyHints": false,
   "startIn": "home",
   "startFolder": "",
-  "lastPath": "/home/linuxer/.local/share/applications",
+  "lastPath": "/home/linuxer",
   "lastTabs": {
     "paths": [
-      "/home/linuxer/.local/share/applications"
+      "/home/linuxer"
     ],
     "index": 0
   },
@@ -165,11 +165,11 @@
   "keys": "default",
   "display": {
     "textSize": {
-      "mode": 12
+      "mode": "system"
     },
-    "hyprlandIcons": true,
+    "hyprlandIcons": false,
     "animations": true,
-    "iconPack": "luciole-flat",
+    "iconPack": "omarchy-flat",
     "customIcons": true
   },
   "menu": {
@@ -198,12 +198,6 @@
     "example.nextcloud": {
       "enabled": false
     },
-    "example.icloud-drive": {
-      "enabled": true
-    },
-    "example.google-drive": {
-      "enabled": false
-    },
     "example.box": {
       "enabled": false
     },
@@ -212,6 +206,12 @@
     },
     "example.file-icons": {
       "enabled": true
+    },
+    "example.google-drive": {
+      "enabled": false
+    },
+    "example.icloud-drive": {
+      "enabled": false
     }
   },
   "emptyVersion": 1,

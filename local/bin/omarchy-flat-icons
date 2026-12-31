@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Draw Folio-style folders and line icons for the current Omarchy theme.
+"""Draw Folio-style folders, line icons and text thumbnails for Omarchy.
 
 Folio (Omarchy's file manager) doesn't use an icon theme: it paints one folder
 silhouette per tile and draws its toolbar icons as paths, all in the theme's
 colors. This script recreates that look as a real icon theme for Dolphin and
 the rest of Qt, and rewrites it from
-~/.local/state/omarchy/current/theme/colors.toml so it follows every theme
-switch.
+~/.local/state/omarchy/current/theme/colors.toml when run.
 
-Installed at ~/.local/share/icons/LucioleFlat (it inherits Papirus-espresso, so
-everything it doesn't draw still comes from Papirus). Run by
-~/.config/omarchy/hooks/theme-set.d/70-luciole-flat-icons.
+Installed at ~/.local/share/icons/OmarchyFlat (it inherits Papirus-espresso, so
+everything it doesn't draw still comes from Papirus). The same script also
+registers the Omarchy Flat text .thumbnailer and renders its text previews via
+`omarchy-flat-icons --thumbnail <src> <dst> <size> ...`.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ import sys
 HOME = os.path.expanduser("~")
 THEME = f"{HOME}/.local/state/omarchy/current/theme"
 COLORS = f"{THEME}/colors.toml"
-ICONS = f"{HOME}/.local/share/icons/LucioleFlat"
+ICONS = f"{HOME}/.local/share/icons/OmarchyFlat"
 PLACES = f"{ICONS}/scalable/places"
 MIMETYPES = f"{ICONS}/scalable/mimetypes"
 ACTIONS = f"{ICONS}/scalable/actions"
@@ -39,6 +39,46 @@ MIME_DIRS = [
 ]
 KDEGLOBALS = f"{HOME}/.config/kdeglobals"
 QTENGINE = f"{HOME}/.config/qtengine/config.json"
+THUMBNAILER = f"{HOME}/.local/share/thumbnailers/omarchy-flat.thumbnailer"
+
+# Text-like types that share the text/plain fallback but are not useful previews.
+_THUMBNAIL_SKIP = {
+    "application/x-desktop",      # show the application icon instead
+    "text/x-devicetree-binary",   # binary device tree blob
+}
+
+# Types older shared-mime databases used for text-like files. Keep them listed
+# so files that still resolve to one of these never lose their text preview.
+_THUMBNAIL_LEGACY = {
+    "application/vnd.ms-visio.drawing.macroEnabled.main+xml",
+    "application/vnd.ms-visio.drawing.main+xml",
+    "application/vnd.ms-visio.stencil.macroEnabled.main+xml",
+    "application/vnd.ms-visio.stencil.main+xml",
+    "application/vnd.ms-visio.template.macroEnabled.main+xml",
+    "application/vnd.ms-visio.template.main+xml",
+    "application/x-awk",
+    "application/x-dbus-service",
+    "application/x-extension-conf",
+    "application/x-extension-ini",
+    "application/x-extension-json",
+    "application/x-extension-list",
+    "application/x-extension-log",
+    "application/x-extension-toml",
+    "application/x-extension-txt",
+    "application/x-gradle",
+    "application/x-httpd-php",
+    "application/x-latex",
+    "application/x-lua",
+    "application/x-ms-regedit",
+    "application/x-nim",
+    "application/x-nix",
+    "application/x-python",
+    "application/x-qml",
+    "application/x-qpwgraph-patchbay",
+    "application/x-sed",
+    "application/x-sh",
+    "application/x-systemd-unit",
+}
 
 
 # --- Folio's color math (src/theme.cpp) -----------------------------------
@@ -653,11 +693,231 @@ def link_names(folder_svg: str, names: list[str]) -> None:
             os.unlink(path)
 
 
+# --- Omarchy Flat text thumbnails (.thumbnailer) ---------------------------
+
+def text_thumbnail_mimes() -> list[str]:
+    """Every text-like MIME type in the shared MIME database.
+
+    Includes all text/* types and the transitive subclasses of text/plain,
+    plus structured-text application types. Generated from the local shared
+    MIME database so newly installed MIME definitions are picked up on the
+    next run of omarchy-flat-icons.
+    """
+    mimes: set[str] = set()
+    try:
+        with open("/usr/share/mime/types", encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                mime = line.strip()
+                if mime.startswith("text/"):
+                    mimes.add(mime)
+    except OSError:
+        pass
+
+    subclasses: dict[str, set[str]] = {}
+    try:
+        with open("/usr/share/mime/subclasses", encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                parts = line.split()
+                if len(parts) == 2:
+                    subclasses.setdefault(parts[0], set()).add(parts[1])
+    except OSError:
+        pass
+
+    text_plain = {"text/plain"}
+    while True:
+        added = {
+            child for child, parents in subclasses.items()
+            if child not in text_plain and parents & text_plain
+        }
+        if not added:
+            break
+        text_plain |= added
+    mimes |= text_plain
+    mimes |= _THUMBNAIL_LEGACY
+    mimes -= _THUMBNAIL_SKIP
+
+    # Shared-mime-info aliases are not in /usr/share/mime/types; keep the
+    # legacy spellings installed files or other thumbnail clients may report.
+    try:
+        with open("/usr/share/mime/aliases", encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                parts = line.split()
+                if len(parts) >= 2 and parts[1] in mimes:
+                    mimes.add(parts[0])
+    except OSError:
+        pass
+    mimes -= _THUMBNAIL_SKIP
+    return sorted(mimes)
+
+
+def load_thumbnail_font(paths: list[str], size: int):
+    from PIL import ImageFont
+
+    for path in paths:
+        try:
+            return ImageFont.truetype(path, size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
+
+
+def fit_thumbnail_text(draw, text: str, font, limit: float) -> str:
+    if not text or draw.textlength(text, font=font) <= limit:
+        return text
+    low, high = 0, len(text)
+    while low < high:
+        middle = (low + high + 1) // 2
+        if draw.textlength(text[:middle], font=font) <= limit:
+            low = middle
+        else:
+            high = middle - 1
+    return text[:low]
+
+
+def render_text_thumbnail(args: list[str]) -> int:
+    """Draw a text file as an Omarchy Flat page with its real content."""
+    if len(args) not in (3, 7):
+        return 1
+    src, dst, raw_size = args[0], args[1], args[2]
+    try:
+        size = max(32, int(raw_size))
+    except ValueError:
+        return 1
+    if os.path.basename(src).endswith(".desktop"):
+        return 1  # .desktop files should show their application icon, not text
+
+    def color_arg(index: int, name: str, fallback: str) -> str:
+        if len(args) > index:
+            value = args[index].lstrip("#")
+            if re.fullmatch(r"[0-9a-fA-F]{6}", value):
+                return "#" + value
+        value = os.environ.get(name, fallback).lstrip("#")
+        return "#" + value if re.fullmatch(r"[0-9a-fA-F]{6}", value) else fallback
+
+    paper = color_arg(3, "OMARCHY_FLAT_PAPER", "#29251f")
+    ink = color_arg(4, "OMARCHY_FLAT_INK", "#d1c4a9")
+    bar = color_arg(5, "OMARCHY_FLAT_BAR", "#7fbbb3")
+    badge_ink = color_arg(6, "OMARCHY_FLAT_BG", mix(paper, "#000000", 0.55))
+
+    try:
+        with open(src, "rb") as fh:
+            head = fh.read(128 * 1024)
+    except OSError:
+        return 1
+    if b"\0" in head:
+        return 1  # binary: let the desktop fall back to the icon theme
+    text = head.decode("utf-8", "replace")
+    lines = text.splitlines()
+
+    from PIL import Image, ImageDraw
+
+    name = os.path.basename(src)
+    if name.startswith(".") and name.count(".") == 1:
+        ext = name[1:]
+    elif "." in name:
+        ext = name.rsplit(".", 1)[1]
+    else:
+        ext = ""
+    label = ext.upper()[:4]
+
+    font_path = "/usr/share/fonts/noto/NotoSansMono-Regular.ttf"
+    if not os.path.exists(font_path):
+        font_path = "/usr/share/fonts/Adwaita/AdwaitaMono-Regular.ttf"
+    font = load_thumbnail_font([font_path], max(7, size // 17))
+    badge_size = max(7, size // 14)
+    badge_font = load_thumbnail_font(
+        [
+            "/usr/share/fonts/noto/NotoSans-Bold.ttf",
+            "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/noto/NotoSansMono-Bold.ttf",
+        ],
+        badge_size,
+    )
+
+    image = Image.new("RGB", (size, size), paper)
+    draw = ImageDraw.Draw(image)
+
+    margin = max(2, int(size * 0.06))
+    left, top = margin, margin
+    right, bottom = size - margin, size - margin
+    draw.rectangle(
+        (left, top, right, bottom),
+        fill=paper,
+        outline=mix(paper, ink, 0.16),
+        width=max(1, size // 128),
+    )
+
+    page_w, page_h = right - left, bottom - top
+    bar_x = left + int(page_w * 0.12)
+    bar_y = top + int(page_h * 0.10)
+    bar_w = int(page_w * 0.52)
+    bar_h = max(2, size // 28)
+    draw.rectangle((bar_x, bar_y, bar_x + bar_w, bar_y + bar_h), fill=bar)
+
+    pad = max(2, size // 48)
+    if label:
+        badge_h = max(10, badge_size + 2 * pad)
+        badge_w = int(draw.textlength(label, font=badge_font)) + 2 * pad
+        badge_y = bottom - max(2, size // 32) - badge_h
+        badge_x = left
+        text_bottom = badge_y - max(2, size // 40)
+    else:
+        badge_w = badge_h = badge_y = 0
+        badge_x = left
+        text_bottom = bottom - max(2, size // 24)
+
+    x = bar_x
+    y = bar_y + bar_h + max(2, size // 40)
+    limit_x = left + int(page_w * 0.90)
+    line_h = max(4, int(font.size * 1.35))
+
+    index = 0
+    while index < len(lines) and y + font.size < text_bottom:
+        line = lines[index].replace("\t", "    ").rstrip()
+        index += 1
+        line = fit_thumbnail_text(draw, line[:4096], font, limit_x - x)
+        if line:
+            draw.text((x, y), line, font=font, fill=ink)
+        y += line_h
+
+    if label:
+        draw.rectangle(
+            (badge_x, badge_y, badge_x + badge_w, badge_y + badge_h), fill=bar
+        )
+        draw.text(
+            (
+                badge_x + pad,
+                badge_y + (badge_h - badge_size) // 2 - max(1, badge_size // 8),
+            ),
+            label,
+            font=badge_font,
+            fill=badge_ink,
+        )
+
+    image.save(dst, "PNG")
+    return 0
+
+
+def write_thumbnailer(paper: str, ink: str, bar: str, badge_ink: str) -> int:
+    mimes = text_thumbnail_mimes()
+    program = os.path.realpath(__file__)
+    content = (
+        "[Thumbnailer Entry]\n"
+        "TryExec=/usr/bin/python3\n"
+        f"Exec={program} --thumbnail %i %o %s "
+        f"{paper.lstrip('#')} {ink.lstrip('#')} {bar.lstrip('#')} {badge_ink.lstrip('#')}\n"
+        "MimeType=" + ";".join(mimes) + ";\n"
+    )
+    os.makedirs(os.path.dirname(THUMBNAILER), exist_ok=True)
+    write_if_changed(THUMBNAILER, content.encode())
+    return len(mimes)
+
+
 def write_index() -> None:
     index = (
         "[Icon Theme]\n"
-        "Name=LucioleFlat\n"
-        "Comment=Flat folder cards in the Luciole style, drawn from the current theme\n"
+        "Name=OmarchyFlat\n"
+        "Comment=Flat folder cards in the Omarchy style, drawn from the current theme\n"
         "Inherits=Papirus-espresso,Papirus,Adwaita,hicolor\n"
         "Example=folder\n"
         "Directories=scalable/places,scalable/mimetypes,scalable/actions\n"
@@ -701,7 +961,7 @@ def refresh_caches() -> None:
 
 def point_apps_at_flat_icons() -> None:
     subprocess.run(
-        ["kwriteconfig6", "--file", "kdeglobals", "--group", "Icons", "--key", "Theme", "LucioleFlat"],
+        ["kwriteconfig6", "--file", "kdeglobals", "--group", "Icons", "--key", "Theme", "OmarchyFlat"],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     try:
@@ -710,10 +970,10 @@ def point_apps_at_flat_icons() -> None:
     except (FileNotFoundError, json.JSONDecodeError):
         return
     theme = config.setdefault("theme", {})
-    if theme.get("iconTheme") == "LucioleFlat":
+    if theme.get("iconTheme") == "OmarchyFlat":
         return
-    theme["iconTheme"] = "LucioleFlat"
-    tmp = QTENGINE + ".luciole-flat-tmp"
+    theme["iconTheme"] = "OmarchyFlat"
+    tmp = QTENGINE + ".omarchy-flat-tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(config, f, indent=2)
         f.write("\n")
@@ -721,8 +981,10 @@ def point_apps_at_flat_icons() -> None:
 
 
 def main() -> int:
+    if len(sys.argv) > 1 and sys.argv[1] == "--thumbnail":
+        return render_text_thumbnail(sys.argv[2:])
     if not os.path.exists(COLORS):
-        print(f"luciole-flat-icons: no colors at {COLORS}", file=sys.stderr)
+        print(f"omarchy-flat-icons: no colors at {COLORS}", file=sys.stderr)
         return 1
 
     colors = read_colors(COLORS)
@@ -767,6 +1029,9 @@ def main() -> int:
                                  colors.get("dark_background", background),
                                  kind_colors, hyprland_rounding())
     write_index()
+    text_mimes = write_thumbnailer(
+        base, foreground, kind_colors["text"], background
+    )
 
     # Apps that look folders up as a MIME icon rather than a place.
     write_svg(f"{MIMETYPES}/inode-directory.svg", fill)
@@ -775,8 +1040,9 @@ def main() -> int:
     point_apps_at_flat_icons()
 
     print(
-        f"luciole-flat-icons: {len(names)} folder names drawn in {fill}, "
-        f"{actions} action icons in {foreground}, {mimes} file icons in {base}"
+        f"omarchy-flat-icons: {len(names)} folder names drawn in {fill}, "
+        f"{actions} action icons in {foreground}, {mimes} file icons in {base}, "
+        f"{text_mimes} text thumbnail MIME types registered"
     )
     return 0
 

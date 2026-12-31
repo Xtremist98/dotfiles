@@ -1,6 +1,6 @@
 [Icon Theme]
-Name=LucioleFlat
-Comment=Flat folder cards in the Luciole style, drawn from the current theme
+Name=OmarchyFlat
+Comment=Flat folder cards in the Omarchy style, drawn from the current theme
 Inherits=Papirus-espresso,Papirus,Adwaita,hicolor
 Example=folder
 Directories=scalable/places,scalable/mimetypes,scalable/actions

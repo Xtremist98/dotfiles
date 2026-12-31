@@ -40,11 +40,10 @@ hl.bind("SUPER + Y", hl.dsp.exec_cmd("omarchy launch or focus tui nvtop"), { des
 hl.unbind("SUPER + Q")
 hl.bind("SUPER + Q", hl.dsp.exec_cmd("qbittorrent"), { description = "Torrent" })
 hl.unbind("SUPER + Z")
-hl.bind("SUPER + Z", hl.dsp.exec_cmd("luciole"), { description = "Files" })
+hl.bind("SUPER + Z", hl.dsp.exec_cmd("flea"), { description = "Files" })
 hl.bind("SUPER + E", hl.dsp.exec_cmd("Telegram"), { description = "Telegram" })
 hl.unbind("SUPER + A")
 hl.bind("SUPER + A", hl.dsp.exec_cmd("omarchy-agent --pick"), { description = "AI-Agent" })
-o.bind("SUPER + N", "File manager", { launch = "strata" })
 
 -- Brightness control with arrow keys
 hl.bind("SUPER + Up", hl.dsp.exec_cmd("brightnessctl set +1%"))
@@ -57,3 +56,15 @@ hl.bind(
 	hl.dsp.exec_cmd("omarchy launch or focus tui cliamp /mnt/media/Music-Audio"),
 	{ description = "cliamp" }
 )
+
+-- flea --default: begin. Written by `flea --default`; `flea --default off` removes the block whole.
+do
+  local rebind = o.rebind or function(keys, ...) hl.unbind(keys) o.bind(keys, ...) end
+  rebind("SUPER + SHIFT + F", "File manager", { launch = 'flea --gui' })
+  rebind("SUPER + ALT + SHIFT + F", "File manager (cwd)", { launch = 'flea --gui "$(omarchy-cmd-terminal-cwd)"' })
+end
+-- flea --default: end.
+
+-- flea --picker: begin. Written by `flea --picker`; `flea --picker off` removes the block whole.
+o.window("com.thisisgm.flea.picker", { tag = "+floating-window" })
+-- flea --picker: end.

@@ -329,7 +329,6 @@ Panel {
     "org.gnome.DiskUtility": ["󰋊", "Disks"],
     "org.omarchy.opencode": ["󰆡", "OpenCode"],
     "org.omarchy.agent": ["󰚩", "AI-Agent"],
-    "dev.noctalia.luciole": ["", "Files"],
     "ai.opencode.desktop": ["", "OpenCode"],
     "com.fluxdown.app": ["", "Downloader"],
     "com.thisisgm.flea": ["", "Files"]

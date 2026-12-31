@@ -1,7 +1,7 @@
 {
   "theme": {
     "colorScheme": "~/.local/state/omarchy/current/theme/qtengine.colors",
-    "iconTheme": "LucioleFlat",
+    "iconTheme": "OmarchyFlat",
     "style": "breeze",
     "quickStyle": "Fusion",
     "font": {
