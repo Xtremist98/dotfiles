@@ -18,7 +18,10 @@ CREATED FOR FLEA
 
   .config/flea/fonts.conf
       Flea-only fontconfig profile. Currently selects Noto Sans for Flea.
-      Do not copy this over ~/.config/fontconfig/fonts.conf; it belongs to Flea.
+      The rule matches only the generic "monospace" family (qual="first",
+      before the system config), so explicit fonts such as foot's
+      JetBrainsMono Nerd Font keep resolving to themselves. Do not copy this
+      over ~/.config/fontconfig/fonts.conf; it belongs to Flea.
 
   .local/bin/flea
       Wrapper that starts /usr/bin/flea with FONTCONFIG_FILE pointing at
@@ -32,30 +35,19 @@ CREATED FOR FLEA
         flea-font list         list installed font families
         flea-font "Inter"      set Flea to Inter
         flea-font reset        follow the system monospace font again
-      A running Flea window reloads automatically.
+      Quote names that contain spaces. A running Flea window reloads
+      automatically.
 
   .local/share/applications/com.thisisgm.flea.desktop
       User desktop entry for Flea. Its Exec line runs the wrapper:
         Exec=/home/linuxer/.local/bin/flea --gui %f
       If your home directory is not /home/linuxer, edit that path.
 
-  .local/share/flea-plugin-src/local.root-actions/
-      Source folder for the local "Root Actions" plugin:
-        manifest.json
-        bin/run
-        bin/elevate
-
-  .config/flea/plugins/local.root-actions/
-      Installed copy of the same plugin, used by Flea:
-        manifest.json
-        bin/run
-        bin/elevate
-
 MODIFIED EXISTING FILES (included as backup/reference)
   .local/state/flea/ui.json
       Flea runtime state/settings. Contains the selected icon pack
       (display.iconPack = "luciole-flat"), your Favorites, plugin enablement
-      (including local.root-actions), view settings, last tabs, etc.
+      (built-in and example plugins), view settings, last tabs, etc.
       Close Flea before restoring this file; restoring overwrites your
       current Flea settings and Favorites.
 
@@ -75,14 +67,11 @@ NOT INCLUDED (pre-existing items this setup relies on)
 Requirements
 ------------
   - Flea 0.6.1 installed at /usr/bin/flea.
-  - python3 (used by flea-font and the Root Actions plugin).
+  - python3 (used by flea-font).
   - Noto Sans installed (or replace the family with `flea-font`).
   - LucioleFlat icon theme at ~/.local/share/icons/LucioleFlat.
   - Hyprland with Omarchy defaults, and ~/.local/bin on PATH so
     `{ launch = "flea" }` finds the wrapper.
-  - For Root Actions: a terminal available through omarchy-launch-terminal
-    or xdg-terminal-exec (foot is the configured terminal), plus sudo and
-    sudoedit.
 
 How to use
 ----------
@@ -98,31 +87,21 @@ Icons
 
 Font
   Flea currently uses Noto Sans, set by ~/.config/flea/fonts.conf. Switch it
-  with `flea-font "Family Name"`; reset with `flea-font reset`. Only Flea is
-  affected because only the wrapper sets FONTCONFIG_FILE.
+  with `flea-font "Family Name"`; reset with `flea-font reset`. The profile
+  only changes requests for generic monospace, so apps opened from Flea keep
+  their own explicit fonts: foot and Neovim opened from Flea keep using
+  JetBrainsMono Nerd Font.
+
+  To verify:
+    FONTCONFIG_FILE=~/.config/flea/fonts.conf fc-match monospace
+      -> Noto Sans
+    FONTCONFIG_FILE=~/.config/flea/fonts.conf fc-match 'JetBrainsMono Nerd Font'
+      -> JetBrainsMono Nerd Font
 
 Favorites (sidebar pins)
   Right-click a folder in Flea > "Add to Favorites". Favorites appear at the
   top of the left sidebar; drag to reorder, right-click to remove, middle-click
   to open in a new tab. The list is saved in ~/.local/state/flea/ui.json.
-
-Root Actions plugin (local.root-actions)
-  Right-click a local file, or several selected local files, and choose
-  "Edit as Root". A terminal opens and runs sudoedit using your configured
-  editor (currently Omarchy's default editor); it asks for your sudo password
-  in that terminal.
-
-  Right-click empty background in a folder, or a single selected file/folder,
-  and choose "Open Root Terminal Here". This opens your terminal at that
-  folder with a root shell (sudo -s); a file opens its containing folder.
-  It asks for your sudo password in the terminal.
-
-  Why sudo in a terminal instead of pkexec: no graphical polkit
-  authentication agent is running on this system. The plugin strips the
-  Flea-only FONTCONFIG_FILE and the plugin runtime's LC_ALL=C before opening
-  the terminal, so the terminal keeps its normal locale and font.
-  Limitations: local files/folders only; Edit as Root refuses symbolic links
-  (sudoedit restriction); at most 32 files per Edit as Root action.
 
 Restore / install from this folder
 ----------------------------------
@@ -130,29 +109,20 @@ Run from the flea folder:
 
   cd /mnt/media/Dots/flea
 
-  # 1. Flea-only configuration, icon pack, font profile, plugin and commands
+  # 1. Flea-only configuration, icon pack, font profile and commands
   mkdir -p ~/.config/flea ~/.local/bin ~/.local/share/applications \
-           ~/.local/share/flea-plugin-src ~/.local/state/flea
+           ~/.local/state/flea
   cp -a .config/flea/. ~/.config/flea/
   cp -a .local/bin/flea ~/.local/bin/
   cp -a .local/bin/flea-font ~/.local/bin/
   cp -a .local/share/applications/com.thisisgm.flea.desktop \
         ~/.local/share/applications/
 
-  # 2. Root Actions plugin source and installed copy
-  #    (.config/flea/. above already copied the installed copy into
-  #     ~/.config/flea/plugins/local.root-actions.)
-  cp -a .local/share/flea-plugin-src/. ~/.local/share/flea-plugin-src/
-  #    If Flea does not list the plugin as enabled yet, run:
-  #      flea plugin add ~/.local/share/flea-plugin-src/local.root-actions
-  #      flea plugin enable local.root-actions
-
-  # 3. Optional state/settings (CLOSE FLEA FIRST; replaces current state)
+  # 2. Optional state/settings (CLOSE FLEA FIRST; replaces current state)
   cp -a .local/state/flea/ui.json ~/.local/state/flea/
 
-  # 4. Check
+  # 3. Check
   flea-font current                 # expected: Noto Sans
-  flea plugin list | grep local.root-actions
 
 The Hyprland binding is not duplicated in this folder; it lives in your hypr
 dotfiles (Dots/hypr). The required entry in ~/.config/hypr/bindings.lua is:
@@ -162,7 +132,6 @@ dotfiles (Dots/hypr). The required entry in ~/.config/hypr/bindings.lua is:
 After changing Hyprland config, run `hyprctl reload` and check
 `hyprctl configerrors` and `omarchy menu keybindings --print | grep 'SUPER + N'`.
 
-After installing or changing the plugin, restart Flea once (close and reopen
-via SUPER + N) so the window loads the current plugin. Copying the files with
-cp -a preserves executable permissions on flea, flea-font, bin/run and
-bin/elevate.
+After changing the font profile or wrapper, restart Flea once (close and reopen
+via SUPER + N) so the window reloads them. Copying the files with cp -a
+preserves executable permissions on flea and flea-font.

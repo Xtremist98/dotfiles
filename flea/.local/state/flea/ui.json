@@ -61,10 +61,10 @@
   "keyHints": false,
   "startIn": "home",
   "startFolder": "",
-  "lastPath": "/usr",
+  "lastPath": "/home/linuxer/.local/share/applications",
   "lastTabs": {
     "paths": [
-      "/usr"
+      "/home/linuxer/.local/share/applications"
     ],
     "index": 0
   },
@@ -211,9 +211,6 @@
       "enabled": false
     },
     "example.file-icons": {
-      "enabled": true
-    },
-    "local.root-actions": {
       "enabled": true
     }
   },

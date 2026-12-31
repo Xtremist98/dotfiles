@@ -2,8 +2,10 @@
 """Change the font family Flea uses, without changing other apps.
 
 Flea resolves its family with `fc-match monospace`. A Flea-only fontconfig
-profile (~/.config/flea/fonts.conf) overrides monospace just for Flea; the
-~/.local/bin/flea wrapper points FONTCONFIG_FILE at that profile.
+profile (~/.config/flea/fonts.conf) overrides only requests for the generic
+monospace family; explicit families (such as foot's JetBrainsMono Nerd Font)
+keep resolving normally. The ~/.local/bin/flea wrapper points FONTCONFIG_FILE
+at that profile.
 """
 
 import os
@@ -23,12 +25,15 @@ TEMPLATE = """<?xml version="1.0"?>
      ~/.local/bin/flea, which sets FONTCONFIG_FILE to this file.
      Use `flea-font <family>` / `flea-font reset` to change it. -->
 <fontconfig>
-  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
-{rule}</fontconfig>
+{rule}  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
+</fontconfig>
 """
 
+# Keep this rule before /etc/fonts/fonts.conf and match qual="first": only a
+# request whose first family is the generic monospace is changed. Matching
+# later or with qual="any" also overrides explicit fonts such as JetBrainsMono.
 RULE = """  <match target="pattern">
-    <test name="family" qual="any">
+    <test name="family" qual="first">
       <string>monospace</string>
     </test>
     <edit name="family" mode="prepend_first" binding="strong">
