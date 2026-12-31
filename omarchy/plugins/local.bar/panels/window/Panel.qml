@@ -331,7 +331,8 @@ Panel {
     "org.omarchy.agent": ["󰚩", "AI-Agent"],
     "dev.noctalia.luciole": ["", "Files"],
     "ai.opencode.desktop": ["", "OpenCode"],
-    "com.fluxdown.app": ["󰇚", "Downloader"]
+    "com.fluxdown.app": ["", "Downloader"],
+    "com.thisisgm.flea": ["", "Files"]
     
   })
 
