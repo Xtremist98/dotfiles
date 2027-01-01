@@ -96,9 +96,6 @@ function stream {
     fi
 }
 
-# Bar toggle Switch between Custom bar & Omarchy default bar 
-alias switch-bar='$HOME/.config/omarchy/scripts/toggle-bar.sh'
-
 # NordVpn connectivity
 vpnup() {
     local CREDS_FILE="$HOME/.nordvpn-creds"
