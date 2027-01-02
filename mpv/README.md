@@ -20,6 +20,11 @@ Controller: `scripts/mpv-youtube-layout.lua` from
 - Full Omarchy theming: text follows the live foreground color, while
   icons, progress bars, sliders, switches, selections, and active controls
   use the live accent color.
+- Themed idle launch screen whenever mpv starts without media (app menu,
+  desktop entry, or `mpv`): a large filled play button with "Drag and Drop
+  something or URL". Click the button or press **o** to open the folder
+  browser; dropping or loading a file or URL starts playback and dismisses
+  the screen. Set by `idle=yes` in `mpv.conf`.
 - Folder browser (`o`) with playlist adds, folder playlists, parent
   navigation, and local prev/next navigation (`P` / `N`).
 - Opensubs results and status messages render in the controller menu

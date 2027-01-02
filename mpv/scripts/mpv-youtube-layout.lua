@@ -202,6 +202,7 @@ paths.camera="m 1 6 l 6 6 8 3 16 3 18 6 23 6 23 21 1 21 m 3 8 l 3 19 21 19 21 8 
 paths.cc=frame.." m 11 10 b 10 6 4 7 4 12 4 17 10 18 11 14 l 9 13 b 8 16 6 15 6 12 6 9 8 8 9 11 m 20 10 b 19 6 13 7 13 12 13 17 19 18 20 14 l 18 13 b 17 16 15 15 15 12 15 9 17 8 18 11"
 local ring="m 12 1 b 27 1 27 23 12 23 -3 23 -3 1 12 1 m 12 3 b 0 3 0 21 12 21 24 21 24 3 12 3"
 paths.info=ring.." m 11 6 l 13 6 13 8 11 8 m 11 10 l 13 10 13 18 11 18"
+paths.idleplay="m 12 1 b 5.91 1 1 5.91 1 12 b 1 18.09 5.91 23 12 23 b 18.09 23 23 18.09 23 12 b 23 5.91 18.09 1 12 1 m 10.92 15.31 b 10.92 15.92 10.4 16.39 9.78 16.39 b 9.21 16.39 8.69 15.92 8.69 15.31 l 8.69 8.69 b 8.69 8.08 9.21 7.61 9.78 7.61 b 10.4 7.61 10.92 8.08 10.92 8.69 l 10.92 15.31 m 16.44 12.88 l 13.81 15 b 13.08 15.56 12 15.05 12 14.12 l 12 9.88 b 12 8.95 13.08 8.44 13.81 9 l 16.44 11.12 b 16.96 11.59 16.96 12.41 16.44 12.88"
 paths.sound=ring.." m 6 10 l 8 10 8 14 6 14 m 11 6 l 13 6 13 18 11 18 m 16 9 l 18 9 18 15 16 15"
 local function icon(name,x,y,d,c,a,angle)
     c=c or red
@@ -2447,6 +2448,23 @@ local function drawControls()
         end
     end
 end
+local function drawIdleScreen()
+    local cx,cy=W/2,H/2
+    local text="Drag and Drop something or URL"
+    local d=clamp(min(W,H)*.16,84,148)
+    local iconY=cy-round(d*.20)
+    local size=clamp(d*.14,14,20)
+    local gap=max(24,round(d*.22))
+    local textY=iconY+round(d*.5)+gap
+    local _,tw=fit(text,size,nil,true)
+    local halfW=max(d*.62,tw/2+18)
+    local top=iconY-d*.62
+    local bottom=textY+size*fontScale()*.8
+    local over=region("idleplay",cx-halfW,top,halfW*2,bottom-top,function() browser.open() end,"Open file or folder","openfile")
+    if over then dot(cx,iconY,d*.66,red,.10) end
+    icon("idleplay",cx,iconY,d,red,over and .98 or .82)
+    label(cx,textY,text,size,5,true,white,over and .96 or .82)
+end
 local function drawTooltip()
     if not hot or not hot.tip or s.drag or now-s.hoverAt<.22 then return end
     local key=opts.showShortcutTooltip and s.hints[hot.action]
@@ -2665,7 +2683,7 @@ local function release(cancel)
     elseif r.fn and inside(r.x,r.y,r.w,r.h) then r.fn() end
 end
 local function left(e)
-    if not W or (not s.loaded and not s.menu) then return end
+    if not W or (not s.loaded and not s.menu and not native("idle-active")) then return end
     local r=pointer()
     wake()
     if e.event=="up" then release(e.canceled) return end
@@ -2675,6 +2693,7 @@ local function left(e)
         return
     end
     if not r and s.panel then panel(nil) return end
+    if not r and not s.loaded then return end
     if not r then r={id="video",x=X,y=Y,start=clock()} end
     if r.id=="seek" then
         r.paused=native("pause")
@@ -2764,7 +2783,8 @@ local function render()
     end
     local w,h=mp.get_osd_size()
     if not w or w<1 or h<1 then return end
-    if not s.loaded and not s.menu then
+    local idleScreen=not s.loaded and native("idle-active")
+    if not s.loaded and not s.menu and not idleScreen then
         if overlay.data and overlay.data~="" then
             overlay.data=""
             overlay:remove()
@@ -2821,7 +2841,7 @@ local function render()
     s.spin=animate(s.spin,s.menu=="settings",dt,.2)
     s.seek=animate(s.seek,(inside(6,H-72,W-12,24) and not s.menu) or drag=="seek",dt,.12)
     s.vol=animate(s.vol,drag=="volume" or (not s.menu and inside(s.volLeft or 64,H-52,43+72*s.vol,48)),dt,.15)
-    if (s.fade>0 or s.stats or s.panel) and now>=(s.readKeys or 0) then readBindings() end
+    if (s.fade>0 or s.stats or s.panel or idleScreen) and now>=(s.readKeys or 0) then readBindings() end
     if s.skip and not s.pendingSkip and now-s.skip.at>=.8 then s.skip=nil end
     local skipping=s.skip~=nil
     if s.loaded and s.fade>0 and not s.panel and s.grid==0 then
@@ -2839,6 +2859,7 @@ local function render()
         drawTimeline(false)
     elseif skipping and not s.panel then opacity=1 drawTimeline(true) end
     opacity=1
+    if idleScreen then drawIdleScreen() end
     if s.grid>0 then drawGrid(dt) elseif side then drawPanel(dt) end
     if s.stats then drawStats() end
     if s.menu then drawMenu() end
