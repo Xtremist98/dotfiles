@@ -10,6 +10,7 @@ local opts = {
     thumbnailSize = 360, networkPreviews = false, showPictureInPictureButton = true,
     useSystemScroll = true, playlistScrollStep = 0, -- positive row fractions override system scrolling
     pipGeometry = "30%+-18+-18", pipAllWorkspaces = true, shortcuts = true,
+    defaultDirectory = "/mnt/media/Music-Video", showHiddenFiles = false,
     font = "Arial", seekbarFgColor = "3300FF",
     surfaceColor = "000000", textColor = "FFFFFF",
     infoColor = "FFB34C", successColor = "B3C965",
@@ -174,6 +175,8 @@ local paths={
     wave="m 16 6 b 20 9 20 15 16 18 l 15 16 b 18 14 18 10 15 8 m 19 3 b 25 8 25 16 19 21 l 18 19 b 23 15 23 9 18 5",
     mute="m 15 9 l 16 7 19 10 22 7 24 9 21 12 24 15 22 17 19 14 16 17 15 15 18 12",
     close="m 3 5 l 5 3 12 10 19 3 21 5 14 12 21 19 19 21 12 14 5 21 3 19 10 12",
+    folder="m 2 6 b 2 4 3 3 5 3 l 9 3 b 11 3 12 4 13 6 l 19 6 b 21 6 22 7 22 9 l 22 18 b 22 20 21 21 19 21 l 5 21 b 3 21 2 20 2 18",
+    plus="m 10 3 l 14 3 14 10 21 10 21 14 14 14 14 21 10 21 10 14 3 14 3 10 10 10 10 3",
     up="m 3 15 l 12 6 21 15 19 17 12 10 5 17",
     right="m 8 4 l 10 2 20 12 10 22 8 20 16 12",
     back="m 16 4 l 14 2 4 12 14 22 16 20 8 12",
@@ -201,6 +204,7 @@ local ring="m 12 1 b 27 1 27 23 12 23 -3 23 -3 1 12 1 m 12 3 b 0 3 0 21 12 21 24
 paths.info=ring.." m 11 6 l 13 6 13 8 11 8 m 11 10 l 13 10 13 18 11 18"
 paths.sound=ring.." m 6 10 l 8 10 8 14 6 14 m 11 6 l 13 6 13 18 11 18 m 16 9 l 18 9 18 15 16 15"
 local function icon(name,x,y,d,c,a,angle)
+    c=c or red
     if name=="volume" or name=="muted" then
         icon("speaker",x,y,d,c,a)
         name=name=="muted" and "mute" or "wave"
@@ -1029,6 +1033,310 @@ local function screenshot()
 end
 local function togglePanel(name) if s.panel==name then panel(nil) else panel(name) end end
 local function toggleMenu(name) if s.menu==name then menu(nil) else menu(name) end end
+
+-- Local folder browser and adjacent-file navigation.
+local browser=(function()
+local separator=windows and "\\" or "/"
+local mediaTypes={}
+local function extensionSet(list)
+    local t={}
+    for ext in list:gmatch("[%w]+") do t[ext]=true end
+    return t
+end
+mediaTypes.video=extensionSet("3g2,3gp,asf,avi,f4v,flv,h264,h265,m2ts,m4v,mkv,mov,mp4,mp4v,mpeg,mpg,ogm,ogv,rm,rmvb,ts,vob,webm,wmv,y4m")
+mediaTypes.audio=extensionSet("aac,ac3,aiff,ape,au,cue,dsf,dts,flac,m4a,mid,midi,mka,mp3,mp4a,oga,ogg,opus,spx,tak,tta,wav,weba,wma,wv")
+mediaTypes.image=extensionSet("apng,avif,bmp,gif,j2k,jp2,jfif,jpeg,jpg,jxl,mj2,png,svg,tga,tif,tiff,webp")
+mediaTypes.playlist=extensionSet("m3u,m3u8,pls,url,cue")
+local systemFiles={["$RECYCLE.BIN"]=true,["$Recycle.Bin"]=true,["$SysReset"]=true,["$WinREAgent"]=true,
+    [".sys"]=true,["pagefile.sys"]=true,["hiberfil.sys"]=true,["config.sys"]=true,["swapfile.sys"]=true,
+    ["Thumbs.db"]=true,["desktop.ini"]=true}
+local function isProtocol(path)
+    return type(path)=="string" and (path:find("^%a[%w.+-]-://") or path:find("^%a[%w.+-]-:%?"))~=nil
+end
+local function pathSeparator(path)
+    return path and path:sub(1,2)=="\\\\" and "\\" or separator
+end
+local function normalizePath(path)
+    if not path or path=="" or isProtocol(path) then return end
+    local absolute=path:match("^/") or path:match("^%a:[/\\]") or path:sub(1,2)=="\\\\"
+    if not absolute or path:sub(1,1)=="~" then
+        path=mp.command_native({"expand-path",path})
+        if not path or path=="" then return end
+        absolute=path:match("^/") or path:match("^%a:[/\\]") or path:sub(1,2)=="\\\\"
+        if not absolute then path=utils.join_path(mp.get_property("working-directory","/"),path) end
+    end
+    if windows then path=path:gsub("/","\\") end
+    local sep=pathSeparator(path)
+    local trimmed=path:gsub(sep=="\\" and "\\+$" or "/+$","")
+    if windows then
+        if trimmed:match("^%a:$") then trimmed=trimmed.."\\" end
+    elseif trimmed=="" then trimmed="/" end
+    path=trimmed
+    if path:sub(1,2)=="\\\\" then
+        path=path:gsub("(.\\)\\+","%1")
+    elseif sep=="\\" then
+        path=path:gsub("\\\\+","\\")
+    else
+        path=path:gsub("//+","/")
+    end
+    return path
+end
+local function fileExtension(name)
+    local ext=name and name:match("%.([^./\\]+)$")
+    return ext and ext:lower()
+end
+local function mediaKind(name)
+    local ext=fileExtension(name)
+    if not ext then return end
+    if mediaTypes.playlist[ext] then return "playlist" end
+    if mediaTypes.video[ext] then return "video" end
+    if mediaTypes.audio[ext] then return "audio" end
+    if mediaTypes.image[ext] then return "image" end
+end
+local function loadableName(name)
+    local ext=fileExtension(name)
+    return ext and (mediaTypes.video[ext] or mediaTypes.audio[ext] or mediaTypes.image[ext]) and true or false
+end
+local function sortKey(name)
+    return (name:lower():gsub("0*(%d+)",function(n) return fmt("%03d%s",#n,n) end))
+end
+local function sortEntries(list)
+    table.sort(list,function(a,b)
+        if a.key~=b.key then return a.key<b.key end
+        if #a.name~=#b.name then return #a.name<#b.name end
+        return a.name<b.name
+    end)
+end
+local function keepName(name)
+    if name=="." or name==".." or systemFiles[name] then return false end
+    if not opts.showHiddenFiles and name:sub(1,1)=="." then return false end
+    return true
+end
+local function scanDirectory(dir,keep)
+    local names=utils.readdir(dir,"all")
+    if not names then return end
+    local dirs,files={},{}
+    for _,name in ipairs(names) do
+        if keepName(name) then
+            local full=utils.join_path(dir,name)
+            local info=utils.file_info(full)
+            if info then
+                if info.is_dir then
+                    dirs[#dirs+1]={name=name,key=sortKey(name),path=full,kind="dir"}
+                elseif info.is_file and keep(name) then
+                    files[#files+1]={name=name,key=sortKey(name),path=full,kind=mediaKind(name),size=info.size}
+                end
+            end
+        end
+    end
+    sortEntries(dirs)
+    sortEntries(files)
+    return dirs,files
+end
+local function currentLocalPath()
+    local path=get("path","")
+    if path=="" or isProtocol(path) then return end
+    return normalizePath(path)
+end
+local function defaultDirectory()
+    for _,candidate in ipairs({opts.defaultDirectory,"~"}) do
+        local dir=normalizePath(candidate)
+        if dir then
+            local info=utils.file_info(dir)
+            if info and info.is_dir then return dir end
+        end
+    end
+    return windows and (normalizePath("C:\\") or "C:\\") or "/"
+end
+local function loopPlaylistEnabled()
+    local value=native("loop-playlist")
+    if type(value)=="boolean" then return value end
+    if type(value)=="number" then return value>0 end
+    if type(value)=="string" then return value~="no" and value~="0" and value~="false" end
+    return false
+end
+local function adjacentPaths()
+    local path=currentLocalPath()
+    if not path then return end
+    local dirname,basename=utils.split_path(path)
+    if not dirname or basename=="" then return end
+    dirname=normalizePath(dirname)
+    if not dirname then return end
+    local _,files=scanDirectory(dirname,function(name)
+        return name==basename or loadableName(name)
+    end)
+    if not files then return end
+    local paths,index={},nil
+    for _,file in ipairs(files) do
+        paths[#paths+1]=file.path
+        if file.name==basename then index=#paths end
+    end
+    if index then return paths,index end
+end
+local function navigateFolder(delta)
+    local paths,index=adjacentPaths()
+    if not paths then return end
+    if #paths<2 then return end
+    local target=index+delta
+    if target<1 or target>#paths then
+        if not loopPlaylistEnabled() then return false end
+        target=((target-1)%#paths)+1
+    end
+    cmd("loadfile",paths[target],"replace")
+    return true
+end
+local function browseParent(dir)
+    local parent=utils.split_path(dir)
+    if not parent or parent=="" then return end
+    parent=normalizePath(parent)
+    if not parent or parent==dir then return end
+    return parent
+end
+local function browseFolderName(dir)
+    local _,base=utils.split_path(dir)
+    if base and base~="" then return base end
+    return dir
+end
+local function browseOpen(dir,focusName)
+    local norm=normalizePath(dir)
+    if not norm then return false end
+    local f=s.files
+    if not f then f={} s.files=f end
+    local items={}
+    local parent=browseParent(norm)
+    if parent then items[#items+1]={name="..",path=parent,kind="parent"} end
+    local childStart=#items+1
+    local info=utils.file_info(norm)
+    local dirs,files
+    if info and info.is_dir then
+        dirs,files=scanDirectory(norm,function(name) return mediaKind(name)~=nil end)
+    end
+    if dirs and files then
+        for _,d in ipairs(dirs) do
+            items[#items+1]={name=d.name,path=d.path,kind="dir"}
+        end
+        for _,file in ipairs(files) do
+            items[#items+1]={name=file.name,path=file.path,kind=file.kind,size=file.size}
+        end
+        if #items<childStart then
+            items[#items+1]={name="Folder is empty",kind="empty"}
+        end
+    else
+        items[#items+1]={name=info and "Couldn't read folder" or "Folder unavailable",kind="empty"}
+    end
+    f.dir=norm
+    f.items=items
+    local active=f.active
+    if active then
+        for _,item in ipairs(items) do
+            if item.path==active then item.active=true break end
+        end
+    end
+    local focus
+    if focusName then
+        for i,item in ipairs(items) do
+            if item.name==focusName and item.kind=="dir" then focus=i break end
+        end
+    end
+    if not focus and active then
+        for i,item in ipairs(items) do
+            if item.path==active then focus=i break end
+        end
+    end
+    if not focus then focus=min(childStart,#items) end
+    if not focus or focus<1 then focus=1 end
+    s.focus=focus
+    s.page=0
+    s.filesPageReset=true
+    s.rows=nil
+    wake()
+    return dirs~=nil
+end
+local function browseSelected()
+    local f=s.files
+    if not f or not f.items or #f.items==0 then return end
+    local index=s.focus or ((s.page or 0)+1)
+    local item=f.items[clamp(index,1,#f.items)]
+    if item and item.kind~="empty" then return item end
+end
+local function browseOpenFile(path,kind)
+    menu(nil)
+    if kind~="playlist" then
+        local norm=normalizePath(path)
+        if norm and norm==currentLocalPath() then return end
+    end
+    if kind=="playlist" then cmd("loadlist",path,"replace")
+    else cmd("loadfile",path,"replace") end
+end
+local function browseAdd(path,kind)
+    local command=kind=="playlist" and "loadlist" or "loadfile"
+    cmd(command,path,"append")
+    local name=select(2,utils.split_path(path))
+    if not name or name=="" then name=path end
+    flash("Added to playlist: "..name,"list")
+end
+local function browseUp()
+    local f=s.files
+    if not f or not f.dir then return end
+    local parent=browseParent(f.dir)
+    if not parent then return end
+    browseOpen(parent,browseFolderName(f.dir))
+end
+local function browseActivateSelected()
+    local item=browseSelected()
+    if not item then return end
+    if item.kind=="parent" then browseUp()
+    elseif item.kind=="dir" then browseOpen(item.path)
+    else browseOpenFile(item.path,item.kind) end
+end
+local function browseRight()
+    local item=browseSelected()
+    if not item then return end
+    if item.kind=="parent" then browseUp()
+    elseif item.kind=="dir" then browseOpen(item.path) end
+end
+local function browseAddSelected()
+    local item=browseSelected()
+    if item and item.path then browseAdd(item.path,item.kind) end
+end
+local function browsePlaySelected()
+    local item=browseSelected()
+    if not item or not item.path or item.kind=="parent" then return end
+    menu(nil)
+    if item.kind=="playlist" then cmd("loadlist",item.path,"replace")
+    else cmd("loadfile",item.path,"replace") end
+end
+local function browseHeaderBack()
+    local f=s.files
+    if f and f.dir and browseParent(f.dir) then browseUp()
+    else menu(nil) end
+end
+local function openBrowser()
+    if s.menu=="files" then menu(nil) return end
+    local active=currentLocalPath()
+    local start,activeFile
+    if active then
+        local info=utils.file_info(active)
+        if info and info.is_dir then
+            start=active
+        elseif info then
+            activeFile=active
+            start=normalizePath(utils.split_path(active))
+        end
+    end
+    if not start or not utils.file_info(start) then start=defaultDirectory() end
+    s.files={active=activeFile}
+    menu("files")
+    browseOpen(start)
+end
+return {
+    open=openBrowser, openDir=browseOpen, openFile=browseOpenFile, add=browseAdd,
+    addSelected=browseAddSelected, playSelected=browsePlaySelected, activateSelected=browseActivateSelected,
+    right=browseRight, up=browseUp, back=browseHeaderBack, folderName=browseFolderName,
+    parent=browseParent, currentPath=currentLocalPath, navigate=navigateFolder,
+}
+end)()
+
 local function gridMove(dx,dy)
     wake()
     local cols=s.gridCols or 1
@@ -1043,6 +1351,19 @@ local function playCard(index)
 end
 local function nav(dir)
     if s.menu=="speed" then stepSpeed(-dir)
+    elseif s.menu=="files" then
+        local count=s.files and #s.files.items or 0
+        if count>0 then
+            local focus=s.focus
+            if not focus then
+                focus=clamp((s.page or 0)+1,1,count)
+                if dir<0 and focus>1 then focus=focus-1 end
+            else
+                focus=((focus-1+dir)%count)+1
+            end
+            s.focus=focus
+            s.page=clamp(s.page,max(0,focus-(s.visibleRows or 1)),max(0,focus-1))
+        end
     elseif s.menu and s.rows then
         local count=#s.rows
         s.focus=((s.focus or (dir>0 and 0 or 1))+dir-1)%max(1,count)+1
@@ -1054,6 +1375,7 @@ local function nav(dir)
 end
 local function activate()
     if s.menu=="speed" then menu("settings")
+    elseif s.menu=="files" then browser.activateSelected()
     elseif s.menu and s.rows then
         local row=s.rows[s.focus or (s.page+1)]
         if row then row.fn() end
@@ -1114,6 +1436,7 @@ action("context","More options",{"MENU"},function() toggleMenu("context") end)
 action("chapters","In this video",{"h"},function() togglePanel("chapters") end)
 action("transcript","Transcript",{"V"},function() togglePanel("transcript") end)
 action("playlist","More videos",{"v","p"},function() togglePanel("playlist") end)
+action("openfile","Open file or folder",{"o"},browser.open)
 action("stats","Stats for nerds",{"I"},function() showStats("stats") end)
 action("keys","Keyboard shortcuts",{"?"},function() showStats("keys") end)
 action("share","Copy URL or path",{"Ctrl+c"},function() share() end)
@@ -1122,10 +1445,24 @@ action("shot","Save screenshot",{"s"},screenshot)
 action("quit","Quit player",{"q"},function() cmd("quit") end)
 action("escape","Close / exit fullscreen",{"ESC"},dismiss)
 action("enter","Select / toggle fullscreen",{"ENTER"},activate)
-action("prev","Previous video",{"P"},function()
-    if num("playlist-pos",0)>0 then cmd("playlist-prev","weak") else seek(0) end
+action("browseadd","Add to playlist",{"Shift+ENTER"},function()
+    if s.menu=="files" then browser.addSelected() end
 end)
-action("next","Next video",{"N"},function() cmd("playlist-next","weak") end)
+action("browseplay","Open folder as playlist",{"Ctrl+ENTER"},function()
+    if s.menu=="files" then browser.playSelected() end
+end)
+action("prev","Previous video",{"P"},function()
+    if #s.playlist>1 then
+        if num("playlist-pos",0)>0 then cmd("playlist-prev","weak") else seek(0) end
+    elseif browser.navigate(-1)~=true then seek(0) end
+end)
+action("next","Next video",{"N"},function()
+    if #s.playlist>1 then cmd("playlist-next","weak")
+    else
+        local moved=browser.navigate(1)
+        if moved==false then flash("Last file in folder") end
+    end
+end)
 action("prior","Previous chapter",{"Ctrl+LEFT","["},function() jumpChapter(-1) end,true)
 action("following","Next chapter",{"Ctrl+RIGHT","]"},function() jumpChapter(1) end,true)
 action("slower","Decrease playback speed",{"<"},function() speed(num("speed",1)-.25) end,true)
@@ -1139,7 +1476,10 @@ for _,pair in ipairs({{"LEFT",-opts.skipBy},{"RIGHT",opts.skipBy},{"j",-opts.ski
     local delta=pair[2]
     local arrow=pair[1]=="LEFT" or pair[1]=="RIGHT"
     action("skip"..pair[1],fmt("Seek %+g seconds",delta),{pair[1]},function()
-        if s.panel=="playlist" and arrow and not s.menu then gridMove(delta>0 and 1 or -1,0)
+        if s.menu=="files" then
+            if pair[1]=="LEFT" then browser.up()
+            elseif pair[1]=="RIGHT" then browser.right() end
+        elseif s.panel=="playlist" and arrow and not s.menu then gridMove(delta>0 and 1 or -1,0)
         else skip(delta) end
     end,true)
 end
@@ -1201,7 +1541,7 @@ end
 
 
 local function switch(x,y,on,auto)
-    box(x-19,y-11,38,22,11,on and white or black,on and .96 or .5)
+    box(x-19,y-11,38,22,11,on and red or black,on and .96 or .5)
     local pos=x+(on and 8 or -8)
     dot(pos,y,9,on and black or white)
     if auto then icon(on and "play" or "pause",pos,y,11,on and white or black) end
@@ -1211,7 +1551,7 @@ local function scrollBar(x,y,height,offset,visible,total,kind)
     local h=max(22,height*visible/total)
     local pos=y+(height-h)*offset/(total-visible)
     box(x-2,y,4,height,2,white,.09)
-    box(x-2,pos,4,h,2,white,.65)
+    box(x-2,pos,4,h,2,red,.72)
     if region("scroll",x-6,y,12,height) then
         hot.scroll={kind=kind,y=y,h=h,top=pos,range=height-h,count=total-visible}
     end
@@ -1271,6 +1611,7 @@ local function menuRows()
     end
     local m=s.menu
     if m=="context" then
+        once("Open file or folder","folder","openfile",browser.open)
         add("Loop","loop",run("loop"),"loop",get("loop-file")~="no")
         local web=get("path",""):match("^https?://")
         once(web and "Copy video URL" or "Copy file path","share","share")
@@ -1283,6 +1624,40 @@ local function menuRows()
         end)
         once("Keyboard shortcuts","text","keys")
         once("Stats for nerds","info","stats")
+    elseif m=="files" then
+        local items=s.files and s.files.items or {}
+        for _,item in ipairs(items) do
+            local kind=item.kind
+            local name,ico,note,fn,addFn=item.name,nil,nil,nil,nil
+            if kind=="parent" then
+                ico,note="up","Parent folder"
+                fn=function() browser.up() end
+            elseif kind=="dir" then
+                ico,note="folder","Folder"
+                local path=item.path
+                fn=function() browser.openDir(path) end
+                addFn=function() browser.add(path,"dir") end
+            elseif kind=="empty" then
+                ico="folder"
+                fn=function() end
+            else
+                ico=({video="play",audio="speaker",image="camera",playlist="list"})[kind] or "play"
+                local path=item.path
+                fn=function() browser.openFile(path,kind) end
+                addFn=function() browser.add(path,kind) end
+                note=item.active and "Now playing" or
+                    ({video="Video",audio="Audio",image="Image",playlist="Playlist"})[kind] or "File"
+            end
+            local row={name=name,ico=ico,fn=fn,note=note}
+            if kind=="dir" or kind=="playlist" then row.bold=true end
+            if kind=="empty" then row.muted=true end
+            if item.active then row.active=true end
+            if addFn then row.addFn=addFn row.addTip="Add to playlist" end
+            rows[#rows+1]=row
+        end
+        if #rows==0 then
+            rows[1]={name="Folder unavailable",ico="folder",fn=function() end,muted=true}
+        end
     elseif m=="opensubs" then
         local data=s.opensubsData or {}
         local icons={refresh="replay",spinner="replay",arrow_back="back",error="info",check="check"}
@@ -1395,7 +1770,7 @@ local function drawSpeedMenu()
     region("menu",x,y,w,h)
     box(x,y,w,h,12,black,.65)
     if region("back",x,y,w,56*unit,function() menu("settings") end,"Back") then
-        box(x+3,y+3,w-6,56*unit-6,10,white,.1)
+        box(x+3,y+3,w-6,56*unit-6,10,red,.18)
     end
     icon("back",x+24,y+28*unit,15)
     label(x+48,y+28*unit,"Playback speed",13,4,true)
@@ -1407,21 +1782,21 @@ local function drawSpeedMenu()
         local r=min(16,22*unit)
         local over=region("rowStep"..direction,cx-20,cy-r,40,2*r,function() stepSpeed(direction) end)
         dot(cx,cy,r,white,over and .27 or .12)
-        box(cx-5,cy-1.2,10,2.4,1,white)
-        if direction>0 then box(cx-1.2,cy-5,2.4,10,1,white) end
+        box(cx-5,cy-1.2,10,2.4,1,red)
+        if direction>0 then box(cx-1.2,cy-5,2.4,10,1,red) end
     end
     local start,width=x+64,w-128
     local amount=width*clamp(speedFraction(v),0,1)
     local over=region("rowSpeed",start-10,cy-16,width+20,32)
-    box(start,cy-2,width,4,2,white,.42)
-    box(start,cy-2,amount,4,2,white)
-    dot(start+amount,cy,(over or s.drag and s.drag.id=="rowSpeed") and 9 or 8,white)
+    box(start,cy-2,width,4,2,white,.3)
+    box(start,cy-2,amount,4,2,red)
+    dot(start+amount,cy,(over or s.drag and s.drag.id=="rowSpeed") and 9 or 8,red)
     local pw=(w-64)/5
     for i,preset in ipairs({1,1.25,1.5,2,3}) do
         local left=x+16+(i-1)*(pw+8)
         local top=y+183*unit
         local hover=region("rowPreset"..i,left,top,pw,32*unit,function() speed(preset) end)
-        box(left,top,pw,32*unit,16,white,hover and .3 or v==preset and .21 or .11)
+        box(left,top,pw,32*unit,16,v==preset and red or white,hover and .32 or v==preset and .26 or .11)
         local factor=min(fontScale(),pw/32,unit*1.45)/fontScale()
         label(left+pw/2,top+16*unit,fmt(preset==1.25 and "%.2f" or "%.1f",preset),12*factor,5,true)
         if i==1 then label(left+pw/2,y+226*unit,"Normal",10*factor,5,true,white,.74) end
@@ -1451,28 +1826,42 @@ local function drawMenu()
     local fk=max(1,fontScale())
     local context=s.menu=="context"
     local opensubs=s.menu=="opensubs"
-    local heading=opensubs and (s.opensubsData and s.opensubsData.title or "Subtitles") or headings[s.menu]
+    local folder=s.menu=="files"
+    local heading=folder and "Open file" or opensubs and (s.opensubsData and s.opensubsData.title or "Subtitles") or headings[s.menu]
     local rows=menuRows()
     local rh=context and max(40,round(32*fk)) or max(48,round(40*fk))
-    local top=heading and max(53,round(44*fk)) or 8
-    local count=clamp(floor((H-top-85)/rh),1,#rows)
-    local baseW=context and 356 or opensubs and 540 or s.menu=="video" and 262 or s.menu=="settings" and 342 or 306
+    local top=folder and max(68,round(58*fk)) or heading and max(53,round(44*fk)) or 8
+    local footer=folder and max(28,round(24*fk)) or 0
+    local count=clamp(floor((H-top-footer-85)/rh),1,#rows)
+    local baseW=context and 356 or folder and 540 or opensubs and 540 or s.menu=="video" and 262 or s.menu=="settings" and 342 or 306
     local w=min(W-24,round(baseW*(fk>1.1 and fk/1.1 or 1)))
-    local h=count*rh+top+8
+    local h=count*rh+top+footer+8
     local x=clamp(s.menuX or W-12-w,12,W-w-12)
     local y=clamp(s.menuY or H-62-h,8,H-h-62)
     s.rows,s.visibleRows=rows,count
     s.page=clamp(s.page,0,#rows-count)
+    if s.filesPageReset and s.focus then
+        s.filesPageReset=false
+        s.page=clamp(s.focus-math.ceil(count/2),0,max(0,#rows-count))
+    end
     opacity=clamp((now-s.opened)*8,0,1)
     y=y+8*(1-opacity)
     region("menu",x,y,w,h)
     box(x,y,w,h,13,black,.65)
     if heading then
         local bh=top-5
-        local back=opensubs and function() menu(nil) end or function() menu("settings") end
-        if region("back",x,y,w,bh,back,"Back") then box(x+3,y+3,w-6,bh-6,10,white,.12) end
-        icon("back",x+23,y+bh/2,15)
-        label(x+44,y+bh/2,heading,15,4,true)
+        local back=folder and browser.back or opensubs and function() menu(nil) end or function() menu("settings") end
+        local backTip=folder and (s.files and browser.parent(s.files.dir) and "Parent folder" or "Close") or "Back"
+        if region("back",x,y,w,bh,back,backTip) then box(x+3,y+3,w-6,bh-6,10,red,.18) end
+        if folder then
+            local dir=s.files and s.files.dir or ""
+            icon("back",x+23,y+35,15)
+            label(x+44,y+26,fit(browser.folderName(dir),15,w-70,true),15,4,true)
+            label(x+44,y+47,fit(dir,11,w-70),11,4,false,white,.68)
+        else
+            icon("back",x+23,y+bh/2,15)
+            label(x+44,y+bh/2,heading,15,4,true)
+        end
         box(x,y+bh,w,1,0,white,.19)
     end
     for i=1,count do
@@ -1480,17 +1869,18 @@ local function drawMenu()
         local r=rows[j]
         local cy=y+top+rh*(i-.5)
         local hovered=region("row"..j,x+3,cy-rh/2,w-6,rh,r.fn,r.name,r.id)
-        if hovered or s.focus==j then box(x+5,cy-rh/2+1,w-10,rh-2,8,white,.13) end
+        if hovered or s.focus==j then box(x+5,cy-rh/2+1,w-10,rh-2,8,red,.18) end
         local muted=r.muted and .62 or nil
         local centered=r.align=="center"
-        if not centered then icon(r.ico,x+28,cy,r.ico=="check" and 16 or 23,nil,muted) end
+        local addW=r.addFn and 34 or 0
+        if not centered then icon(r.ico,x+28,cy,r.ico=="check" and 16 or 23,r.active and red or nil,muted) end
         local hint=r.id and s.hints[r.id]
         local value=type(r.value)=="string" and r.value or ""
         local note=type(r.note)=="string" and r.note~="" and r.note or nil
         local noteW=0
         if note then noteW=min(select(2,fit(note,12,nil))+16,w*.5) end
         local start=s.menu=="settings" and 64 or 48
-        local reserved=r.sub and 90 or r.value~=nil and 70 or note and noteW+28 or hint and select(2,fit(hint,12))+30 or 16
+        local reserved=(r.sub and 90 or r.value~=nil and 70 or note and noteW+28 or hint and select(2,fit(hint,12))+30 or 16)+addW
         local text,nameW=fit(r.name,14,w-start-reserved)
         if centered then
             text,nameW=fit(r.name,14,w-72)
@@ -1503,7 +1893,7 @@ local function drawMenu()
             qualityLabel(x+44,cy-(r.detail and round(8*fk) or 0),r.name,r.badge,false,false,w-84)
             if r.detail then label(x+44,cy+round(9*fk),fit(r.detail,12,w-68),12,4,false,white,.76) end
         else
-            label(x+start,cy,text,14,4,nil,nil,muted)
+            label(x+start,cy,text,14,4,r.bold,nil,muted)
         end
         if r.sub then
             local room=w-start-nameW-50
@@ -1512,12 +1902,27 @@ local function drawMenu()
             else
                 label(x+w-35,cy,fit(value,14,room),14,6,false,white,.78)
             end
-            icon("right",x+w-22,cy,11,white,.78)
+            icon("right",x+w-22,cy,11,nil,.78)
         elseif type(r.value)=="boolean" then switch(x+w-38,cy,r.value)
-        elseif note then label(x+w-14,cy,fit(note,12,noteW),12,6,false,white,.72)
+        elseif note then
+            label(x+w-14-addW,cy,fit(note,12,noteW),12,6,false,r.active and red or white,r.active and 1 or .72)
         elseif hint then label(x+w-18,cy,hint,12,6,false,white,.72) end
+        if r.addFn then
+            local bx=x+w-addW/2-5
+            local overAdd=region("rowadd"..j,x+w-addW-1,cy-rh/2+2,addW,rh-4,r.addFn,r.addTip or "Add to playlist","browseadd")
+            if overAdd or hovered or s.focus==j then
+                dot(bx,cy,12,white,overAdd and .28 or .12)
+                icon("plus",bx,cy,12,nil,overAdd and 1 or .78)
+            end
+        end
     end
     scrollBar(x+w-6,y+top,count*rh,s.page,count,#rows,"page")
+    if folder then
+        local fy=y+top+count*rh+footer/2
+        box(x+12,y+top+count*rh,w-24,1,0,white,.12)
+        local hint="Enter open  ·  Shift+Enter add  ·  Ctrl+Enter folder as playlist  ·  ← parent"
+        label(x+w/2,fy,fit(hint,11,w-28),11,5,false,white,.62)
+    end
     opacity=1
 end
 
@@ -1552,7 +1957,7 @@ local function drawStats()
         local x=i==1 and 18 or 18+tab1+6
         local len=i==1 and tab1 or tab2
         local over=region("tab"..i,x,15,len,tabH,function() s.stats=v[1] end,v[2],v[1])
-        if over or s.stats==v[1] then box(x,16,len,tabH-2,6,white,.16) end
+        if over or s.stats==v[1] then box(x,16,len,tabH-2,6,red,.2) end
         label(x+len/2,15+tabH/2,v[2],12*tabScale/fk,5,true)
     end
     region("xstats",w-24,10,34,36,function() s.stats=false end,"Close","escape")
@@ -1734,7 +2139,7 @@ local function drawGrid(dt)
         local hitTop=max(y,y0)
         local over=open and hitTop<H and region("entry"..j,x,hitTop,w,y+pitch-10-hitTop,function() playCard(j) end)
         local focus=s.gridKeyboard and s.gridFocus==j or (not s.gridKeyboard and over)
-        if focus then box(x-3,y-3,w+6,h+6,11,white,.97) end
+        if focus then box(x-3,y-3,w+6,h+6,11,red,.97) end
         box(x,y,w,h,8,black)
         local key=coverKey(item)
         local tile=thumbs.cache[key]
@@ -1742,7 +2147,7 @@ local function drawGrid(dt)
         if tile then
             tile.used,hasCovers=now,true
         else
-            icon("play",x+w/2,y+h/2,32,white,.55)
+            icon("play",x+w/2,y+h/2,32,nil,.65)
             if key and not thumbs.failed[key] and not thumbs.coverRequest then thumbs.coverRequest=key end
         end
         local duration=active and s.duration or item.duration
@@ -1812,7 +2217,7 @@ local function drawPanel(dt)
             local left=x+12+(i-1)*(width+8)
             local over=region("pane"..i,left,y+66,width,32,function() panel(t[1]) end,t[2],t[1])
             local selected=s.panel==t[1]
-            box(left,y+66,width,32,8,white,selected and .95 or over and .2 or .11)
+            box(left,y+66,width,32,8,selected and red or white,selected and .95 or over and .2 or .11)
             local size=min(13,(width-10)/(5.6*fk))
             label(left+width/2,y+82,t[2],size,5,true,selected and black or white)
         end
@@ -1870,13 +2275,13 @@ local function drawPanel(dt)
         local over=rowRegion("entry"..j,x,cy-rh/2,w-10,rh,function()
             if chapters then seekChapter(j) else seek(time) end
         end)
-        if active or over then box(x,cy-rh/2,w-11,rh,0,white,over and .15 or .1) end
+        if active or over then box(x,cy-rh/2,w-11,rh,0,red,over and .18 or .12) end
         if chapters then
             box(x+16,cy-28,100,56,6,black)
             local tile=s.dock==1 and chapterPreview(time)
             frame=frame or tile
             cells[j-firstRow]=tile and tile.path or false
-            if not tile then icon("play",x+66,cy,16,white,.5) end
+            if not tile then icon("play",x+66,cy,16,nil,.65) end
             label(x+130,cy-round(13*fk),fit(text,13,w-145,true),13,4,true)
             local stamp=timecode(time)
             local pw=max(62,round(select(2,fit(stamp,12,nil,true))+16))
@@ -1889,7 +2294,7 @@ local function drawPanel(dt)
                 rowRegion("loop"..j,x+w-55,cy,38,32,function()
                     chapterLoop(j,time,list[j+1] and list[j+1].time or s.duration)
                 end,"Loop chapter")
-                icon("loop",x+w-36,cy+13,20,s.loop==j and red or white)
+                icon("loop",x+w-36,cy+13,20,red,s.loop==j and 1 or .5)
             end
         else
             local stamp=timecode(time)
@@ -1934,7 +2339,7 @@ local function drawControls()
         button("quit","close",W-21,21,34,"Close")
         button("theater","screen",W-59,21,31,native("window-maximized") and "Restore" or "Maximize")
         button("minimize",nil,W-97,21,34,"Minimize",function() set("window-minimized",true) end)
-        box(W-104,21,14,2,1,white)
+        box(W-104,21,14,2,1,red)
         topRight=W-140
     end
     if W>465 or fs then button("stats","info",topRight,26,38,"Stats for nerds") end
@@ -1948,9 +2353,11 @@ local function drawControls()
     dot(32,y,20,black,pillOpacity)
     button("play",ended and "replay" or playing and "pause" or "play",32,y,40,ended and "Replay" or playing and "Pause" or "Play")
     local x=84
-    if #s.playlist>1 and W>=545 then
+    local localNav=browser.currentPath()~=nil
+    if (#s.playlist>1 or localNav) and W>=545 then
         box(60,y-20,104,40,20,black,pillOpacity)
-        button("prev","prev",88,y,40,num("playlist-pos",0)==0 and "Restart video" or "Previous video")
+        local prevTip=#s.playlist>1 and (num("playlist-pos",0)==0 and "Restart video" or "Previous video") or "Previous video"
+        button("prev","prev",88,y,40,prevTip)
         button("next","next",136,y,40,"Next video")
         x=196
     end
@@ -1964,13 +2371,14 @@ local function drawControls()
     s.slider=x+20
     if ext>2 then
         local length=ext*2/3
-        box(s.slider,y-1,length,2,1,white,.4)
-        box(s.slider,y-1,length*value,2,1,white)
+        box(s.slider,y-1,length,2,1,white,.3)
+        local base=min(value,s.previousMax and .5 or 1)
+        box(s.slider,y-1,length*base,2,1,red)
         if s.previousMax then
-            box(s.slider+length/2,y-1,length*(value-.5),2,1,red)
+            if value>.5 then box(s.slider+length/2,y-1,length*(value-.5),2,1,info) end
             box(s.slider+length/2-1,y-3,2,6,1,white)
         end
-        dot(s.slider+length*value,y,6*s.vol,white)
+        dot(s.slider+length*value,y,6*s.vol,red)
         region("volume",s.slider,y-20,ext,40,nil,round(level).."%","volume")
     end
     local right={"full"}
@@ -2057,7 +2465,7 @@ local function drawTooltip()
             local top=H-151
             box(left,top,pw,72,10,black,.73)
             local cover=coverKey(item)
-            if not cover or not preview(40,nil,left+8,top+8,100,56,cover) then icon("play",left+58,top+36,18,white,.6) end
+            if not cover or not preview(40,nil,left+8,top+8,100,56,cover) then icon("play",left+58,top+36,18,nil,.65) end
             label(left+120,top+22,fit(text,13,pw-132-kw,true),13,4,true)
             if key then label(left+pw-12,top+22,key,12,6,false,white,.8) end
             local name=item.title or select(2,utils.split_path(item.filename))
@@ -2257,7 +2665,7 @@ local function release(cancel)
     elseif r.fn and inside(r.x,r.y,r.w,r.h) then r.fn() end
 end
 local function left(e)
-    if not W or not s.loaded then return end
+    if not W or (not s.loaded and not s.menu) then return end
     local r=pointer()
     wake()
     if e.event=="up" then release(e.canceled) return end
@@ -2355,7 +2763,16 @@ local function render()
         flash("Sleep timer ended","moon")
     end
     local w,h=mp.get_osd_size()
-    if not w or w<1 or h<1 or not s.loaded then return end
+    if not w or w<1 or h<1 then return end
+    if not s.loaded and not s.menu then
+        if overlay.data and overlay.data~="" then
+            overlay.data=""
+            overlay:remove()
+            events,hits={},{}
+            hot=nil
+        end
+        return
+    end
     local dt=min(.1,now-s.frame)
     s.frame=now
     scale=min(w/355,h/213,clamp(min(w/1280,h/720),.84,3.5)*clamp(opts.scale,.5,2))
@@ -2407,7 +2824,7 @@ local function render()
     if (s.fade>0 or s.stats or s.panel) and now>=(s.readKeys or 0) then readBindings() end
     if s.skip and not s.pendingSkip and now-s.skip.at>=.8 then s.skip=nil end
     local skipping=s.skip~=nil
-    if s.fade>0 and not s.panel and s.grid==0 then
+    if s.loaded and s.fade>0 and not s.panel and s.grid==0 then
         opacity=s.fade
         for i=0,15 do
             box(0,H-(i+1)*9,W,9,0,black,.10*(1-i/16)^2)
@@ -2450,6 +2867,7 @@ local function cleanup(keepCovers)
     liftCaptions(false)
     if s.margin then setMargin(0) s.margin=nil end
     s.loaded,s.menu,s.panel,s.loop,s.skip,s.flash,s.lines,s.source=nil,nil,nil,nil,nil,nil,nil,nil
+    s.files,s.filesPageReset=nil,nil
     s.ranges,s.readCache={},0
     s.wasLower=nil
     s.grid,s.dock=0,0

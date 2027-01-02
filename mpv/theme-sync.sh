@@ -64,10 +64,14 @@ cat >"$tmp" <<EOF
 # Generated from the active Omarchy theme palette by theme-sync.sh.
 # Do not edit by hand: this file is rewritten on every Omarchy theme switch.
 
-osd-color="#${accent}"
+osd-color="#${foreground}"
 osd-outline-color="#${background}"
 
-script-opts-append=mpv-youtube-layout-seekbarFgColor=$(bgr "$accent"),mpv-youtube-layout-surfaceColor=$(bgr "$background"),mpv-youtube-layout-textColor=$(bgr "$foreground"),mpv-youtube-layout-infoColor=$(bgr "$blue"),mpv-youtube-layout-successColor=$(bgr "$green")
+script-opts-append=mpv-youtube-layout-seekbarFgColor=$(bgr "$accent")
+script-opts-append=mpv-youtube-layout-surfaceColor=$(bgr "$background")
+script-opts-append=mpv-youtube-layout-textColor=$(bgr "$foreground")
+script-opts-append=mpv-youtube-layout-infoColor=$(bgr "$blue")
+script-opts-append=mpv-youtube-layout-successColor=$(bgr "$green")
 EOF
 
 chmod 644 "$tmp"
