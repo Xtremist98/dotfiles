@@ -1,4 +1,4 @@
--- opensubs.lua — unlimited subtitles for mpv + uosc
+-- opensubs.lua — unlimited subtitles for mpv (uosc or mpv-youtube-layout)
 --
 -- Uses the legacy OpenSubtitles REST API (rest.opensubtitles.org), which does
 -- not have the 5-downloads-per-day limit of the newer opensubtitles.com API.
@@ -8,6 +8,7 @@
 -- Keys:
 --   b                       open the subtitle menu (configurable)
 --   uosc subtitle menu      "Search online" opens this menu as well
+--   mpv-youtube-layout      Subtitles/CC → Search online subtitles
 --
 -- Config: ~/.config/mpv/script-opts/opensubs.conf
 --
@@ -844,7 +845,15 @@ end
 -- ---------------------------------------------------------------------------
 
 local HAS_UOSC = mp.find_config_file('scripts/uosc/main.lua') ~= nil
+local HAS_YT_LAYOUT = mp.find_config_file('scripts/mpv-youtube-layout.lua') ~= nil
+local YT_SCRIPT = 'mpv_youtube_layout'
 local input_ok, input = pcall(require, 'mp.input')
+
+local function yt_menu(action, data)
+  if not HAS_YT_LAYOUT then return false end
+  mp.commandv('script-message-to', YT_SCRIPT, 'opensubs-menu', action, utils.format_json(data))
+  return true
+end
 
 local function show_menu(data)
   debug('show-menu:', tostring(data.type), tostring(data.title), 'items:', tostring(#(data.items or {})))
@@ -852,6 +861,7 @@ local function show_menu(data)
     mp.commandv('script-message-to', 'uosc', 'open-menu', utils.format_json(data))
     return
   end
+  if yt_menu('open', data) then return end
   if input_ok and input then
     local labels, map = {}, {}
     for _, item in ipairs(data.items or {}) do
@@ -875,12 +885,16 @@ local function update_menu(data)
   debug('update-menu:', tostring(data.type), tostring(data.title), 'items:', tostring(#(data.items or {})))
   if HAS_UOSC then
     mp.commandv('script-message-to', 'uosc', 'update-menu', utils.format_json(data))
+  elseif HAS_YT_LAYOUT then
+    yt_menu('update', data)
   end
 end
 
 local function close_menu(menu_type)
   if HAS_UOSC then
     mp.commandv('script-message-to', 'uosc', 'close-menu', menu_type)
+  elseif HAS_YT_LAYOUT then
+    yt_menu('close', { type = menu_type })
   end
 end
 
@@ -1384,6 +1398,7 @@ else
 end
 
 local function override_uosc()
+  if not HAS_UOSC then return end
   mp.commandv('script-message-to', 'uosc', 'overwrite-binding',
     'download-subtitles', 'script-binding ' .. SCRIPT .. '/open-menu')
 end
@@ -1391,9 +1406,11 @@ end
 mp.register_script_message('uosc-version', function()
   override_uosc()
 end)
-mp.add_timeout(0.5, override_uosc)
-mp.add_timeout(2.0, override_uosc)
-mp.add_timeout(5.0, override_uosc)
+if HAS_UOSC then
+  mp.add_timeout(0.5, override_uosc)
+  mp.add_timeout(2.0, override_uosc)
+  mp.add_timeout(5.0, override_uosc)
+end
 
 mp.register_event('file-loaded', function()
   local path = mp.get_property('path')

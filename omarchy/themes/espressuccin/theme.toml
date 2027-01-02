@@ -1,0 +1,287 @@
+[theme]
+name = "Espressuccin"
+description = "Warm café-dark espresso surfaces with a single creamy ink and sage-green accents."
+mode = "dark"
+
+[colors]
+accent = "#A7C080"
+focus_red = "#E67E80"
+selection = "#2e2a24"
+selection_background = "#2e2a24"
+selection_foreground = "#d1c4a9"
+muted = "#928a7b"
+
+# Warm espresso surfaces — fully flat #1a1713
+background = "#1a1713"
+dark_background = "#1a1713"
+darker_background = "#1a1713"
+lighter_background = "#1a1713"
+
+# Single creamy ink across the whole theme; dim ink matches muted for AA margin
+foreground = "#d1c4a9"
+dark_foreground = "#928a7b"
+light_foreground = "#d1c4a9"
+bright_foreground = "#d1c4a9"
+cursor = "#d1c4a9"
+
+# Syntax accents
+red = "#E67E80"
+green = "#A7C080"
+yellow = "#DBBC7F"
+blue = "#7FBBB3"
+magenta = "#D699B6"
+cyan = "#83C092"
+orange = "#E69875"
+brown = "#A19983"
+
+# Bright highlights
+bright_red = "#F18F91"
+bright_green = "#B7D090"
+bright_yellow = "#E7C78B"
+bright_blue = "#8FCAC2"
+bright_magenta = "#E3A8C3"
+bright_cyan = "#98D1A6"
+
+# Complete ANSI 16-color table for terminals (warm blacks, single ink for whites)
+color0 = "#241f19"
+color1 = "#E67E80"
+color2 = "#A7C080"
+color3 = "#DBBC7F"
+color4 = "#7FBBB3"
+color5 = "#D699B6"
+color6 = "#83C092"
+color7 = "#d1c4a9"
+color8 = "#5c584e"
+color9 = "#F18F91"
+color10 = "#B7D090"
+color11 = "#E7C78B"
+color12 = "#8FCAC2"
+color13 = "#E3A8C3"
+color14 = "#98D1A6"
+color15 = "#d1c4a9"
+
+[hyprland]
+# Active border: single Sage Green, with a soft espresso inactive border.
+active_border = "#A7C080"
+inactive_border = "#2E2A24aa"
+
+# Bound's shell layout: bottom opaque bar with the dock in its middle,
+# workspace marks and a compact HH:mm clock; desktop and lock widgets on the
+# right. Colors stay Espressuccin's espresso, cream ink and sage accent.
+[bar]
+position = "bottom"
+background = "opaque"
+widgets = [
+  { id = "omarchy.workspaces", image = "marks/used.svg", image_active = "marks/active.svg", image_empty = "marks/empty.svg", image_size = 13 },
+  { id = "omarchy.clock", format = "HH:mm" },
+]
+
+[dock]
+position = "bar"
+visibility = "first-app"
+background = "none"
+
+[desktop]
+side = "off"
+widgets = [
+  { id = "clock", position = "right", offset = [56, 210], size = 168, format = "HH:mm", font = "BoundBlack.ttf", color = ["background", "accent"] },
+  { id = "date", position = "right", offset = [64, 316], size = 24, font = "BoundBlack.ttf", color = ["selection", "foreground"] },
+  { id = "playing", position = "right", offset = [64, 386], size = 18, color = ["background", "foreground"] },
+]
+
+[lock]
+blur = false
+position = "right"
+offset = [84, 306]
+widgets = [
+  { id = "clock", position = "right", offset = [84, 70], size = 220, format = "HH:mm", font = "BoundBlack.ttf", color = ["background", "accent"] },
+  { id = "date", position = "right", offset = [94, 212], size = 28, font = "BoundBlack.ttf", color = ["selection", "foreground"] },
+]
+
+[shell.font]
+family = "Bound Sans"
+file = "BoundSans.ttf"
+base_size = 13
+
+[shell.bar]
+icon_file = "bound-icons.ttf"
+background = "#1a1713"
+background_alpha = 0.92
+text = "#d1c4a9"
+active = "#A7C080"
+scale_with_font = false
+size_horizontal = 36
+size_vertical = 34
+
+[shell.hyprland]
+active_border = "#A7C080"
+active_border_foreground = "#d1c4a9"
+
+[shell.controls]
+normal_color = "#d1c4a9"
+normal_fill_alpha = 0
+normal_border = "#d1c4a9"
+normal_border_width = 1
+normal_border_alpha = 0.35
+
+hover_cursor_color = "#d1c4a9"
+hover_cursor_fill_alpha = 0.1
+hover_cursor_border = "#A7C080"
+hover_cursor_border_width = 1
+hover_cursor_border_alpha = 0.6
+
+focus_color = "#d1c4a9"
+focus_fill_alpha = 0.1
+focus_border = "#A7C080"
+focus_border_width = 1
+focus_border_alpha = 1.0
+
+selected_color = "#d1c4a9"
+selected_fill_alpha = 0.3
+selected_border = "#A7C080"
+selected_border_width = 1
+selected_border_alpha = 1.0
+
+pressed_fill_alpha = 0.2
+field_border = "#d1c4a9"
+field_focus_border = "#A7C080"
+selection_color = "#A7C080"
+selection_fill_alpha = 0.35
+
+[shell.spacing]
+scale = 1.0
+scale_with_font = true
+
+# Bound's hand-cut framed panels, recolored to espresso, cream ink and sage.
+[shell.popups]
+frame_image = "art/frame.svg"
+frame_size = 14
+frame_slice = 28
+frame_repeat = 56
+background = "#1a1713"
+background_alpha = 0.94
+text = "#d1c4a9"
+border = "hyprland.active-border"
+border_width = 2
+border_alpha = 1.0
+shadow_color = "#100d08"
+shadow_alpha = 1.0
+shadow_blur = 0
+shadow_offset_x = 6
+shadow_offset_y = 6
+
+[shell.tooltip]
+background = "#1a1713"
+background_alpha = 0.97
+text = "#A7C080"
+border = "#A7C080"
+border_width = 1
+border_alpha = 1.0
+
+[shell.notifications]
+frame_image = "art/frame.svg"
+frame_size = 14
+frame_slice = 28
+frame_repeat = 56
+background = "#1a1713"
+background_alpha = 0.95
+text = "#d1c4a9"
+border = "hyprland.active-border"
+border_width = 2
+border_alpha = 1.0
+shadow_color = "#100d08"
+shadow_alpha = 1.0
+shadow_blur = 0
+shadow_offset_x = 6
+shadow_offset_y = 6
+countdown = "#A7C080"
+
+[shell.dictation]
+shape = "wave"
+colors = "#A7C080 #83C092 #d1c4a9"
+
+[shell.launcher]
+background = "#1a1713"
+background_alpha = 0.90
+text = "#d1c4a9"
+border = "hyprland.active-border"
+border_alpha = 1.0
+border_width = 2
+scrim = "#100d08"
+scrim_alpha = 0.55
+selected_background = "#2e2a24"
+selected_background_alpha = 0.8
+selected_text = "#d1c4a9"
+selected_border = "hyprland.active-border-foreground"
+selected_border_alpha = 0.6
+selected_border_width = 1
+
+[shell.menu]
+background = "#1a1713"
+background_alpha = 0.92
+text = "#d1c4a9"
+border = "hyprland.active-border"
+border_alpha = 1.0
+border_width = 2
+scrim = "#100d08"
+scrim_alpha = 0.55
+selected_background = "#2e2a24"
+selected_background_alpha = 0.8
+selected_text = "#d1c4a9"
+selected_border = "hyprland.active-border-foreground"
+selected_border_alpha = 0.6
+selected_border_width = 1
+
+[shell.polkit]
+frame_image = "art/frame.svg"
+frame_size = 14
+frame_slice = 28
+frame_repeat = 56
+background = "#1a1713"
+background_alpha = 1.0
+text = "#d1c4a9"
+text_error = "#E67E80"
+border = "hyprland.active-border"
+border_error = "#E67E80"
+border_width = 2
+border_alpha = 1.0
+shadow_color = "#100d08"
+shadow_alpha = 1.0
+shadow_blur = 0
+shadow_offset_x = 6
+shadow_offset_y = 6
+scrim = "#100d08"
+scrim_alpha = 0.55
+accent = "#A7C080"
+
+[shell.lock]
+frame_image = "art/frame.svg"
+frame_size = 14
+frame_slice = 28
+frame_repeat = 56
+background = "#1a1713"
+background_alpha = 0.88
+text = "#d1c4a9"
+placeholder = "#928a7b"
+text_error = "#E67E80"
+border = "hyprland.active-border"
+border_active = "hyprland.active-border"
+border_error = "#E67E80"
+border_width = 2
+border_alpha = 1.0
+shadow_color = "#100d08"
+shadow_alpha = 1.0
+shadow_blur = 0
+shadow_offset_x = 6
+shadow_offset_y = 6
+selection = "#A7C080"
+selection_alpha = 0.45
+
+[shell.image_picker]
+scrim = "#100d08"
+scrim_alpha = 0.55
+text = "#d1c4a9"
+selected_border = "#A7C080"
+selected_border_alpha = 1.0
+unselected_border = "#2e2a24"
+unselected_border_alpha = 0.5

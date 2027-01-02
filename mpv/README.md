@@ -1,7 +1,7 @@
 # mpv config
 
-Backup of `~/.config/mpv` (uosc + custom glass bar, Omarchy theme palette,
-yellow subtitles, opensubs).
+Backup of `~/.config/mpv` (mpv-youtube-layout + opensubs, Omarchy theme
+palette, yellow subtitles).
 
 ## Restore
 
@@ -10,7 +10,24 @@ yellow subtitles, opensubs).
 Also restore the theme-switch hook so mpv keeps following Omarchy themes:
 
     mkdir -p ~/.config/omarchy/hooks/theme-set.d
-    cp -a /mnt/media/Dots/omarchy/hooks/theme-set.d/60-mpv-theme ~/.config/omarchy/hooks/theme-set.d/
+    cp -a /mnt/media/Dots/mpv/60-mpv-theme ~/.config/omarchy/hooks/theme-set.d/
+
+## UI (mpv-youtube-layout)
+
+Controller: `scripts/mpv-youtube-layout.lua` from
+<https://github.com/Camren584/mpv-youtube-layout> (v1.3.0), with local edits:
+
+- Theme color options (`surfaceColor`, `textColor`, `infoColor`,
+  `successColor`) wired to `theme.conf`.
+- Opensubs results and status messages render in the controller menu
+  (**Settings → Subtitles/CC → Search online subtitles**; **b** still works).
+- Subtitle lift above the controls accounts for `sub-scale`, so styled text
+  captions clear the timeline at any window size.
+
+Only `osc=no` is required; `mpv.conf` also sets `osd-bar=no`, `border=no`,
+`keep-open=yes`. The controller supplies its own keyboard and mouse bindings;
+`input.conf` holds only extra custom bindings. If upgrading the controller
+from upstream, re-apply the local theme and opensubs edits.
 
 ## Theme colors
 
@@ -18,26 +35,24 @@ Also restore the theme-switch hook so mpv keeps following Omarchy themes:
 `theme-sync.sh` writes that file from the active Omarchy theme's `colors.toml`
 using `omarchy-theme-color`:
 
-- `accent` → uosc/glass-bar foreground, window border, OSD text
-- `background` → surfaces, OSD outline, foreground text
-- `foreground` → menu/bar text
-- `green` / `red` / `blue` / `orange` → success / error / match / heatmap
-- `curtain` → the background darkened by 40%
+- `accent` → seek bar and active controls (`seekbarFgColor`), OSD text
+- `background` → controller surfaces (`surfaceColor`), OSD outline
+- `foreground` → controller text and icons (`textColor`)
+- `blue` → timestamps, chapter chips, stats (`infoColor`)
+- `green` → stats graph (`successColor`)
 
-Yellow subtitles stay fixed (not theme-driven). The `theme-set` hook at
+Colors are converted to ASS `BBGGRR` byte order. Yellow subtitles stay fixed
+(not theme-driven). The `theme-set` hook at
 `~/.config/omarchy/hooks/theme-set.d/60-mpv-theme` runs `theme-sync.sh` after
-every Omarchy theme change. Restart mpv to pick up a new theme; to regenerate
-manually:
+every Omarchy theme change. Restart mpv to pick up a new theme; regenerate
+manually with:
 
     ~/.config/mpv/theme-sync.sh
 
-## Updating uosc
+## Opensubs
 
-uosc carries two small local patches (compact menu size cap and cursor
-autohide on file load). Manage them with:
-
-    ~/.config/mpv/uosc-local/manage.sh status
-    ~/.config/mpv/uosc-local/manage.sh patch
-    ~/.config/mpv/uosc-local/manage.sh update
-
-See `uosc-local/README.md` for details.
+`scripts/opensubs.lua` integrates with the controller menu
+(**Settings → Subtitles/CC → Search online subtitles**; **b** also works).
+Config lives in `script-opts/opensubs.conf`; downloads are cached in
+`~/.config/mpv/subtitles` for streams/read-only paths. `auto=off` keeps
+automatic downloads disabled.

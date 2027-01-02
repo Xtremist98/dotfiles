@@ -40,26 +40,17 @@ color_of() {
   printf '%s\n' "$fallback"
 }
 
-darken() {
-  local hex="$1" pct="$2"
-  local r=$((16#${hex:0:2}))
-  local g=$((16#${hex:2:2}))
-  local b=$((16#${hex:4:2}))
-  local keep=$((100 - pct))
-  printf '%02x%02x%02x' \
-    $(((r * keep + 50) / 100)) \
-    $(((g * keep + 50) / 100)) \
-    $(((b * keep + 50) / 100))
+# mpv script options use ASS BBGGRR byte order.
+bgr() {
+  local hex="$1"
+  printf '%s%s%s\n' "${hex:4:2}" "${hex:2:2}" "${hex:0:2}"
 }
 
 accent=$(color_of a7c080 accent blue color4 green foreground)
 background=$(color_of 1a1713 background color0)
 foreground=$(color_of d1c4a9 foreground color7)
 green=$(color_of a7c080 green color2 accent)
-red=$(color_of e67e80 red color1)
 blue=$(color_of 7fbbb3 blue color4 accent)
-orange=$(color_of e69875 orange yellow color3 accent)
-curtain=$(darken "$background" 40)
 
 out_dir=${out_file%/*}
 if [[ $out_dir != "$out_file" ]]; then
@@ -76,7 +67,7 @@ cat >"$tmp" <<EOF
 osd-color="#${accent}"
 osd-outline-color="#${background}"
 
-script-opts-append=uosc-color=foreground=${accent},foreground_text=${background},background=${background},background_text=${foreground},curtain=${curtain},success=${green},error=${red},match=${blue},heatmap=${orange},window_border=${accent}
+script-opts-append=mpv-youtube-layout-seekbarFgColor=$(bgr "$accent"),mpv-youtube-layout-surfaceColor=$(bgr "$background"),mpv-youtube-layout-textColor=$(bgr "$foreground"),mpv-youtube-layout-infoColor=$(bgr "$blue"),mpv-youtube-layout-successColor=$(bgr "$green")
 EOF
 
 chmod 644 "$tmp"
